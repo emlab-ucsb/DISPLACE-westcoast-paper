@@ -1,0 +1,8 @@
+01_data_export:
+  script: targets_R/_targets_01_data_export.R
+  store: _targets/01_data_export
+02_paper:
+  script: targets_R/_targets_02_paper.R
+  store: _targets/02_paper
+main:
+  inherits: 02_paper

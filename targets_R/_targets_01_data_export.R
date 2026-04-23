@@ -1,0 +1,521 @@
+# _targets_01_data_export.R
+#
+# Pipeline 1 — Export data for the paper repo.
+#
+# This pipeline extracts every input required by _targets_02_paper.R from the
+# private DISPLACE-california-analysis project and serializes it into this
+# repo's data/ directory so the paper pipeline can run standalone.
+#
+# It requires access to:
+#   - The DISPLACE-california-analysis targets stores (setup, pop,
+#     fisheries, data_processing pipelines).
+#   - The raw DISPLACE inputs and outputs on shared storage.
+#   - Stock assessment processed .Rds files.
+#
+# *** This pipeline cannot be run by external readers. ***
+# The outputs it produces are committed to data/ so that pipeline 02 is
+# self-contained.
+
+library(targets)
+library(tarchetypes)
+
+Sys.setenv(TAR_PROJECT = "01_data_export")
+
+tar_option_set(
+  packages = c("tidyverse", "here", "glue", "sf", "data.table"),
+  format = "rds"
+)
+
+# Parsers that turn raw DISPLACE .dat files into analysis-ready dataframes.
+# Pipeline 01 invokes generate_*_outputs() from functions_paper.R to
+# preprocess loglike/vmslike/popstats outputs once.
+tar_source("r/functions_paper.R")
+
+# ---- Paths into the private analysis project --------------------------------
+
+analysis_project_root <- "/Users/pcarbomestre/Documents/2024/work/emLab/BOEM/R/DISPLACE-california-analysis"
+analysis_stores_root <- "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/targets"
+
+analysis_store <- function(pipeline) {
+  file.path(analysis_stores_root, glue::glue("_targets_{pipeline}"))
+}
+
+# DISPLACE output/input roots
+displace_outputs_main_path <- "/Users/Shared/Dropbox/mpa-outcomes/outputs/confidential/displace/displace_outputs"
+displace_raw_inputs_path <- "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/displace_inputs/DISPLACE_raw_inputs"
+# Processed inputs (harboursspe_*/ and metiersspe_*/ live here, one folder per
+# run version). general_directories$main.path.ibm in the upstream pipeline
+# points at whichever run version happened to be loaded last, so build the
+# path explicitly per run version instead of trusting that field.
+displace_processed_inputs_root <- "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/displace_inputs/DISPLACE_processed_inputs"
+processed_inputs_path <- function(run_version) {
+  file.path(
+    displace_processed_inputs_root,
+    paste0("DISPLACE_input_", run_version)
+  )
+}
+stock_assessment_folder <- "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/data/pop_data/assessment_model_output/processed"
+
+# Run versions — mirror _targets_paper.R
+validation_run_version <- "california_validation_paper_2.38"
+scenario_run_version <- "california_scenario_paper_2.0"
+ncdscenario_run_version <- "california_ncdscenario_paper_2.0"
+
+# Output destinations (in this repo).
+# All DISPLACE run versions share a single parent directory
+# (data/displace_outputs/) so that functions which expect the layout
+# {displace_outputs_main_path}/{run_version}/{scenario} — e.g.
+# generate_abundance_change_comparison — work unchanged.
+data_dir <- here::here("data")
+pipeline_objs_dir <- file.path(data_dir, "pipeline_objects")
+displace_out_dir <- file.path(data_dir, "displace_outputs")
+raw_inputs_dir <- file.path(data_dir, "displace_raw_inputs")
+assessment_dir <- file.path(data_dir, "stock_assessment")
+shp_dir <- file.path(data_dir, "shp")
+
+for (d in c(
+  pipeline_objs_dir,
+  displace_out_dir,
+  raw_inputs_dir,
+  assessment_dir,
+  shp_dir
+)) {
+  if (!dir.exists(d)) dir.create(d, recursive = TRUE)
+}
+
+# ---- Helpers ----------------------------------------------------------------
+
+# Read a target object from one of the analysis pipeline stores and save
+# it as an .rds file under data/pipeline_objects/.
+export_pipeline_object <- function(
+  name,
+  pipeline,
+  out_dir = pipeline_objs_dir
+) {
+  obj <- targets::tar_read_raw(name, store = analysis_store(pipeline))
+  out <- file.path(out_dir, paste0(name, ".rds"))
+  saveRDS(obj, out)
+  out
+}
+
+# Helper: path of a specific (run_version, scenario) folder on shared storage.
+displace_scenario_path <- function(run_version, scenario) {
+  file.path(displace_outputs_main_path, run_version, scenario)
+}
+
+# Helper: save an object to an .rds under data/displace_outputs/ and return
+# the path (for format = "file" targets).
+save_rds <- function(obj, name, out_dir = displace_out_dir) {
+  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+  path <- file.path(out_dir, paste0(name, ".rds"))
+  saveRDS(obj, path)
+  path
+}
+
+# Helper: copy raw popnodes_inc_simu*.dat files for a given (run, scenario)
+# into data/displace_outputs/<run>/<scenario>/. Used by
+# generate_abundance_change_comparison() which reads them via fread().
+# Returns the vector of destination paths.
+copy_popnodes_inc <- function(run_version, scenario) {
+  src <- displace_scenario_path(run_version, scenario)
+  dst <- file.path(displace_out_dir, run_version, scenario)
+  if (!dir.exists(dst)) dir.create(dst, recursive = TRUE)
+  files <- list.files(
+    src,
+    pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
+    full.names = TRUE
+  )
+  file.copy(files, dst, overwrite = TRUE)
+  file.path(dst, basename(files))
+}
+
+# Copy the DISPLACE raw inputs needed by paper functions. At present only the
+# POPULATIONS/Stock_abundances_at_szgroup.csv file is used by the paper code
+# (via generate_abundance_change_comparison).
+copy_displace_raw_inputs <- function(run_version, dest_root) {
+  dest <- file.path(dest_root, run_version, "POPULATIONS")
+  if (!dir.exists(dest)) {
+    dir.create(dest, recursive = TRUE)
+  }
+  src_file <- file.path(
+    displace_raw_inputs_path,
+    run_version,
+    "POPULATIONS",
+    "Stock_abundances_at_szgroup.csv"
+  )
+  dst_file <- file.path(dest, "Stock_abundances_at_szgroup.csv")
+  if (file.exists(src_file)) {
+    file.copy(src_file, dst_file, overwrite = TRUE)
+  }
+  dst_file
+}
+
+# Copy a required shapefile (all sidecar files) into data/shp/.
+copy_shapefile <- function(src_shp, dest_dir = shp_dir) {
+  stem <- tools::file_path_sans_ext(basename(src_shp))
+  base <- dirname(src_shp)
+  files <- list.files(
+    base,
+    pattern = paste0("^", stem, "\\."),
+    full.names = TRUE
+  )
+  file.copy(files, dest_dir, overwrite = TRUE)
+  file.path(dest_dir, basename(src_shp))
+}
+
+# Copy a file verbatim.
+copy_file <- function(src, dst) {
+  if (!dir.exists(dirname(dst))) {
+    dir.create(dirname(dst), recursive = TRUE)
+  }
+  file.copy(src, dst, overwrite = TRUE)
+  dst
+}
+
+# Copy harboursspe_<app>/names_harbours.dat and metiersspe_<app>/metier_names.dat
+# from DISPLACE_processed_inputs/DISPLACE_input_<run_version>/ into data/.
+copy_harbour_metier_files <- function(run_version) {
+  src_root <- processed_inputs_path(run_version)
+  dst_root <- file.path(raw_inputs_dir, run_version)
+  specs <- list(
+    list(
+      sub  = glue::glue("harboursspe_{run_version}"),
+      name = "names_harbours.dat"
+    ),
+    list(
+      sub  = glue::glue("metiersspe_{run_version}"),
+      name = "metier_names.dat"
+    )
+  )
+  vapply(
+    specs,
+    function(s) copy_file(
+      file.path(src_root, s$sub, s$name),
+      file.path(dst_root, s$sub, s$name)
+    ),
+    character(1)
+  )
+}
+
+# ---- Pipeline ---------------------------------------------------------------
+
+list(
+  # Pipeline objects from other analysis-project pipelines -------------------
+  tar_target(
+    general_directories_rds,
+    export_pipeline_object("general_directories", "setup"),
+    format = "file"
+  ),
+  tar_target(
+    updated_implicit_sp_inputs_rds,
+    export_pipeline_object("updated_implicit_sp_inputs", "pop"),
+    format = "file"
+  ),
+  tar_target(
+    pop_names_rds,
+    export_pipeline_object("pop_names", "pop"),
+    format = "file"
+  ),
+  tar_target(
+    pop_prop_ca_rds,
+    export_pipeline_object("pop_prop_ca", "pop"),
+    format = "file"
+  ),
+  tar_target(
+    species_distribution_rds,
+    export_pipeline_object("species_distribution", "pop"),
+    format = "file"
+  ),
+  tar_target(
+    filtered_vmstix_data_rds,
+    export_pipeline_object("filtered_vmstix_data", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    vessels_id_mapping_rds,
+    export_pipeline_object("vessels_id_mapping", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    vessels_specifications_rds,
+    export_pipeline_object("vessels_specifications", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    vms_cumtime_leaseblock_vessel_rds,
+    export_pipeline_object("vms_cumtime_leaseblock_vessel", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    mask_3rule_rds,
+    export_pipeline_object("mask_3rule", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    generate_harbors_oi_rds,
+    export_pipeline_object("generate_harbors_oi", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    dis_grap_shp_rds,
+    export_pipeline_object("dis_grap_shp", "fisheries"),
+    format = "file"
+  ),
+  tar_target(
+    analysis_time_range_rds,
+    export_pipeline_object("analysis_time_range", "data_processing"),
+    format = "file"
+  ),
+  tar_target(
+    fishing_within_leases_assessment_rds,
+    export_pipeline_object(
+      "fishing_within_leases_assessment",
+      "data_processing"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    port_grouping_rds,
+    export_pipeline_object("port_grouping", "data_processing"),
+    format = "file"
+  ),
+
+  # Shapefiles --------------------------------------------------------------
+  tar_target(
+    closure_areas_shp,
+    copy_shapefile(
+      "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/data/shp/ca_lease_areas_2024.shp"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    blocks_shore_eez_shp,
+    {
+      src <- targets::tar_read_raw(
+        "blocks_shore_eez_file",
+        store = analysis_store("data_processing")
+      )
+      copy_shapefile(src)
+    },
+    format = "file"
+  ),
+
+  # DISPLACE raw inputs referenced by paper functions -----------------------
+  # Scenario run version carries the stock abundance file used by
+  # generate_abundance_change_comparison.
+  tar_target(
+    stock_abundances_scenario_csv,
+    copy_displace_raw_inputs(scenario_run_version, raw_inputs_dir),
+    format = "file"
+  ),
+  tar_target(
+    stock_abundances_ncdscenario_csv,
+    copy_displace_raw_inputs(ncdscenario_run_version, raw_inputs_dir),
+    format = "file"
+  ),
+
+  # DISPLACE input helper files (harboursspe_<app>/names_harbours.dat and
+  # metiersspe_<app>/metier_names.dat) for the three run versions. These live
+  # under DISPLACE_processed_inputs/DISPLACE_input_<run_version>/ — not under
+  # the field baked into general_directories$main.path.ibm, which is frozen
+  # to whichever run version happened to be active when the upstream setup
+  # pipeline last ran.
+  tar_target(
+    validation_input_files,
+    copy_harbour_metier_files(validation_run_version),
+    format = "file"
+  ),
+  tar_target(
+    scenario_input_files,
+    copy_harbour_metier_files(scenario_run_version),
+    format = "file"
+  ),
+  tar_target(
+    ncdscenario_input_files,
+    copy_harbour_metier_files(ncdscenario_run_version),
+    format = "file"
+  ),
+
+  # GRAPH coord/graph files used by create_study_area_figure. In the source
+  # pipeline these are read from whichever run version general_directories
+  # last pointed at (ncdscenario run). They are also application-invariant
+  # across our three run versions in practice, but we pin to the ncdscenario
+  # run to match the source pipeline exactly.
+  tar_target(
+    graph_input_files,
+    {
+      graph_src <- file.path(
+        displace_raw_inputs_path,
+        ncdscenario_run_version,
+        "GRAPH"
+      )
+      out_dir <- file.path(raw_inputs_dir, "GRAPH")
+      if (!dir.exists(out_dir)) {
+        dir.create(out_dir, recursive = TRUE)
+      }
+      files <- c("coord2.dat", "graph2.dat")
+      vapply(
+        files,
+        function(f) copy_file(file.path(graph_src, f), file.path(out_dir, f)),
+        character(1)
+      )
+    },
+    format = "file"
+  ),
+
+  # DISPLACE simulation outputs — preprocessed -----------------------------
+  # Each target runs one of the generate_*_outputs() parsers from
+  # r/functions_paper.R against the raw .dat files on shared storage and
+  # saves the resulting dataframe (or list) as a single .rds in
+  # data/displace_outputs/. The set of .rds files here matches one-to-one
+  # the set of tar_read(store = ...) calls in the source _targets_paper.R.
+  #
+  # Validation (one run, one scenario = baseline)
+  tar_target(
+    loglike_validation_rds,
+    save_rds(
+      generate_loglike_validation_output(
+        displace_scenario_path(validation_run_version, "baseline"),
+        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        implicit_ssp = c("EOJ", "OTH")
+      ),
+      "loglike_validation"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    vmslike_validation_rds,
+    save_rds(
+      generate_vmslike_validation_output(
+        displace_scenario_path(validation_run_version, "baseline")
+      ),
+      "vmslike_validation"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    popstats_validation_rds,
+    save_rds(
+      # Save only the element downstream uses; the source pipeline's
+      # popstats_dis_baseline_output object is a list with an unused
+      # second element.
+      generate_popstats_dis_baseline_output(
+        displace_scenario_path(validation_run_version, "baseline"),
+        targets::tar_read_raw("pop_names", store = analysis_store("pop")),
+        targets::tar_read_raw("analysis_time_range", store = analysis_store("data_processing"))
+      )$agg_pop_stats_year_sim,
+      "popstats_validation"
+    ),
+    format = "file"
+  ),
+
+  # Scenarios (movement diffusion) — one list per file type, keyed by scenario
+  tar_target(
+    vmslike_scenarios_rds,
+    save_rds(
+      generate_vmslike_scenarios_outputs(
+        setNames(
+          lapply(c("baseline", "closure"),
+                 function(sc) displace_scenario_path(scenario_run_version, sc)),
+          c("baseline", "closure")
+        )
+      ),
+      "vmslike_scenarios"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    loglike_scenarios_rds,
+    save_rds(
+      generate_loglike_scenarios_outputs(
+        setNames(
+          lapply(c("baseline", "closure"),
+                 function(sc) displace_scenario_path(scenario_run_version, sc)),
+          c("baseline", "closure")
+        ),
+        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        implicit_ssp = c("EOJ", "OTH")
+      ),
+      "loglike_scenarios"
+    ),
+    format = "file"
+  ),
+
+  # No-closure-diffusion scenarios
+  tar_target(
+    vmslike_ncdscenarios_rds,
+    save_rds(
+      generate_vmslike_scenarios_outputs(
+        setNames(
+          lapply(c("baseline", "closure"),
+                 function(sc) displace_scenario_path(ncdscenario_run_version, sc)),
+          c("baseline", "closure")
+        )
+      ),
+      "vmslike_ncdscenarios"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    loglike_ncdscenarios_rds,
+    save_rds(
+      generate_loglike_scenarios_outputs(
+        setNames(
+          lapply(c("baseline", "closure"),
+                 function(sc) displace_scenario_path(ncdscenario_run_version, sc)),
+          c("baseline", "closure")
+        ),
+        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        implicit_ssp = c("EOJ", "OTH")
+      ),
+      "loglike_ncdscenarios"
+    ),
+    format = "file"
+  ),
+
+  # Popnodes — copy raw popnodes_inc_simu*.dat files so
+  # generate_abundance_change_comparison() can read them with its own
+  # internal fread()-based reader, unchanged from the source.
+  tar_target(
+    popnodes_scenario_baseline_dats,
+    copy_popnodes_inc(scenario_run_version, "baseline"),
+    format = "file"
+  ),
+  tar_target(
+    popnodes_scenario_closure_dats,
+    copy_popnodes_inc(scenario_run_version, "closure"),
+    format = "file"
+  ),
+  tar_target(
+    popnodes_ncdscenario_baseline_dats,
+    copy_popnodes_inc(ncdscenario_run_version, "baseline"),
+    format = "file"
+  ),
+  tar_target(
+    popnodes_ncdscenario_closure_dats,
+    copy_popnodes_inc(ncdscenario_run_version, "closure"),
+    format = "file"
+  ),
+
+  # Stock assessment processed outputs -------------------------------------
+  tar_target(
+    stock_assessment_files,
+    {
+      files <- c(
+        "shortspine_ssb_timeseries_in_mt.Rds",
+        "DTS_spawning_stock_biomass.Rds"
+      )
+      vapply(
+        files,
+        function(f) {
+          copy_file(
+            file.path(stock_assessment_folder, f),
+            file.path(assessment_dir, f)
+          )
+        },
+        character(1)
+      )
+    },
+    format = "file"
+  )
+)

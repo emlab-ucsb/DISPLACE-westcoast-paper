@@ -1,0 +1,17 @@
+metric,mean_baseline,mean_closure,percent_diff_pm,method
+Fishing Effort (h),"393,494 ± 1,247","397,441 ± 1,521",+1.00±0.5%**,paired t-test
+Steaming Effort (h),"364,237 ± 905","363,743 ± 847",-0.14±0.4%,paired t-test
+Total Time at Sea (h),"757,731 ± 1,858","761,183 ± 1,845",+0.46±0.4%,paired t-test
+Distance Traveled (km),"5,796,466 ± 14,047","5,789,098 ± 12,455",-0.13±0.4%,paired t-test
+Number of Trips,"27,401 ± 45","27,402 ± 41",+0.00±0.2%,paired t-test
+Mean Trip Duration (h),33.07 ± 0.13,33.13 ± 0.10,+0.16±0.6%,paired t-test
+Fuel Consumption (l),"40,208,418 ± 109,257","40,409,835 ± 120,718",+0.50±0.4%,paired t-test
+Total Catch (mt),"60,685 ± 203","60,272 ± 263",-0.68±0.5%†,paired t-test
+Total Catch from DTS (mt),"34,558 ± 114","33,680 ± 140",-2.54±0.5%***,paired t-test
+Total Catch from non-DTS (mt),"26,127 ± 151","26,592 ± 195",+1.78±1.0%**,paired t-test
+Total Revenue (USD),"343,989,440 ± 1,176,509","341,760,905 ± 1,558,766",-0.65±0.6%,paired t-test
+Total Revenue from DTS (USD),"175,952,536 ± 485,633","170,910,730 ± 796,929",-2.87±0.5%***,paired t-test
+Total Revenue from non-DTS (USD),"168,036,904 ± 971,934","170,850,175 ± 1,255,295",+1.67±1.0%*,paired t-test
+VPUF ($/l),7.31 ± 0.03,7.29 ± 0.04,-0.18±0.8%,paired t-test
+GVA (USD),"81,004,550 ± 1,263,873","78,319,547 ± 1,498,341",-3.31±2.3%*,paired t-test
+Net Profit (USD),"15,258,427 ± 433,091","14,353,042 ± 495,343",-5.93±4.1%*,paired t-test
