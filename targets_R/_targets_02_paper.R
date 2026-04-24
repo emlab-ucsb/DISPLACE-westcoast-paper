@@ -103,14 +103,37 @@ list(
     here::here("data", "pipeline_objects", "species_distribution.rds"),
     format = "file"
   ),
-  tar_target(
-    filtered_vmstix_data_file,
-    here::here("data", "pipeline_objects", "filtered_vmstix_data.rds"),
-    format = "file"
-  ),
+  # filtered_vmstix_data is confidential and is NOT bundled. Pipeline 01
+  # exports the small aggregated summaries below (obs_*) which are what the
+  # validation figures/tables actually consume.
   tar_target(
     vessels_id_mapping_file,
     here::here("data", "pipeline_objects", "vessels_id_mapping.rds"),
+    format = "file"
+  ),
+  tar_target(
+    obs_validation_metrics_file,
+    here::here("data", "pipeline_objects", "obs_validation_metrics.rds"),
+    format = "file"
+  ),
+  tar_target(
+    obs_lease_fe_file,
+    here::here("data", "pipeline_objects", "obs_lease_fe.rds"),
+    format = "file"
+  ),
+  tar_target(
+    obs_effort_by_VesselId_file,
+    here::here("data", "pipeline_objects", "obs_effort_by_VesselId.rds"),
+    format = "file"
+  ),
+  tar_target(
+    obs_landings_by_VesselId_file,
+    here::here("data", "pipeline_objects", "obs_landings_by_VesselId.rds"),
+    format = "file"
+  ),
+  tar_target(
+    obs_landings_by_species_file,
+    here::here("data", "pipeline_objects", "obs_landings_by_species.rds"),
     format = "file"
   ),
   tar_target(
@@ -213,8 +236,7 @@ list(
     generate_validation_summary_table(
       readRDS(loglike_validation_output_file),
       readRDS(vmslike_validation_output_file),
-      readRDS(filtered_vmstix_data_file),
-      readRDS(vessels_id_mapping_file),
+      readRDS(obs_validation_metrics_file),
       conf_level = 0.95,
       normality_alpha = 0.05,
       include_normality_p = FALSE
@@ -224,7 +246,7 @@ list(
     tbl2_lease_fe_summary,
     assess_fe_within_closures(
       readRDS(vmslike_validation_output_file),
-      readRDS(filtered_vmstix_data_file),
+      readRDS(obs_lease_fe_file),
       closure_areas_file
     )
   ),
@@ -233,8 +255,9 @@ list(
     generate_validation_fit_plots(
       readRDS(loglike_validation_output_file),
       readRDS(vmslike_validation_output_file),
-      readRDS(filtered_vmstix_data_file),
-      readRDS(vessels_id_mapping_file),
+      readRDS(obs_effort_by_VesselId_file),
+      readRDS(obs_landings_by_VesselId_file),
+      readRDS(obs_landings_by_species_file),
       explicit_sp = c('sablefish', 'dover', 'thornyhead')
     )
   ),
@@ -250,8 +273,6 @@ list(
     generate_spatial_fe_validation(
       vmslike_validation_sf,
       readRDS(vms_cumtime_leaseblock_vessel_file),
-      readRDS(filtered_vmstix_data_file),
-      readRDS(vessels_id_mapping_file),
       spatial_grid_path,
       readRDS(mask_3rule_file),
       closure_areas_file,
@@ -266,8 +287,6 @@ list(
     generate_validation_fe_differences_map(
       vmslike_validation_sf,
       readRDS(vms_cumtime_leaseblock_vessel_file),
-      readRDS(filtered_vmstix_data_file),
-      readRDS(vessels_id_mapping_file),
       spatial_grid_path,
       readRDS(mask_3rule_file),
       closure_areas_file,
@@ -294,18 +313,6 @@ list(
       readRDS(pop_prop_ca_file)$pop_prop_ca
     )
   ),
-
-  ## Internal check ----
-  # tar_target(
-  #   relative_effort_validation_plot,
-  #   generate_relative_effort_validation_plot(
-  #     readRDS(loglike_validation_output_file),
-  #     readRDS(filtered_vmstix_data_file),
-  #     readRDS(vessels_id_mapping_file),
-  #     readRDS(vessels_specifications_file),
-  #     general_directories_validation
-  #   )
-  # ),
 
   # --------------------------------------------------------------------------
   # Scenarios (movement diffusion)
@@ -372,63 +379,17 @@ list(
   ),
 
   tar_target(
-    leaseblock_vmslike_fe_by_metier_baseline,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "metier"
+    vmslike_scenario_baseline_sf,
+    generate_vmslike_sf(
+      readRDS(vmslike_scenarios_outputs_file)[["baseline"]],
+      spatial_grid_path
     )
   ),
   tar_target(
-    leaseblock_vmslike_fe_by_metier_closure,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "metier"
-    )
-  ),
-  tar_target(
-    leaseblock_vmslike_fe_by_harbour_baseline,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "harbour"
-    )
-  ),
-  tar_target(
-    leaseblock_vmslike_fe_by_harbour_closure,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "harbour"
-    )
-  ),
-  tar_target(
-    leaseblock_vmslike_fe_by_which_lease_baseline,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "which_lease"
-    )
-  ),
-  tar_target(
-    leaseblock_vmslike_fe_by_which_lease_closure,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_scenarios_outputs_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "which_lease"
+    vmslike_scenario_closure_sf,
+    generate_vmslike_sf(
+      readRDS(vmslike_scenarios_outputs_file)[["closure"]],
+      spatial_grid_path
     )
   ),
 
@@ -436,19 +397,18 @@ list(
   tar_target(
     scenario_diff_maps,
     generate_scenario_diff_maps(
-      leaseblock_vmslike_fe_by_metier_closure,
-      leaseblock_vmslike_fe_by_metier_baseline,
+      vmslike_scenario_closure_sf,
+      vmslike_scenario_baseline_sf,
       closure_areas_file,
       readRDS(mask_3rule_file),
-      rule_3 = TRUE,
-      grouping_by = "metier"
+      rule_3 = TRUE
     )
   ),
   tar_target(
     gradient_fe_plots,
     generate_gradient_fe_plots(
-      leaseblock_vmslike_fe_by_metier_baseline,
-      leaseblock_vmslike_fe_by_metier_closure,
+      vmslike_scenario_baseline_sf,
+      vmslike_scenario_closure_sf,
       closure_areas_file,
       land_map_file
     )
@@ -460,23 +420,7 @@ list(
       gradient_fe_plots
     )
   ),
-  tar_target(
-    figS_effort_by_port,
-    generate_effort_group_maps(
-      data_closure = leaseblock_vmslike_fe_by_harbour_closure,
-      data_baseline = leaseblock_vmslike_fe_by_harbour_baseline,
-      closure_areas_file = closure_areas_file,
-      mask_3rule = readRDS(mask_3rule_file),
-      grouping_by = "harbour",
-      rule_3 = TRUE,
-      break_type = "quantile"
-    )
-  ),
 
-  tar_target(
-    scenario_summary_table_old,
-    generate_scenario_summary_table_old(readRDS(loglike_scenarios_outputs_file))
-  ),
   tar_target(
     scenario_summary_table,
     generate_scenario_summary_table(readRDS(loglike_scenarios_outputs_file))
@@ -599,42 +543,35 @@ list(
   ),
 
   tar_target(
-    leaseblock_vmslike_fe_by_metier_baseline_ncdscenario,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_ncdscenarios_outputs_file),
-      loglike_by_metier_ncdscenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "metier"
+    vmslike_ncdscenario_baseline_sf,
+    generate_vmslike_sf(
+      readRDS(vmslike_ncdscenarios_outputs_file)[["baseline"]],
+      spatial_grid_path
     )
   ),
   tar_target(
-    leaseblock_vmslike_fe_by_metier_closure_ncdscenario,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_ncdscenarios_outputs_file),
-      loglike_by_metier_ncdscenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "metier"
+    vmslike_ncdscenario_closure_sf,
+    generate_vmslike_sf(
+      readRDS(vmslike_ncdscenarios_outputs_file)[["closure"]],
+      spatial_grid_path
     )
   ),
 
   tar_target(
     ncdscenario_diff_maps,
     generate_scenario_diff_maps(
-      leaseblock_vmslike_fe_by_metier_closure_ncdscenario,
-      leaseblock_vmslike_fe_by_metier_baseline_ncdscenario,
+      vmslike_ncdscenario_closure_sf,
+      vmslike_ncdscenario_baseline_sf,
       closure_areas_file,
       readRDS(mask_3rule_file),
-      rule_3 = TRUE,
-      grouping_by = "metier"
+      rule_3 = TRUE
     )
   ),
   tar_target(
     ncd_gradient_fe_plots,
     generate_gradient_fe_plots(
-      leaseblock_vmslike_fe_by_metier_baseline_ncdscenario,
-      leaseblock_vmslike_fe_by_metier_closure_ncdscenario,
+      vmslike_ncdscenario_baseline_sf,
+      vmslike_ncdscenario_closure_sf,
       closure_areas_file,
       land_map_file
     )
@@ -692,19 +629,7 @@ list(
       run_labels = c("Movement", "No-closure-difussion")
     )
   ),
-  tar_target(
-    gradient_comparison_movement_vs_ncd,
-    generate_gradient_fe_comparison_plots(
-      leaseblock_vmslike_fe_by_metier_baseline,
-      leaseblock_vmslike_fe_by_metier_closure,
-      leaseblock_vmslike_fe_by_metier_baseline_ncdscenario,
-      leaseblock_vmslike_fe_by_metier_closure_ncdscenario,
-      closure_areas_file,
-      land_map_file,
-      label_reference = "Movement",
-      label_comparison = "No Closure Difussion"
-    )
-  ),
+
   # Popnodes — raw popnodes_inc_simu*.dat files bundled by pipeline 01
   # so generate_abundance_change_comparison() can read them directly.
   # We declare them as format = "file" dependencies to trigger reruns if

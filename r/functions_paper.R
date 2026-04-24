@@ -404,12 +404,153 @@ generate_vmslike_validation_output <- function(
 
 ## Generate validation objects ----
 
+### Observation aggregators (run in pipeline 01) ----
+# The raw VMS+fish-ticket merge (filtered_vmstix_data) is confidential at the
+# ping/trip/vessel level. Pipeline 01 reduces it into these small, aggregated
+# objects so pipeline 02 never needs to load the raw merge.
+
+generate_obs_validation_metrics <- function(
+  filtered_vmstix_data,
+  vessels_id_mapping
+) {
+  tix <- filtered_vmstix_data$filtered_tix_data_from_merge |>
+    dplyr::distinct() |>
+    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid)
+  vms <- filtered_vmstix_data$filtered_matched_vmstix |>
+    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid)
+
+  tibble::tibble(
+    numTrips = dplyr::n_distinct(tix$landingreceiptnum),
+    total_catch = sum(tix$lbs, na.rm = TRUE) * 0.453592,
+    timeatsea = sum(vms$tmdiff_hr, na.rm = TRUE),
+    traveled_dist = sum(vms$segment_dist, na.rm = TRUE) / 1000,
+    fishingtime = sum(vms$tmdiff_hr[vms$fishingornot == "fish"], na.rm = TRUE)
+  )
+}
+
+generate_obs_lease_fe <- function(
+  filtered_vmstix_data,
+  closure_areas_file
+) {
+  closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+    dplyr::mutate(
+      lease_area = dplyr::if_else(
+        PROTRACT_1 == "Crescent City",
+        "Humboldt",
+        "Morro Bay"
+      )
+    ) |>
+    dplyr::group_by(lease_area) |>
+    dplyr::summarise(.groups = "drop")
+
+  filtered_merge_oi <- filtered_vmstix_data$filtered_matched_vmstix |>
+    dplyr::filter(fishingornot == "fish")
+
+  vms_points <- filtered_merge_oi |>
+    dplyr::distinct(
+      docnum,
+      longitude,
+      latitude,
+      tmdiff_hr,
+      vessel_doc_tripno
+    ) |>
+    sf::st_as_sf(
+      coords = c("longitude", "latitude"),
+      crs = 4326,
+      remove = FALSE
+    )
+
+  int <- sf::st_intersection(vms_points, closure_areas_sf) |>
+    suppressWarnings() |>
+    suppressMessages() |>
+    sf::st_drop_geometry()
+
+  obs_total_cumhours <- sum(filtered_merge_oi$tmdiff_hr, na.rm = TRUE)
+
+  lease_fe_obs <- int |>
+    dplyr::group_by(lease_area) |>
+    dplyr::summarise(obs_fe = sum(tmdiff_hr), .groups = "drop") |>
+    dplyr::mutate(obs_fe_pct = obs_fe / obs_total_cumhours * 100)
+
+  list(
+    lease_fe_obs = lease_fe_obs,
+    obs_total_cumhours = obs_total_cumhours
+  )
+}
+
+generate_obs_effort_by_VesselId <- function(
+  filtered_vmstix_data,
+  vessels_id_mapping
+) {
+  filtered_vmstix_data$filtered_matched_vmstix |>
+    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid) |>
+    dplyr::filter(fishingornot == "fish") |>
+    dplyr::distinct(
+      vesselid,
+      landingreceiptnum,
+      VMS_RECNO,
+      date.time,
+      tmdiff_hr
+    ) |>
+    dplyr::group_by(vesselid) |>
+    dplyr::summarise(
+      fishingtime = sum(tmdiff_hr, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(vessels_id_mapping, by = "vesselid") |>
+    dplyr::group_by(VesselId) |>
+    dplyr::summarise(
+      fishingtime = sum(fishingtime, na.rm = TRUE),
+      .groups = "drop"
+    )
+}
+
+generate_obs_landings_by_VesselId <- function(
+  filtered_vmstix_data,
+  vessels_id_mapping
+) {
+  filtered_vmstix_data$filtered_tix_data_from_merge |>
+    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid) |>
+    dplyr::mutate(kg = lbs * 0.453592) |>
+    dplyr::group_by(vesselid) |>
+    dplyr::summarise(catch_kg = sum(kg, na.rm = TRUE), .groups = "drop") |>
+    dplyr::left_join(vessels_id_mapping, by = "vesselid") |>
+    dplyr::group_by(VesselId) |>
+    dplyr::summarise(catch_kg = sum(catch_kg, na.rm = TRUE), .groups = "drop")
+}
+
+generate_obs_landings_by_species <- function(
+  filtered_vmstix_data,
+  vessels_id_mapping,
+  explicit_sp = c("sablefish", "dover", "thornyhead")
+) {
+  pattern_sp <- paste(explicit_sp, collapse = "|")
+
+  filtered_vmstix_data$filtered_tix_data_from_merge |>
+    dplyr::semi_join(
+      vessels_id_mapping |> dplyr::distinct(vesselid),
+      by = "vesselid"
+    ) |>
+    dplyr::mutate(
+      kg = lbs * 0.453592,
+      species = tolower(species)
+    ) |>
+    dplyr::group_by(species) |>
+    dplyr::summarise(kg = sum(kg, na.rm = TRUE), .groups = "drop") |>
+    dplyr::mutate(
+      sp_type = dplyr::if_else(
+        grepl(pattern_sp, species, ignore.case = TRUE),
+        "explicit_sp",
+        "implicit_sp"
+      )
+    )
+}
+
 ### Validation summary table ----
 generate_validation_summary_table <- function(
   loglike_validation_output,
   vmslike_validation_output,
-  filtered_vmstix_data,
-  vessels_id_mapping,
+  obs_validation_metrics,
   conf_level = 0.95,
   normality_alpha = 0.05,
   include_normality_p = FALSE
@@ -562,44 +703,18 @@ generate_validation_summary_table <- function(
     dplyr::left_join(normality_tbl, by = "Metric")
 
   # ----------------------------
-  # Observed data
+  # Observed data (pre-aggregated in pipeline 01)
   # ----------------------------
-  tix_merged_data <- filtered_vmstix_data$filtered_tix_data_from_merge |>
-    dplyr::distinct() |>
-    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid)
-
-  vms_merged_data <- filtered_vmstix_data$filtered_matched_vmstix |>
-    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid)
-
-  obs_tix_metrics <- tix_merged_data |>
-    dplyr::summarise(
-      numTrips = dplyr::n_distinct(landingreceiptnum),
-      total_catch = sum(lbs, na.rm = TRUE) * 0.453592,
-      .groups = "drop"
-    )
-
-  obs_vms_metrics <- vms_merged_data |>
-    dplyr::summarise(
-      timeatsea = sum(tmdiff_hr, na.rm = TRUE),
-      traveled_dist = sum(segment_dist, na.rm = TRUE) / 1000,
-      .groups = "drop"
-    )
-
-  obs_fishingtime <- vms_merged_data |>
-    dplyr::filter(fishingornot == "fish") |>
-    dplyr::pull(tmdiff_hr) |>
-    sum(na.rm = TRUE)
-
   obs_summary_table <- data.frame(
     Metric = unname(metric_map),
     Observed = c(
-      obs_fishingtime,
-      obs_fishingtime,
-      obs_tix_metrics |> dplyr::pull(total_catch) / 1000,
-      obs_tix_metrics |> dplyr::pull(numTrips),
-      obs_vms_metrics |> dplyr::pull(timeatsea),
-      obs_vms_metrics |> dplyr::pull(timeatsea),
-      obs_vms_metrics |> dplyr::pull(traveled_dist)
+      obs_validation_metrics$fishingtime,
+      obs_validation_metrics$fishingtime,
+      obs_validation_metrics$total_catch / 1000,
+      obs_validation_metrics$numTrips,
+      obs_validation_metrics$timeatsea,
+      obs_validation_metrics$timeatsea,
+      obs_validation_metrics$traveled_dist
     )
   )
 
@@ -668,7 +783,7 @@ generate_validation_summary_table <- function(
 
 assess_fe_within_closures <- function(
   vmslike_validation_output,
-  filtered_vmstix_data,
+  obs_lease_fe,
   closure_areas_file,
   conf_level = 0.95
 ) {
@@ -705,28 +820,9 @@ assess_fe_within_closures <- function(
     summarise(.groups = "drop")
 
   # ----------------------------
-  # Observed FE
+  # Observed FE (pre-aggregated in pipeline 01)
   # ----------------------------
-  filtered_merge_oi <- filtered_vmstix_data$filtered_matched_vmstix |>
-    filter(fishingornot == "fish")
-
-  vms_points <- filtered_merge_oi |>
-    distinct(docnum, longitude, latitude, tmdiff_hr, vessel_doc_tripno) |>
-    st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE)
-
-  int <- st_intersection(vms_points, closure_areas_sf) |>
-    suppressWarnings() |>
-    suppressMessages() |>
-    st_drop_geometry()
-
-  obs_total_cumhours <- filtered_merge_oi |>
-    pull(tmdiff_hr) |>
-    sum()
-
-  lease_fe_obs <- int |>
-    group_by(lease_area) |>
-    summarise(obs_fe = sum(tmdiff_hr), .groups = "drop") |>
-    mutate(obs_fe_pct = obs_fe / obs_total_cumhours * 100)
+  lease_fe_obs <- obs_lease_fe$lease_fe_obs
 
   # ----------------------------
   # DISPLACE simulation FE (from vmslike output)
@@ -816,8 +912,9 @@ assess_fe_within_closures <- function(
 generate_validation_fit_plots <- function(
   loglike_validation_output,
   vmslike_validation_output,
-  filtered_vmstix_data,
-  vessels_id_mapping,
+  obs_effort_by_VesselId,
+  obs_landings_by_VesselId,
+  obs_landings_by_species,
   explicit_sp = c('sablefish', 'dover', 'thornyhead')
 ) {
   # Inputs
@@ -930,32 +1027,10 @@ generate_validation_fit_plots <- function(
     dplyr::summarise(fishingtime = mean(fishingtime), .groups = "drop") |>
     dplyr::rename(VesselId = VE_REF)
 
-  # Build obs effort per vesselid, then map to VesselId and collapse to VesselId
-  obs_effort_vessel <- filtered_vmstix_data$filtered_matched_vmstix |>
-    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid) |>
-    dplyr::filter(fishingornot == "fish") |>
-    dplyr::distinct(
-      vesselid,
-      landingreceiptnum,
-      VMS_RECNO,
-      date.time,
-      tmdiff_hr
-    ) |>
-    dplyr::group_by(vesselid) |>
-    dplyr::summarise(
-      fishingtime = sum(tmdiff_hr, na.rm = TRUE),
-      .groups = "drop"
-    ) |>
-    dplyr::left_join(vessels_id_mapping, by = "vesselid") |>
-    dplyr::group_by(VesselId) |>
-    dplyr::summarise(
-      fishingtime = sum(fishingtime, na.rm = TRUE),
-      .groups = "drop"
-    )
-
+  # Observed effort per VesselId (pre-aggregated in pipeline 01)
   combined_effort <- sim_effort_vessel |>
     dplyr::left_join(
-      obs_effort_vessel,
+      obs_effort_by_VesselId,
       by = "VesselId",
       suffix = c("_sim", "_obs")
     )
@@ -991,18 +1066,10 @@ generate_validation_fit_plots <- function(
     ) |>
     dplyr::rename(VesselId = VE_REF)
 
-  obs_landings_vessel <- filtered_vmstix_data$filtered_tix_data_from_merge |>
-    dplyr::filter(vesselid %in% vessels_id_mapping$vesselid) |>
-    dplyr::mutate(kg = lbs * 0.453592) |>
-    dplyr::group_by(vesselid) |>
-    dplyr::summarise(catch_kg = sum(kg, na.rm = TRUE), .groups = "drop") |>
-    dplyr::left_join(vessels_id_mapping, by = "vesselid") |>
-    dplyr::group_by(VesselId) |>
-    dplyr::summarise(catch_kg = sum(catch_kg, na.rm = TRUE), .groups = "drop")
-
+  # Observed landings per VesselId (pre-aggregated in pipeline 01)
   combined_landings <- sim_landings_vessel |>
     dplyr::left_join(
-      obs_landings_vessel,
+      obs_landings_by_VesselId,
       by = "VesselId",
       suffix = c("_sim", "_obs")
     ) |>
@@ -1068,35 +1135,10 @@ generate_validation_fit_plots <- function(
       )
     )
 
-  # --- Observed landings ---
-  tix_merged_data <- filtered_vmstix_data$filtered_tix_data_from_merge |>
-    dplyr::semi_join(
-      vessels_id_mapping |>
-        dplyr::distinct(vesselid),
-      by = "vesselid"
-    ) |>
-    dplyr::mutate(
-      newdate = as.Date(newdate),
-      year = as.numeric(format(newdate, "%Y")),
-      kg = lbs * 0.453592,
-      species = tolower(species)
-    )
-
-  obs_landings <- tix_merged_data |>
-    dplyr::group_by(species) |>
-    dplyr::summarise(kg = sum(kg, na.rm = TRUE), .groups = "drop") |>
-    dplyr::mutate(
-      sp_type = dplyr::if_else(
-        grepl(pattern_sp, species, ignore.case = TRUE),
-        "explicit_sp",
-        "implicit_sp"
-      )
-    )
-
-  # --- Combine ---
+  # --- Observed landings (pre-aggregated in pipeline 01) ---
   combined_data <- sim_landings |>
     dplyr::left_join(
-      obs_landings,
+      obs_landings_by_species,
       by = "species",
       suffix = c("_sim", "_obs")
     ) |>
@@ -1310,6 +1352,7 @@ generate_validation_fit_plots <- function(
 
 ### Spatial validation ----
 
+# Old version
 generate_vmslike_sf <- function(
   vmslike_validation_output,
   spatial_grid_path
@@ -1359,12 +1402,58 @@ generate_vmslike_sf <- function(
   return(combined_complete)
 }
 
+# Updated version (testing)
+# generate_vmslike_sf <- function(
+#   vmslike_validation_output,
+#   spatial_grid_path
+# ) {
+#   # 1. Read the GRID in its native CRS
+#   spatial_grid <- suppressMessages(sf::st_read(
+#     spatial_grid_path,
+#     quiet = TRUE
+#   )) |>
+#     sf::st_zm() |>
+#     dplyr::mutate(Index = dplyr::row_number())
+
+#   grid_crs <- sf::st_crs(spatial_grid)
+
+#   # 2. Filter and prep points, then transform to the grid's CRS for the join
+#   pts_sf <- vmslike_validation_output |>
+#     dplyr::filter(SI_STATE == 1) |>
+#     sf::st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE) |>
+#     sf::st_transform(grid_crs)
+
+#   # 3. Spatial Join
+#   pts_with_index <- sf::st_join(
+#     pts_sf,
+#     spatial_grid[, "Index"], # Only join the Index column to save memory
+#     join = sf::st_intersects,
+#     left = FALSE
+#   )
+
+#   # 4. Fast aggregation using n() instead of summing a dummy column
+#   fe_by_cell <- pts_with_index |>
+#     sf::st_drop_geometry() |>
+#     dplyr::group_by(simulation, Index) |>
+#     dplyr::summarise(fe = as.numeric(dplyr::n()), .groups = "drop")
+
+#   # 5. Zero-fill only over Index values present in fe_by_cell (matches old version)
+#   geom_by_index <- spatial_grid |>
+#     dplyr::select(Index, geometry) |>
+#     dplyr::distinct()
+
+#   combined_complete <- fe_by_cell |>
+#     tidyr::complete(simulation, Index, fill = list(fe = 0)) |>
+#     # 6. Re-attach geometry at the very end
+#     dplyr::left_join(geom_by_index, by = "Index") |>
+#     sf::st_as_sf(sf_column_name = "geometry", crs = grid_crs)
+
+#   return(combined_complete)
+# }
 
 generate_spatial_fe_validation <- function(
   vmslike_validation_sf,
   vms_cumtime_leaseblock_vessel,
-  filtered_vmstix_data,
-  vessels_id_mapping,
   spatial_grid_path,
   mask_3rule,
   closure_areas_file,
@@ -1406,33 +1495,36 @@ generate_spatial_fe_validation <- function(
     sf::st_as_sf(out, sf_column_name = "geometry", crs = crs)
   }
 
-  # ---- 1) Aggregate OBS by Index (avoid grouping by geometry) ----
-  # vms_cumtime_leaseblock_vessel is a list -> bind_rows is clearer than do.call(rbind,...)
-  obs_raw <- dplyr::bind_rows(vms_cumtime_leaseblock_vessel)
+  # ---- 1) OBS inputs ----
+  # vms_cumtime_leaseblock_vessel is a list with:
+  #   $spatial    per-Index + geometry, masked to n_ship >= 3 (map panel)
+  #   $aggregate  per-Index fe_cumT, all non-empty cells (panels b/c)
+  obs_spatial <- vms_cumtime_leaseblock_vessel$spatial
+  obs_aggregate <- vms_cumtime_leaseblock_vessel$aggregate
 
-  if (!("Index" %in% names(obs_raw))) {
+  if (!("Index" %in% names(obs_spatial))) {
     stop(
-      "Observed input (vms_cumtime_leaseblock_vessel) must contain column 'Index'."
+      "vms_cumtime_leaseblock_vessel$spatial must contain column 'Index'."
     )
   }
-  if (!(fe_variable %in% names(obs_raw))) {
+  if (!(fe_variable %in% names(obs_spatial))) {
     stop(sprintf(
-      "Observed input does not contain fe_variable '%s'.",
+      "vms_cumtime_leaseblock_vessel$spatial does not contain fe_variable '%s'.",
       fe_variable
     ))
   }
 
-  obs_sum <- obs_raw |>
+  obs_sum_spatial <- obs_spatial |>
     sf::st_drop_geometry() |>
-    dplyr::group_by(Index) |>
-    dplyr::summarise(
-      fe_cumT = sum(.data[[fe_variable]], na.rm = TRUE),
-      .groups = "drop"
-    ) |>
+    dplyr::select(Index, fe_cumT = dplyr::all_of(fe_variable)) |>
+    dplyr::filter(fe_cumT != 0)
+
+  obs_sum_aggregate <- obs_aggregate |>
+    dplyr::select(Index, fe_cumT) |>
     dplyr::filter(fe_cumT != 0)
 
   ca_fe_grouped_to_plot <- attach_geometry(
-    obs_sum,
+    obs_sum_spatial,
     geometry_lookup,
     grid_crs
   ) |>
@@ -1594,10 +1686,13 @@ generate_spatial_fe_validation <- function(
     )
 
   # ---- 6) Differences (Index-based join; no st_equals; faster + robust) ----
+  # Use the aggregate (unmasked) obs view for non-spatial panels (b and c):
+  # these don't expose per-cell vessel counts, so the n_ship >= 3 mask is
+  # not required.
   sim_idx <- sim_sum |>
     dplyr::rename(fe_cumT_sim = fe_cumT)
 
-  obs_idx <- obs_sum |>
+  obs_idx <- obs_sum_aggregate |>
     dplyr::rename(fe_cumT_obs = fe_cumT)
 
   diff_df <- dplyr::full_join(sim_idx, obs_idx, by = "Index") |>
@@ -1833,8 +1928,6 @@ generate_spatial_fe_validation <- function(
 generate_validation_fe_differences_map <- function(
   vmslike_validation_sf,
   vms_cumtime_leaseblock_vessel,
-  filtered_vmstix_data,
-  vessels_id_mapping,
   spatial_grid_path,
   mask_3rule,
   closure_areas_file,
@@ -1861,8 +1954,8 @@ generate_validation_fe_differences_map <- function(
     sf::st_transform(4326) |>
     sf::st_union()
 
-  # ---- OBS: cumtime list -> summarize by Index (avoid grouping by geometry) ----
-  ca_raw <- dplyr::bind_rows(vms_cumtime_leaseblock_vessel)
+  # ---- OBS: spatial view only (map panel); masked to n_ship >= 3 by pipeline 01 ----
+  ca_raw <- vms_cumtime_leaseblock_vessel$spatial
 
   # summarise as a plain tibble (no geometry)
   ca_sum <- ca_raw |>
@@ -1870,7 +1963,6 @@ generate_validation_fe_differences_map <- function(
     sf::st_drop_geometry() |>
     dplyr::group_by(Index) |>
     dplyr::summarise(
-      n_ship = sum(.data$n_ship, na.rm = TRUE),
       fe_len = sum(.data$fe_len, na.rm = TRUE),
       fe_cumT = sum(.data$fe_cumT, na.rm = TRUE),
       .groups = "drop"
@@ -2795,21 +2887,71 @@ generate_loglike_scenarios_outputs <- function(
 
 ## Generate scenarios objects ----
 
+# Old version
+# select_vessels_fishing_in_closures <- function(
+#   vmslike_scenarios_outputs,
+#   closure_areas_file
+# ) {
+#   fe_displace <- do.call(
+#     rbind,
+#     vmslike_scenarios_outputs
+#   )
+
+#   vms_points <- vmslike_scenarios_outputs |>
+#     bind_rows() |>
+#     filter(SI_STATE == 1) |>
+#     distinct(VE_REF, x, y) |>
+#     st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE)
+
+#   closure_areas_sf <- st_read(closure_areas_file, quiet = TRUE) |>
+#     mutate(
+#       lease_area = if_else(
+#         PROTRACT_1 == "Crescent City",
+#         "Humboldt",
+#         "Morro Bay"
+#       )
+#     ) |>
+#     group_by(lease_area) |>
+#     summarise(.groups = "drop")
+
+#   int <- st_intersection(vms_points, closure_areas_sf) |>
+#     suppressWarnings() |>
+#     suppressMessages()
+
+#   vessels_fishing_in_closures <- int |>
+#     distinct(VE_REF) |>
+#     pull(VE_REF)
+
+#   vessels_fishing_in_humboldt <- int |>
+#     filter(lease_area == "Humboldt") |>
+#     distinct(VE_REF) |>
+#     pull(VE_REF)
+
+#   vessels_fishing_in_morrobay <- int |>
+#     filter(lease_area == "Morro Bay") |>
+#     distinct(VE_REF) |>
+#     pull(VE_REF)
+
+#   return(list(
+#     vessels_fishing_in_closures = vessels_fishing_in_closures,
+#     vessels_fishing_in_humboldt = vessels_fishing_in_humboldt,
+#     vessels_fishing_in_morrobay = vessels_fishing_in_morrobay
+#   ))
+# }
+
+# Updated version (testing)
 select_vessels_fishing_in_closures <- function(
   vmslike_scenarios_outputs,
   closure_areas_file
 ) {
-  fe_displace <- do.call(
-    rbind,
-    vmslike_scenarios_outputs
-  )
-
+  # 1. Bind and filter points (Removed the unused 'fe_displace' variable)
   vms_points <- vmslike_scenarios_outputs |>
     bind_rows() |>
     filter(SI_STATE == 1) |>
     distinct(VE_REF, x, y) |>
     st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE)
 
+  # 2. Read and prep polygons
   closure_areas_sf <- st_read(closure_areas_file, quiet = TRUE) |>
     mutate(
       lease_area = if_else(
@@ -2821,10 +2963,15 @@ select_vessels_fishing_in_closures <- function(
     group_by(lease_area) |>
     summarise(.groups = "drop")
 
-  int <- st_intersection(vms_points, closure_areas_sf) |>
-    suppressWarnings() |>
-    suppressMessages()
+  # 3. Spatial Join instead of Geometric Intersection (Much faster)
+  # This joins the polygon attributes to the points that fall inside them
+  int <- vms_points |>
+    st_join(closure_areas_sf, join = st_intersects) |>
+    # Filter only to points that successfully matched with a closure area
+    filter(!is.na(lease_area)) |>
+    st_drop_geometry() # Drop geometry right after the join to speed up downstream dplyr verbs
 
+  # 4. Extract vessel vectors
   vessels_fishing_in_closures <- int |>
     distinct(VE_REF) |>
     pull(VE_REF)
@@ -2846,7 +2993,140 @@ select_vessels_fishing_in_closures <- function(
   ))
 }
 
+# Old version
+# generate_metier_disagregated_loglike_scenarios_outputs <- function(
+#   loglike_scenarios_outputs,
+#   metiers_names,
+#   names_harbours_file,
+#   vessels_fishing_in_closures
+# ) {
+#   names_harbours <- read.table(names_harbours_file, header = TRUE) |>
+#     rename(idx_node = node, harbour = name)
 
+#   loglike <- loglike_scenarios_outputs
+
+#   loglike_list <- lapply(names(loglike), function(scenario) {
+#     # Parse metier and frequency
+#     parsed_metiers <- loglike[[scenario]] |>
+#       left_join(names_harbours, by = "idx_node") |>
+#       mutate(
+#         lease_vessel = ifelse(
+#           VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_closures,
+#           TRUE,
+#           FALSE
+#         ),
+#         which_lease = case_when(
+#           VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_humboldt ~
+#             "Humboldt",
+#           VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_morrobay ~
+#             "Morro Bay",
+#           TRUE ~ "None"
+#         )
+#       ) |>
+#       mutate(freq_info = str_extract(freq_metiers, "(?<=_).*")) |> # after first "_"
+#       mutate(freq_info = ifelse(is.na(freq_info), "", freq_info)) |>
+#       rowwise() |>
+#       mutate(parsed = list(str_split(freq_info, "_")[[1]])) |>
+#       unnest(parsed) |>
+#       mutate(
+#         metier_idx = as.numeric(str_extract(parsed, "^[0-9]+")),
+#         metier_freq = as.numeric(str_extract(parsed, "(?<=:)[0-9.]+"))
+#       ) |>
+#       ungroup() |>
+#       # Fill missing from single-metier trips (e.g. "M(3)")
+#       mutate(
+#         metier_idx = ifelse(
+#           is.na(metier_idx),
+#           as.numeric(str_extract(freq_metiers, "(?<=M\\()\\d+(?=\\))")),
+#           metier_idx
+#         ),
+#         metier_freq = ifelse(is.na(metier_freq), 1, metier_freq)
+#       )
+
+#     # Identify which combinations need adjustment
+#     adjust_freq <- loglike[[scenario]] |>
+#       mutate(nb_metier_trip = str_count(freq_metiers, "_")) |>
+#       filter(nb_metier_trip > 1) |>
+#       mutate(freq_adjust = 0.01 / nb_metier_trip) |>
+#       dplyr::select(
+#         VE_REF,
+#         numTrips,
+#         freq_metiers,
+#         simulation,
+#         freq_adjust,
+#       )
+
+#     # Join and adjust
+#     parsed_metiers_adjusted <- parsed_metiers |>
+#       left_join(
+#         adjust_freq,
+#         by = c("VE_REF", "numTrips", "freq_metiers", "simulation")
+#       ) |>
+#       mutate(
+#         freq_adjust = replace_na(freq_adjust, 0),
+#         metier_freq = metier_freq + freq_adjust,
+#         nb_metier_trip = str_count(freq_metiers, "_"),
+#         scenario = ifelse(scenario == "diffusePopN", "closure", scenario)
+#       ) |>
+#       dplyr::select(
+#         -freq_adjust,
+#         -freq_info,
+#         -parsed
+#       ) |>
+#       mutate(across(
+#         c(
+#           "pop.0",
+#           "pop.1",
+#           "pop.2",
+#           "pop.3",
+#           "pop.4",
+#           "pop.5",
+#           "timeatsea",
+#           "fuelcons",
+#           "traveled_dist",
+#           "revenue",
+#           "rev_from_av_prices",
+#           "rev_explicit_from_av_prices",
+#           "fuelcost",
+#           "vpuf",
+#           "gav",
+#           "gradva",
+#           "sweptr",
+#           "revpersweptarea",
+#           "disc.0",
+#           "disc.1",
+#           "disc.2",
+#           "disc.3",
+#           "GVA",
+#           "GVAPerRevenue",
+#           "LabourSurplus",
+#           "GrossProfit",
+#           "NetProfit",
+#           "NetProfitMargin",
+#           "GVAPerFTE",
+#           "RoFTA",
+#           "BER",
+#           "CRBER",
+#           "NetPresentValue"
+#         ),
+#         ~ ifelse(.x != 0, .x * metier_freq, .x)
+#       ))
+
+#     parsed_metiers_adjusted |>
+#       left_join(
+#         metiers_names |>
+#           mutate(metier = sub("_[0-9]+$", "", name)),
+#         by = c("metier_idx" = "idx")
+#       ) |>
+#       dplyr::select(-name)
+#   })
+
+#   names(loglike_list) <- names(loglike)
+
+#   return(loglike_list)
+# }
+
+# Updated version (testing)
 generate_metier_disagregated_loglike_scenarios_outputs <- function(
   loglike_scenarios_outputs,
   metiers_names,
@@ -2878,14 +3158,16 @@ generate_metier_disagregated_loglike_scenarios_outputs <- function(
       ) |>
       mutate(freq_info = str_extract(freq_metiers, "(?<=_).*")) |> # after first "_"
       mutate(freq_info = ifelse(is.na(freq_info), "", freq_info)) |>
-      rowwise() |>
-      mutate(parsed = list(str_split(freq_info, "_")[[1]])) |>
-      unnest(parsed) |>
+
+      # --- APPLIED FIX: Removed rowwise() + unnest() ---
+      mutate(parsed = freq_info) |>
+      tidyr::separate_longer_delim(parsed, delim = "_") |>
       mutate(
         metier_idx = as.numeric(str_extract(parsed, "^[0-9]+")),
         metier_freq = as.numeric(str_extract(parsed, "(?<=:)[0-9.]+"))
       ) |>
-      ungroup() |>
+      # -------------------------------------------------
+
       # Fill missing from single-metier trips (e.g. "M(3)")
       mutate(
         metier_idx = ifelse(
@@ -2979,160 +3261,275 @@ generate_metier_disagregated_loglike_scenarios_outputs <- function(
   return(loglike_list)
 }
 
+# Old version
+# calculate_leaseblock_vmslike_fe_by_grouping <- function(
+#   vmslike_scenarios_outputs,
+#   loglike_by_metier_scenarios_outputs,
+#   blocks_shore_eez_file,
+#   scenario = "baseline",
+#   grouping_by = "metier" # Options: metier, harbour, lease_vessel
+# ) {
+#   if (!"closure" %in% names(vmslike_scenarios_outputs)) {
+#     scenario <- names(vmslike_scenarios_outputs)[2]
+#   }
+#   # Load lease blocks
+#   leaseblock <- st_read(blocks_shore_eez_file) |>
+#     st_zm() |>
+#     suppressWarnings() |>
+#     suppressMessages() |>
+#     mutate(Index = row_number()) |>
+#     st_transform(crs = "+proj=longlat +datum=WGS84")
 
+#   vmslike_scenarios_outputs <- vmslike_scenarios_outputs[[scenario]]
+#   loglike_by_metier_scenarios_outputs <- loglike_by_metier_scenarios_outputs[[
+#     scenario
+#   ]]
+
+#   # Get simulation names
+#   sims <- unique(vmslike_scenarios_outputs$simulation)
+
+#   # Store each simulation's output
+#   sim_outputs <- list()
+
+#   for (sim in sims) {
+#     # Prepare VMS data
+#     vms <- vmslike_scenarios_outputs |>
+#       filter(simulation == sim) |>
+#       mutate(tdiff_h = 1)
+
+#     vms.fish <- vms |>
+#       filter(SI_STATE == 1) |>
+#       mutate(trip_id = paste(VE_REF, tstep_dep, sep = ".")) |>
+#       rename(longitude = x, latitude = y)
+
+#     # Prepare logbook data
+#     loglike <- loglike_by_metier_scenarios_outputs |>
+#       filter(simulation == sim) |>
+#       mutate(trip_id = paste(VE_REF, tstep_dep, sep = "."))
+
+#     multi_metier_ids <- loglike |>
+#       filter(nb_metier_trip > 1) |>
+#       pull(trip_id) |>
+#       unique()
+
+#     max_metier_rows <- loglike |>
+#       filter(trip_id %in% multi_metier_ids) |>
+#       group_by(trip_id) |>
+#       filter(
+#         nb_metier_trip > 1,
+#         metier_freq == max(metier_freq, na.rm = TRUE)
+#       ) |>
+#       slice(1) |>
+#       ungroup()
+
+#     loglike <- loglike |>
+#       filter(!trip_id %in% multi_metier_ids) |>
+#       bind_rows(max_metier_rows)
+
+#     vms.fish <- vms.fish |>
+#       left_join(
+#         loglike |> dplyr::select(trip_id, !!sym(grouping_by)),
+#         by = "trip_id"
+#       )
+
+#     vms_points <- vms.fish |>
+#       st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE)
+
+#     int <- st_intersection(vms_points, leaseblock) |>
+#       suppressWarnings() |>
+#       suppressMessages()
+
+#     gridded_fe <- int |>
+#       group_by(!!sym(grouping_by), Index) |>
+#       summarise(tdiff_h = sum(tdiff_h), n_ship = n_distinct(VE_REF)) |>
+#       ungroup() |>
+#       st_drop_geometry() |>
+#       na.omit() |>
+#       left_join(leaseblock, by = "Index") |>
+#       st_as_sf()
+
+#     sim_outputs[[sim]] <- gridded_fe
+#   }
+
+#   # Combine outputs and average numeric columns
+#   combined <- bind_rows(sim_outputs, .id = "simulation")
+
+#   # Ensure all combinations of simulation and Index exist, filling with 0 where missing
+#   combined_complete <- combined %>%
+#     st_drop_geometry() %>%
+#     dplyr::select(-c(BLK_NUM, PROT_NUM, Shape_Leng, Shape_Area)) |>
+#     complete(
+#       simulation,
+#       !!sym(grouping_by),
+#       Index,
+#       fill = list(tdiff_h = 0, n_ship = 0)
+#     ) |>
+#     left_join(
+#       leaseblock |> dplyr::select(Index, geometry) |> distinct(Index, geometry),
+#       by = "Index"
+#     ) |>
+#     st_as_sf()
+
+#   averaged_output <- combined_complete |>
+#     group_by(
+#       !!sym(grouping_by),
+#       Index,
+#       geometry
+#     ) |>
+#     summarise(
+#       tdiff_h = mean(tdiff_h, na.rm = TRUE),
+#       n_ship = mean(n_ship, na.rm = TRUE),
+#       .groups = "drop"
+#     ) |>
+#     ungroup() |>
+#     filter(n_ship > 0, tdiff_h > 0) |>
+#     mutate(scenario = !!scenario)
+
+#   # Output list by metier + all
+#   vmslike_cumtime_leaseblock_metier <- list()
+
+#   for (value in unique(pull(averaged_output, !!sym(grouping_by)))) {
+#     vmslike_cumtime_leaseblock_metier[[paste0(
+#       paste("vms_cumtime_leaseblock_", grouping_by),
+#       value,
+#       "_final"
+#     )]] <- averaged_output |>
+#       filter(!!sym(grouping_by) == !!value)
+#   }
+
+#   vmslike_cumtime_leaseblock_metier[[
+#     "vms_cumtime_leaseblock_metier_all_final"
+#   ]] <-
+#     averaged_output |>
+#     group_by(Index) |>
+#     summarise(
+#       across(where(is.numeric), \(x) sum(x, na.rm = TRUE)),
+#       .groups = "drop"
+#     ) |>
+#     mutate(!!sym(grouping_by) := "all", scenario = !!scenario)
+
+#   vmslike_cumtime_leaseblock_metier[[
+#     "vms_cumtime_leaseblock_metier_full_simu"
+#   ]] <- combined_complete
+
+#   return(vmslike_cumtime_leaseblock_metier)
+# }
+
+# Updated version (testing)
 calculate_leaseblock_vmslike_fe_by_grouping <- function(
   vmslike_scenarios_outputs,
   loglike_by_metier_scenarios_outputs,
   blocks_shore_eez_file,
   scenario = "baseline",
-  grouping_by = "metier" # Options: metier, harbour, lease_vessel
+  grouping_by = "metier"
 ) {
   if (!"closure" %in% names(vmslike_scenarios_outputs)) {
     scenario <- names(vmslike_scenarios_outputs)[2]
   }
-  # Load lease blocks
-  leaseblock <- st_read(blocks_shore_eez_file) |>
+
+  # 1. Load lease blocks and ensure CRS matches points (4326)
+  leaseblock <- st_read(blocks_shore_eez_file, quiet = TRUE) |>
     st_zm() |>
-    suppressWarnings() |>
-    suppressMessages() |>
     mutate(Index = row_number()) |>
-    st_transform(crs = "+proj=longlat +datum=WGS84")
+    st_transform(4326) # Assuming VMS points are standard GPS coordinates
 
-  vmslike_scenarios_outputs <- vmslike_scenarios_outputs[[scenario]]
-  loglike_by_metier_scenarios_outputs <- loglike_by_metier_scenarios_outputs[[
-    scenario
-  ]]
+  vms_data <- vmslike_scenarios_outputs[[scenario]]
+  loglike_data <- loglike_by_metier_scenarios_outputs[[scenario]]
 
-  # Get simulation names
-  sims <- unique(vmslike_scenarios_outputs$simulation)
+  # 2. Extract Dominant Metier (Replaces the clunky multi_metier logic)
+  # slice_max automatically handles keeping the row with the highest metier_freq
+  loglike_dominant <- loglike_data |>
+    mutate(trip_id = paste(VE_REF, tstep_dep, sep = ".")) |>
+    group_by(simulation, trip_id) |>
+    slice_max(order_by = metier_freq, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    select(simulation, trip_id, !!sym(grouping_by))
 
-  # Store each simulation's output
-  sim_outputs <- list()
+  # 3. Prep VMS and join logbook data globally (No For Loop!)
+  vms_points <- vms_data |>
+    filter(SI_STATE == 1) |>
+    mutate(trip_id = paste(VE_REF, tstep_dep, sep = ".")) |>
+    inner_join(loglike_dominant, by = c("simulation", "trip_id")) |>
+    st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE)
 
-  for (sim in sims) {
-    # Prepare VMS data
-    vms <- vmslike_scenarios_outputs |>
-      filter(simulation == sim) |>
-      mutate(tdiff_h = 1)
+  # 4. Global Spatial Join (One fast operation for all simulations)
+  vms_joined <- st_join(
+    vms_points,
+    leaseblock |> select(Index), # Only keep Index to save memory
+    join = st_intersects,
+    left = FALSE
+  ) |>
+    st_drop_geometry() # Drop immediately after join
 
-    vms.fish <- vms |>
-      filter(SI_STATE == 1) |>
-      mutate(trip_id = paste(VE_REF, tstep_dep, sep = ".")) |>
-      rename(longitude = x, latitude = y)
+  # 5. Summarise Effort (Using n() instead of dummy tdiff_h)
+  gridded_fe <- vms_joined |>
+    group_by(simulation, !!sym(grouping_by), Index) |>
+    summarise(
+      tdiff_h = n(),
+      n_ship = n_distinct(VE_REF),
+      .groups = "drop"
+    )
 
-    # Prepare logbook data
-    loglike <- loglike_by_metier_scenarios_outputs |>
-      filter(simulation == sim) |>
-      mutate(trip_id = paste(VE_REF, tstep_dep, sep = "."))
-
-    multi_metier_ids <- loglike |>
-      filter(nb_metier_trip > 1) |>
-      pull(trip_id) |>
-      unique()
-
-    max_metier_rows <- loglike |>
-      filter(trip_id %in% multi_metier_ids) |>
-      group_by(trip_id) |>
-      filter(
-        nb_metier_trip > 1,
-        metier_freq == max(metier_freq, na.rm = TRUE)
-      ) |>
-      slice(1) |>
-      ungroup()
-
-    loglike <- loglike |>
-      filter(!trip_id %in% multi_metier_ids) |>
-      bind_rows(max_metier_rows)
-
-    vms.fish <- vms.fish |>
-      left_join(
-        loglike |> dplyr::select(trip_id, !!sym(grouping_by)),
-        by = "trip_id"
-      )
-
-    vms_points <- vms.fish |>
-      st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE)
-
-    int <- st_intersection(vms_points, leaseblock) |>
-      suppressWarnings() |>
-      suppressMessages()
-
-    gridded_fe <- int |>
-      group_by(!!sym(grouping_by), Index) |>
-      summarise(tdiff_h = sum(tdiff_h), n_ship = n_distinct(VE_REF)) |>
-      ungroup() |>
-      st_drop_geometry() |>
-      na.omit() |>
-      left_join(leaseblock, by = "Index") |>
-      st_as_sf()
-
-    sim_outputs[[sim]] <- gridded_fe
-  }
-
-  # Combine outputs and average numeric columns
-  combined <- bind_rows(sim_outputs, .id = "simulation")
-
-  # Ensure all combinations of simulation and Index exist, filling with 0 where missing
-  combined_complete <- combined %>%
-    st_drop_geometry() %>%
-    dplyr::select(-c(BLK_NUM, PROT_NUM, Shape_Leng, Shape_Area)) |>
+  # 6. Fill missing combinations and calculate averages
+  combined_complete <- gridded_fe |>
     complete(
       simulation,
       !!sym(grouping_by),
-      Index,
+      Index = leaseblock$Index,
       fill = list(tdiff_h = 0, n_ship = 0)
-    ) |>
-    left_join(
-      leaseblock |> dplyr::select(Index, geometry) |> distinct(Index, geometry),
-      by = "Index"
-    ) |>
-    st_as_sf()
+    )
 
   averaged_output <- combined_complete |>
-    group_by(
-      !!sym(grouping_by),
-      Index,
-      geometry
-    ) |>
+    group_by(!!sym(grouping_by), Index) |>
     summarise(
       tdiff_h = mean(tdiff_h, na.rm = TRUE),
       n_ship = mean(n_ship, na.rm = TRUE),
       .groups = "drop"
     ) |>
-    ungroup() |>
     filter(n_ship > 0, tdiff_h > 0) |>
-    mutate(scenario = !!scenario)
+    mutate(scenario = !!scenario) |>
+    # Re-attach geometry
+    left_join(leaseblock |> select(Index, geometry), by = "Index") |>
+    st_as_sf()
 
-  # Output list by metier + all
+  # 7. Output list creation
   vmslike_cumtime_leaseblock_metier <- list()
+  group_values <- unique(averaged_output[[grouping_by]])
 
-  for (value in unique(pull(averaged_output, !!sym(grouping_by)))) {
-    vmslike_cumtime_leaseblock_metier[[paste0(
-      paste("vms_cumtime_leaseblock_", grouping_by),
-      value,
+  for (val in group_values) {
+    list_name <- paste0(
+      "vms_cumtime_leaseblock_",
+      grouping_by,
+      "_",
+      val,
       "_final"
-    )]] <- averaged_output |>
-      filter(!!sym(grouping_by) == !!value)
+    )
+    vmslike_cumtime_leaseblock_metier[[list_name]] <- averaged_output |>
+      filter(!!sym(grouping_by) == val)
   }
 
   vmslike_cumtime_leaseblock_metier[[
     "vms_cumtime_leaseblock_metier_all_final"
-  ]] <-
-    averaged_output |>
+  ]] <- averaged_output |>
+    st_drop_geometry() |>
     group_by(Index) |>
     summarise(
-      across(where(is.numeric), \(x) sum(x, na.rm = TRUE)),
+      tdiff_h = sum(tdiff_h, na.rm = TRUE),
+      n_ship = sum(n_ship, na.rm = TRUE),
       .groups = "drop"
     ) |>
-    mutate(!!sym(grouping_by) := "all", scenario = !!scenario)
+    mutate(!!sym(grouping_by) := "all", scenario = !!scenario) |>
+    left_join(leaseblock |> select(Index, geometry), by = "Index") |>
+    st_as_sf()
 
   vmslike_cumtime_leaseblock_metier[[
     "vms_cumtime_leaseblock_metier_full_simu"
-  ]] <- combined_complete
+  ]] <- combined_complete |>
+    left_join(leaseblock |> select(Index, geometry), by = "Index") |>
+    st_as_sf()
 
   return(vmslike_cumtime_leaseblock_metier)
 }
-
 
 generate_fe_comparison_report_maps <- function(
   leaseblock_vmslike_fe_by_metier_closure,
@@ -5489,34 +5886,53 @@ generate_effort_by_which_lease_maps <- function(
 
 
 generate_scenario_diff_maps <- function(
-  leaseblock_vmslike_fe_by_metier_closure,
-  leaseblock_vmslike_fe_by_metier_baseline,
+  vmslike_scenario_closure_sf,
+  vmslike_scenario_baseline_sf,
   closure_areas_file,
   mask_3rule,
-  rule_3 = TRUE,
-  grouping_by = "metier"
+  rule_3 = TRUE
 ) {
-  # -----------------------
-  # 1) Bind inputs (drop the per-simulation DF if present)
-  # -----------------------
-  fe_displace <- do.call(
-    rbind,
-    c(
-      leaseblock_vmslike_fe_by_metier_closure,
-      leaseblock_vmslike_fe_by_metier_baseline
-    ) %>%
-      .[names(.) != "vms_cumtime_leaseblock_metier_full_simu"]
-  )
+  # Average per-simulation fe to a single value per Index, tag scenario
+  # avg_over_sims <- function(x, scenario_label) {
+  #   x |>
+  #     sf::st_drop_geometry() |>
+  #     dplyr::group_by(Index) |>
+  #     dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+  #     dplyr::filter(tdiff_h > 0) |>
+  #     dplyr::mutate(scenario = scenario_label) |>
+  #     dplyr::left_join(
+  #       x |> dplyr::select(Index, geometry) |> dplyr::distinct(),
+  #       by = "Index"
+  #     ) |>
+  #     sf::st_as_sf()
+  # }
 
-  # Keep only the "all" group (full data)
-  fe_all <- fe_displace |>
-    dplyr::filter(.data[[grouping_by]] == "all") |>
+  avg_over_sims <- function(x, scenario_label) {
+    geom_lookup <- x[!duplicated(x$Index), c("Index", "geometry")]
+    vals <- sf::st_drop_geometry(x) |>
+      dplyr::group_by(Index) |>
+      dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+      dplyr::filter(tdiff_h > 0) |>
+      dplyr::mutate(scenario = scenario_label)
+    dplyr::left_join(vals, geom_lookup, by = "Index") |>
+      sf::st_as_sf()
+  }
+
+  fe_all <- dplyr::bind_rows(
+    avg_over_sims(vmslike_scenario_closure_sf, "closure"),
+    avg_over_sims(vmslike_scenario_baseline_sf, "baseline")
+  ) |>
     dplyr::select(Index, geometry, scenario, tdiff_h)
 
   # Optional 3-rule masking
   if (isTRUE(rule_3)) {
-    mask_geom <- mask_3rule |> dplyr::pull(geometry)
-    fe_all <- fe_all |> dplyr::filter(geometry %in% mask_geom)
+    if ("Index" %in% names(mask_3rule)) {
+      keep_idx <- unique(mask_3rule$Index)
+      fe_all <- fe_all |> dplyr::filter(Index %in% keep_idx)
+    } else {
+      mask_geom <- mask_3rule |> dplyr::pull(geometry)
+      fe_all <- fe_all |> dplyr::filter(geometry %in% mask_geom)
+    }
   }
 
   # -----------------------
@@ -6107,14 +6523,37 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
 ## Gradient FE analysis ----
 
 generate_gradient_fe_plots <- function(
-  leaseblock_vmslike_fe_by_metier_baseline,
-  leaseblock_vmslike_fe_by_metier_closure,
+  vmslike_scenario_baseline_sf,
+  vmslike_scenario_closure_sf,
   closure_areas_file,
   land_map_file,
   distance_max = 50,
   distance_plot_max = 30,
   buffer_size = 1
 ) {
+  # Average per-simulation fe to a single value per Index
+  # avg_over_sims <- function(x) {
+  #   x |>
+  #     sf::st_drop_geometry() |>
+  #     dplyr::group_by(Index) |>
+  #     dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+  #     dplyr::filter(tdiff_h > 0) |>
+  #     dplyr::left_join(
+  #       x |> dplyr::select(Index, geometry) |> dplyr::distinct(),
+  #       by = "Index"
+  #     ) |>
+  #     sf::st_as_sf()
+  # }
+
+  avg_over_sims <- function(x) {
+    geom_lookup <- x[!duplicated(x$Index), c("Index", "geometry")]
+    vals <- sf::st_drop_geometry(x) |>
+      dplyr::group_by(Index) |>
+      dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+      dplyr::filter(tdiff_h > 0)
+    dplyr::left_join(vals, geom_lookup, by = "Index") |>
+      sf::st_as_sf()
+  }
   # ---- Internal helper: make_polygon_buffers ----
   make_polygon_buffers <- function(
     x,
@@ -6470,10 +6909,8 @@ generate_gradient_fe_plots <- function(
   )
 
   # ---- 2. Calculate fishing effort in buffers ----
-  baseline_fe <-
-    leaseblock_vmslike_fe_by_metier_baseline$vms_cumtime_leaseblock_metier_all_final
-  closure_fe <-
-    leaseblock_vmslike_fe_by_metier_closure$vms_cumtime_leaseblock_metier_all_final
+  baseline_fe <- avg_over_sims(vmslike_scenario_baseline_sf)
+  closure_fe <- avg_over_sims(vmslike_scenario_closure_sf)
 
   baseline_buffers <- aggregate_tdiff_to_buffers(
     baseline_fe,
@@ -10547,220 +10984,6 @@ generate_scenario_summary_comparison_boxplot <- function(
   ))
 }
 
-effort_vs_profit_analysis <- function(
-  filtered_vmstix_data,
-  vessels_id_mapping,
-  closure_areas_file,
-  loglike_by_metier_scenarios_outputs,
-  outlier_bounds = c(-300, 300),
-  metric = "percent"
-) {
-  stopifnot(metric %in% c("absolute", "percent"))
-  # Load and prepare closure areas
-  closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
-    sf::st_zm() |>
-    sf::st_transform(4326) |>
-    sf::st_union()
-
-  # closure_areas_sf <- st_read(closure_areas_file, quiet = TRUE) |>
-  #   mutate(
-  #     lease_area = if_else(
-  #       PROTRACT_1 == "Crescent City",
-  #       "Humboldt",
-  #       "Morro Bay"
-  #     )
-  #   ) |>
-  #   group_by(lease_area) |>
-  #   summarise(.groups = "drop") |>
-  #   filter(lease_area == "Humboldt")
-
-  # Merge VMS data with vessel mapping
-  vms_merged_data <- filtered_vmstix_data$filtered_matched_vmstix |>
-    dplyr::inner_join(vessels_id_mapping, by = "vesselid")
-
-  # Convert to spatial points
-  vms_pts_sf <- vms_merged_data |>
-    dplyr::filter(!is.na(longitude), !is.na(latitude)) |>
-    sf::st_as_sf(
-      coords = c("longitude", "latitude"),
-      crs = 4326,
-      remove = FALSE
-    )
-
-  # Filter to points within closure areas
-  vms_in_closure_sf <- vms_pts_sf[
-    sf::st_within(vms_pts_sf, closure_areas_sf, sparse = FALSE)[, 1],
-  ]
-
-  # Summarize effort by vessel within closure
-  vms_in_closure <- vms_in_closure_sf |>
-    sf::st_drop_geometry() |>
-    dplyr::group_by(VesselId) |>
-    dplyr::summarise(
-      tmdiff_hr = sum(tmdiff_hr, na.rm = TRUE),
-      .groups = "drop"
-    )
-
-  # Add vessels with zero effort in closure
-  vms_in_closure_completed <- dplyr::bind_rows(
-    vms_in_closure,
-    vessels_id_mapping |>
-      dplyr::transmute(
-        VesselId = as.character(VesselId),
-        tmdiff_hr = 0
-      ) |>
-      dplyr::filter(!VesselId %in% vms_in_closure$VesselId)
-  )
-
-  # Calculate percentage of total effort
-  vms_in_closure_pct <- vms_in_closure_completed |>
-    dplyr::mutate(
-      pct_effort_in_closure = 100 * tmdiff_hr / sum(tmdiff_hr, na.rm = TRUE)
-    )
-
-  # Summarize baseline scenario profits
-  base_summary <- loglike_by_metier_scenarios_outputs[["baseline"]] |>
-    dplyr::arrange(tstep_dep) |>
-    dplyr::group_by(VE_REF, simulation) |>
-    dplyr::summarise(NetProfit = dplyr::last(NetProfit), .groups = "drop") |>
-    dplyr::group_by(VE_REF) |>
-    dplyr::summarise(
-      NetProfit_baseline = mean(NetProfit, na.rm = TRUE),
-      .groups = "drop"
-    )
-
-  # Summarize closure scenario profits
-  closure_summary <- loglike_by_metier_scenarios_outputs[["closure"]] |>
-    dplyr::arrange(tstep_dep) |>
-    dplyr::group_by(VE_REF, simulation) |>
-    dplyr::summarise(NetProfit = dplyr::last(NetProfit), .groups = "drop") |>
-    dplyr::group_by(VE_REF) |>
-    dplyr::summarise(
-      NetProfit_closure = mean(NetProfit, na.rm = TRUE),
-      .groups = "drop"
-    )
-
-  # Join and compute profit change
-  comparison_all <- closure_summary |>
-    dplyr::left_join(base_summary, by = "VE_REF") |>
-    dplyr::mutate(VesselId = as.character(VE_REF))
-
-  if (metric == "percent") {
-    comparison_all <- comparison_all |>
-      dplyr::mutate(
-        profit_change = 100 *
-          (NetProfit_closure - NetProfit_baseline) /
-          abs(dplyr::if_else(
-            NetProfit_baseline == 0,
-            NA_real_,
-            NetProfit_baseline
-          ))
-      )
-  } else {
-    comparison_all <- comparison_all |>
-      dplyr::mutate(
-        profit_change = (NetProfit_closure - NetProfit_baseline) / 1e3
-      )
-  }
-
-  # Combine effort and profit data
-  plot_data <- comparison_all |>
-    dplyr::left_join(vms_in_closure_pct, by = "VesselId") |>
-    dplyr::select(
-      VE_REF,
-      VesselId,
-      profit_change,
-      pct_effort_in_closure,
-      NetProfit_baseline,
-      NetProfit_closure
-    )
-
-  # Apply filters
-  plot_data_filtered <- plot_data |>
-    dplyr::filter(
-      profit_change >= outlier_bounds[1],
-      profit_change <= outlier_bounds[2]
-    )
-
-  y_scale <- if (metric == "percent") {
-    ggplot2::scale_y_continuous(
-      labels = scales::label_percent(scale = 1),
-      expand = ggplot2::expansion(mult = c(0.02, 0.06))
-    )
-  } else {
-    ggplot2::scale_y_continuous(
-      labels = scales::label_dollar(suffix = "k"),
-      expand = ggplot2::expansion(mult = c(0.02, 0.06))
-    )
-  }
-  y_label <- if (metric == "percent") {
-    "Net profit change (%)"
-  } else {
-    "Net profit change (USD thousands)"
-  }
-
-  # Build plot
-  p_all <- ggplot2::ggplot(
-    plot_data_filtered,
-    ggplot2::aes(x = pct_effort_in_closure, y = profit_change)
-  ) +
-    ggplot2::geom_hline(
-      yintercept = 0,
-      linetype = "dashed",
-      linewidth = 0.4,
-      alpha = 0.7
-    ) +
-    ggplot2::geom_point(size = 1, alpha = 0.75) +
-    ggplot2::scale_x_continuous(
-      labels = scales::label_percent(scale = 1),
-      expand = ggplot2::expansion(mult = c(0.02, 0.06))
-    ) +
-    y_scale +
-    ggplot2::labs(
-      x = "Observed effort share within closure area (%)",
-      y = y_label
-    ) +
-    ggplot2::theme_minimal(base_size = 13) +
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      axis.title = ggplot2::element_text(face = "bold"),
-      plot.title.position = "plot"
-    )
-
-  p_lease <- ggplot2::ggplot(
-    plot_data_filtered |> dplyr::filter(pct_effort_in_closure > 0),
-    ggplot2::aes(x = pct_effort_in_closure, y = profit_change)
-  ) +
-    ggplot2::geom_hline(
-      yintercept = 0,
-      linetype = "dashed",
-      linewidth = 0.4,
-      alpha = 0.7
-    ) +
-    ggplot2::geom_point(size = 1, alpha = 0.75) +
-    ggplot2::scale_x_continuous(
-      labels = scales::label_percent(scale = 1),
-      expand = ggplot2::expansion(mult = c(0.02, 0.06))
-    ) +
-    y_scale +
-    ggplot2::labs(
-      x = "Observed effort share within closure area (%)",
-      y = y_label
-    ) +
-    ggplot2::theme_minimal(base_size = 13) +
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      axis.title = ggplot2::element_text(face = "bold"),
-      plot.title.position = "plot"
-    )
-
-  # Return results
-  list(
-    p_all = p_all,
-    p_lease = p_lease
-  )
-}
-
 
 ## Spatial significance maps (Gi* and Cluster-Extent Permutation Test) ----
 
@@ -11209,10 +11432,10 @@ generate_spatial_significance_maps <- function(
 ## Cross-scenario gradient FE comparison ----
 
 generate_gradient_fe_comparison_plots <- function(
-  leaseblock_fe_baseline_ref,
-  leaseblock_fe_closure_ref,
-  leaseblock_fe_baseline_comp,
-  leaseblock_fe_closure_comp,
+  vmslike_baseline_ref_sf,
+  vmslike_closure_ref_sf,
+  vmslike_baseline_comp_sf,
+  vmslike_closure_comp_sf,
   closure_areas_file,
   land_map_file,
   label_reference = "Scenario A",
@@ -11221,6 +11444,29 @@ generate_gradient_fe_comparison_plots <- function(
   distance_plot_max = 30,
   buffer_size = 1
 ) {
+  # Average per-simulation fe to a single value per Index
+  # avg_over_sims <- function(x) {
+  #   x |>
+  #     sf::st_drop_geometry() |>
+  #     dplyr::group_by(Index) |>
+  #     dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+  #     dplyr::filter(tdiff_h > 0) |>
+  #     dplyr::left_join(
+  #       x |> dplyr::select(Index, geometry) |> dplyr::distinct(),
+  #       by = "Index"
+  #     ) |>
+  #     sf::st_as_sf()
+  # }
+
+  avg_over_sims <- function(x) {
+    geom_lookup <- x[!duplicated(x$Index), c("Index", "geometry")]
+    vals <- sf::st_drop_geometry(x) |>
+      dplyr::group_by(Index) |>
+      dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
+      dplyr::filter(tdiff_h > 0)
+    dplyr::left_join(vals, geom_lookup, by = "Index") |>
+      sf::st_as_sf()
+  }
   # ---- Internal helper: make_polygon_buffers ----
   make_polygon_buffers <- function(
     x,
@@ -11563,18 +11809,10 @@ generate_gradient_fe_comparison_plots <- function(
     )
   }
 
-  baseline_ref_buf <- agg_to_buf(
-    leaseblock_fe_baseline_ref$vms_cumtime_leaseblock_metier_all_final
-  )
-  closure_ref_buf <- agg_to_buf(
-    leaseblock_fe_closure_ref$vms_cumtime_leaseblock_metier_all_final
-  )
-  baseline_comp_buf <- agg_to_buf(
-    leaseblock_fe_baseline_comp$vms_cumtime_leaseblock_metier_all_final
-  )
-  closure_comp_buf <- agg_to_buf(
-    leaseblock_fe_closure_comp$vms_cumtime_leaseblock_metier_all_final
-  )
+  baseline_ref_buf <- agg_to_buf(avg_over_sims(vmslike_baseline_ref_sf))
+  closure_ref_buf <- agg_to_buf(avg_over_sims(vmslike_closure_ref_sf))
+  baseline_comp_buf <- agg_to_buf(avg_over_sims(vmslike_baseline_comp_sf))
+  closure_comp_buf <- agg_to_buf(avg_over_sims(vmslike_closure_comp_sf))
 
   # Zero out effort inside lease areas for closure scenarios
   closure_ref_buf$fe_tdiff_h[closure_ref_buf$distance_km == 0] <- 0

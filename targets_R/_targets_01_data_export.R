@@ -106,7 +106,9 @@ displace_scenario_path <- function(run_version, scenario) {
 # Helper: save an object to an .rds under data/displace_outputs/ and return
 # the path (for format = "file" targets).
 save_rds <- function(obj, name, out_dir = displace_out_dir) {
-  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+  if (!dir.exists(out_dir)) {
+    dir.create(out_dir, recursive = TRUE)
+  }
   path <- file.path(out_dir, paste0(name, ".rds"))
   saveRDS(obj, path)
   path
@@ -119,7 +121,9 @@ save_rds <- function(obj, name, out_dir = displace_out_dir) {
 copy_popnodes_inc <- function(run_version, scenario) {
   src <- displace_scenario_path(run_version, scenario)
   dst <- file.path(displace_out_dir, run_version, scenario)
-  if (!dir.exists(dst)) dir.create(dst, recursive = TRUE)
+  if (!dir.exists(dst)) {
+    dir.create(dst, recursive = TRUE)
+  }
   files <- list.files(
     src,
     pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
@@ -179,20 +183,22 @@ copy_harbour_metier_files <- function(run_version) {
   dst_root <- file.path(raw_inputs_dir, run_version)
   specs <- list(
     list(
-      sub  = glue::glue("harboursspe_{run_version}"),
+      sub = glue::glue("harboursspe_{run_version}"),
       name = "names_harbours.dat"
     ),
     list(
-      sub  = glue::glue("metiersspe_{run_version}"),
+      sub = glue::glue("metiersspe_{run_version}"),
       name = "metier_names.dat"
     )
   )
   vapply(
     specs,
-    function(s) copy_file(
-      file.path(src_root, s$sub, s$name),
-      file.path(dst_root, s$sub, s$name)
-    ),
+    function(s) {
+      copy_file(
+        file.path(src_root, s$sub, s$name),
+        file.path(dst_root, s$sub, s$name)
+      )
+    },
     character(1)
   )
 }
@@ -226,14 +232,103 @@ list(
     export_pipeline_object("species_distribution", "pop"),
     format = "file"
   ),
-  tar_target(
-    filtered_vmstix_data_rds,
-    export_pipeline_object("filtered_vmstix_data", "fisheries"),
-    format = "file"
-  ),
+  # filtered_vmstix_data is confidential (vessel-ping/trip level) and is NOT
+  # exported. Pipeline 01 reduces it into small, aggregated obs_* objects
+  # below, which is all pipeline 02 needs.
   tar_target(
     vessels_id_mapping_rds,
     export_pipeline_object("vessels_id_mapping", "fisheries"),
+    format = "file"
+  ),
+
+  # Aggregated observation objects derived from filtered_vmstix_data.
+  # These are safe to publish: they contain only vessel-anonymized or
+  # fully-aggregated summaries used by the validation figures and tables.
+  tar_target(
+    obs_validation_metrics_rds,
+    save_rds(
+      generate_obs_validation_metrics(
+        targets::tar_read_raw(
+          "filtered_vmstix_data",
+          store = analysis_store("fisheries")
+        ),
+        targets::tar_read_raw(
+          "vessels_id_mapping",
+          store = analysis_store("fisheries")
+        )
+      ),
+      "obs_validation_metrics",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  tar_target(
+    obs_lease_fe_rds,
+    save_rds(
+      generate_obs_lease_fe(
+        targets::tar_read_raw(
+          "filtered_vmstix_data",
+          store = analysis_store("fisheries")
+        ),
+        "/Users/Shared/Dropbox/mpa-outcomes/data/confidential/displace/data/shp/ca_lease_areas_2024.shp"
+      ),
+      "obs_lease_fe",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  tar_target(
+    obs_effort_by_VesselId_rds,
+    save_rds(
+      generate_obs_effort_by_VesselId(
+        targets::tar_read_raw(
+          "filtered_vmstix_data",
+          store = analysis_store("fisheries")
+        ),
+        targets::tar_read_raw(
+          "vessels_id_mapping",
+          store = analysis_store("fisheries")
+        )
+      ),
+      "obs_effort_by_VesselId",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  tar_target(
+    obs_landings_by_VesselId_rds,
+    save_rds(
+      generate_obs_landings_by_VesselId(
+        targets::tar_read_raw(
+          "filtered_vmstix_data",
+          store = analysis_store("fisheries")
+        ),
+        targets::tar_read_raw(
+          "vessels_id_mapping",
+          store = analysis_store("fisheries")
+        )
+      ),
+      "obs_landings_by_VesselId",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  tar_target(
+    obs_landings_by_species_rds,
+    save_rds(
+      generate_obs_landings_by_species(
+        targets::tar_read_raw(
+          "filtered_vmstix_data",
+          store = analysis_store("fisheries")
+        ),
+        targets::tar_read_raw(
+          "vessels_id_mapping",
+          store = analysis_store("fisheries")
+        )
+      ),
+      "obs_landings_by_species",
+      out_dir = pipeline_objs_dir
+    ),
     format = "file"
   ),
   tar_target(
@@ -241,9 +336,43 @@ list(
     export_pipeline_object("vessels_specifications", "fisheries"),
     format = "file"
   ),
+  # Two views of the per-Index observed effort, bundled as a single list:
+  #   $spatial    per-Index (Index, geometry, n_ship, fe_len, fe_cumT) masked
+  #               to n_ship >= 3. Safe for spatial representations.
+  #   $aggregate  per-Index (Index, fe_cumT) covering ALL non-empty cells,
+  #               with no n_ship column and no geometry. Used only for
+  #               non-spatial aggregates (e.g. Δ distribution, R² scatter)
+  #               where per-cell vessel counts cannot be inferred and no
+  #               map is drawn.
   tar_target(
     vms_cumtime_leaseblock_vessel_rds,
-    export_pipeline_object("vms_cumtime_leaseblock_vessel", "fisheries"),
+    save_rds(
+      {
+        flat <- dplyr::bind_rows(
+          targets::tar_read_raw(
+            "vms_cumtime_leaseblock_vessel",
+            store = analysis_store("fisheries")
+          )
+        ) |>
+          dplyr::group_by(Index, geometry) |>
+          dplyr::summarise(
+            n_ship = sum(n_ship, na.rm = TRUE),
+            fe_len = sum(fe_len, na.rm = TRUE),
+            fe_cumT = sum(fe_cumT, na.rm = TRUE),
+            .groups = "drop"
+          ) |>
+          dplyr::filter(fe_len != 0, fe_cumT != 0)
+
+        list(
+          spatial = dplyr::filter(flat, n_ship >= 3) |> dplyr::select(-n_ship),
+          aggregate = flat |>
+            sf::st_drop_geometry() |>
+            dplyr::select(Index, fe_cumT)
+        )
+      },
+      "vms_cumtime_leaseblock_vessel",
+      out_dir = pipeline_objs_dir
+    ),
     format = "file"
   ),
   tar_target(
@@ -376,7 +505,10 @@ list(
     save_rds(
       generate_loglike_validation_output(
         displace_scenario_path(validation_run_version, "baseline"),
-        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        targets::tar_read_raw(
+          "updated_implicit_sp_inputs",
+          store = analysis_store("pop")
+        ),
         implicit_ssp = c("EOJ", "OTH")
       ),
       "loglike_validation"
@@ -402,7 +534,10 @@ list(
       generate_popstats_dis_baseline_output(
         displace_scenario_path(validation_run_version, "baseline"),
         targets::tar_read_raw("pop_names", store = analysis_store("pop")),
-        targets::tar_read_raw("analysis_time_range", store = analysis_store("data_processing"))
+        targets::tar_read_raw(
+          "analysis_time_range",
+          store = analysis_store("data_processing")
+        )
       )$agg_pop_stats_year_sim,
       "popstats_validation"
     ),
@@ -415,8 +550,9 @@ list(
     save_rds(
       generate_vmslike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"),
-                 function(sc) displace_scenario_path(scenario_run_version, sc)),
+          lapply(c("baseline", "closure"), function(sc) {
+            displace_scenario_path(scenario_run_version, sc)
+          }),
           c("baseline", "closure")
         )
       ),
@@ -429,11 +565,15 @@ list(
     save_rds(
       generate_loglike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"),
-                 function(sc) displace_scenario_path(scenario_run_version, sc)),
+          lapply(c("baseline", "closure"), function(sc) {
+            displace_scenario_path(scenario_run_version, sc)
+          }),
           c("baseline", "closure")
         ),
-        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        targets::tar_read_raw(
+          "updated_implicit_sp_inputs",
+          store = analysis_store("pop")
+        ),
         implicit_ssp = c("EOJ", "OTH")
       ),
       "loglike_scenarios"
@@ -447,8 +587,9 @@ list(
     save_rds(
       generate_vmslike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"),
-                 function(sc) displace_scenario_path(ncdscenario_run_version, sc)),
+          lapply(c("baseline", "closure"), function(sc) {
+            displace_scenario_path(ncdscenario_run_version, sc)
+          }),
           c("baseline", "closure")
         )
       ),
@@ -461,11 +602,15 @@ list(
     save_rds(
       generate_loglike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"),
-                 function(sc) displace_scenario_path(ncdscenario_run_version, sc)),
+          lapply(c("baseline", "closure"), function(sc) {
+            displace_scenario_path(ncdscenario_run_version, sc)
+          }),
           c("baseline", "closure")
         ),
-        targets::tar_read_raw("updated_implicit_sp_inputs", store = analysis_store("pop")),
+        targets::tar_read_raw(
+          "updated_implicit_sp_inputs",
+          store = analysis_store("pop")
+        ),
         implicit_ssp = c("EOJ", "OTH")
       ),
       "loglike_ncdscenarios"
