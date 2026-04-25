@@ -20,22 +20,6 @@ tar_option_set(
 tar_source("r/functions_paper.R")
 tar_source("r/config.R")
 
-# ---- Helpers ---------------------------------------------------------------
-
-# Build a minimal "general_directories" list pointing at the local data/
-# directory so that functions which expect general_directories_updated or
-# general_directories_validation (e.g. create_study_area_figure,
-# generate_relative_effort_validation_plot) can resolve paths within this
-# repo rather than on private storage.
-local_general_directories <- function(application = NA_character_) {
-  raw <- here::here("data", "displace_raw_inputs")
-  list(
-    main.path.ibm = raw, # harboursspe_<app>/, metiersspe_<app>/
-    main.path.param.gis = raw, # contains GRAPH/ subfolder
-    application = application
-  )
-}
-
 # ---- Pipeline --------------------------------------------------------------
 
 list(
@@ -323,55 +307,59 @@ list(
     "california_scenario_paper_2.0"
   ),
   # Preprocessed scenario outputs (produced by pipeline 01). Each .rds holds
-  # a list keyed by scenario name ("baseline", "closure") with the full
-  # dataframe that generate_vmslike_scenarios_outputs() or
-  # generate_loglike_scenarios_outputs() would have returned.
+  # a single dataframe — one per (run, scenario). The movement-diffusion and
+  # no-closure-diffusion runs share a baseline, so vmslike_baseline /
+  # loglike_baseline are reused across both scenario blocks below.
   tar_target(
-    vmslike_scenarios_outputs_file,
-    here::here("data", "displace_outputs", "vmslike_scenarios.rds"),
+    vmslike_baseline_file,
+    here::here("data", "displace_outputs", "vmslike_baseline.rds"),
     format = "file"
   ),
   tar_target(
-    loglike_scenarios_outputs_file,
-    here::here("data", "displace_outputs", "loglike_scenarios.rds"),
+    vmslike_closure_file,
+    here::here("data", "displace_outputs", "vmslike_closure.rds"),
+    format = "file"
+  ),
+  tar_target(
+    loglike_baseline_file,
+    here::here("data", "displace_outputs", "loglike_baseline.rds"),
+    format = "file"
+  ),
+  tar_target(
+    loglike_closure_file,
+    here::here("data", "displace_outputs", "loglike_closure.rds"),
     format = "file"
   ),
   tar_target(
     names_harbours_file,
-    here::here(
-      "data",
-      "displace_raw_inputs",
-      scenario_run_version,
-      paste0("harboursspe_", scenario_run_version),
-      "names_harbours.dat"
-    ),
+    here::here("data", "displace_raw_inputs", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names,
-    {
-      dir <- here::here(
-        "data",
-        "displace_raw_inputs",
-        scenario_run_version,
-        paste0("metiersspe_", scenario_run_version),
-        "metier_names.dat"
-      )
-      read.table(dir, header = TRUE)
-    }
+    read.table(
+      here::here("data", "displace_raw_inputs", "metier_names.dat"),
+      header = TRUE
+    )
   ),
 
   tar_target(
     vessels_fishing_in_closures,
     select_vessels_fishing_in_closures(
-      readRDS(vmslike_scenarios_outputs_file),
+      list(
+        baseline = readRDS(vmslike_baseline_file),
+        closure = readRDS(vmslike_closure_file)
+      ),
       closure_areas_file
     )
   ),
   tar_target(
     loglike_by_metier_scenarios_outputs,
     generate_metier_disagregated_loglike_scenarios_outputs(
-      readRDS(loglike_scenarios_outputs_file),
+      list(
+        baseline = readRDS(loglike_baseline_file),
+        closure = readRDS(loglike_closure_file)
+      ),
       metiers_names,
       names_harbours_file,
       vessels_fishing_in_closures
@@ -381,14 +369,14 @@ list(
   tar_target(
     vmslike_scenario_baseline_sf,
     generate_vmslike_sf(
-      readRDS(vmslike_scenarios_outputs_file)[["baseline"]],
+      readRDS(vmslike_baseline_file),
       spatial_grid_path
     )
   ),
   tar_target(
     vmslike_scenario_closure_sf,
     generate_vmslike_sf(
-      readRDS(vmslike_scenarios_outputs_file)[["closure"]],
+      readRDS(vmslike_closure_file),
       spatial_grid_path
     )
   ),
@@ -423,7 +411,12 @@ list(
 
   tar_target(
     scenario_summary_table,
-    generate_scenario_summary_table(readRDS(loglike_scenarios_outputs_file))
+    generate_scenario_summary_table(
+      list(
+        baseline = readRDS(loglike_baseline_file),
+        closure = readRDS(loglike_closure_file)
+      )
+    )
   ),
 
   tar_target(
@@ -489,53 +482,50 @@ list(
   tar_target(ncdscenarios, c("baseline", "closure")),
   tar_target(ncdscenario_run_version, "california_ncdscenario_paper_2.0"),
 
-  # Preprocessed NCD scenario outputs (produced by pipeline 01).
+  # Preprocessed NCD scenario outputs (produced by pipeline 01). The
+  # baseline run is shared with the movement-diffusion scenarios, so we
+  # reuse vmslike_baseline_file / loglike_baseline_file from above and only
+  # need new file targets for the NCD closure.
   tar_target(
-    vmslike_ncdscenarios_outputs_file,
-    here::here("data", "displace_outputs", "vmslike_ncdscenarios.rds"),
+    vmslike_ncd_closure_file,
+    here::here("data", "displace_outputs", "vmslike_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
-    loglike_ncdscenarios_outputs_file,
-    here::here("data", "displace_outputs", "loglike_ncdscenarios.rds"),
+    loglike_ncd_closure_file,
+    here::here("data", "displace_outputs", "loglike_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
     names_harbours_file_ncdscenario,
-    here::here(
-      "data",
-      "displace_raw_inputs",
-      ncdscenario_run_version,
-      paste0("harboursspe_", ncdscenario_run_version),
-      "names_harbours.dat"
-    ),
+    here::here("data", "displace_raw_inputs", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names_ncdscenario,
-    {
-      dir <- here::here(
-        "data",
-        "displace_raw_inputs",
-        ncdscenario_run_version,
-        paste0("metiersspe_", ncdscenario_run_version),
-        "metier_names.dat"
-      )
-      read.table(dir, header = TRUE)
-    }
+    read.table(
+      here::here("data", "displace_raw_inputs", "metier_names.dat"),
+      header = TRUE
+    )
   ),
 
   tar_target(
     vessels_fishing_in_closures_ncdscenario,
     select_vessels_fishing_in_closures(
-      readRDS(vmslike_ncdscenarios_outputs_file),
+      list(
+        baseline = readRDS(vmslike_baseline_file),
+        closure = readRDS(vmslike_ncd_closure_file)
+      ),
       closure_areas_file
     )
   ),
   tar_target(
     loglike_by_metier_ncdscenarios_outputs,
     generate_metier_disagregated_loglike_scenarios_outputs(
-      readRDS(loglike_ncdscenarios_outputs_file),
+      list(
+        baseline = readRDS(loglike_baseline_file),
+        closure = readRDS(loglike_ncd_closure_file)
+      ),
       metiers_names_ncdscenario,
       names_harbours_file_ncdscenario,
       vessels_fishing_in_closures_ncdscenario
@@ -545,14 +535,14 @@ list(
   tar_target(
     vmslike_ncdscenario_baseline_sf,
     generate_vmslike_sf(
-      readRDS(vmslike_ncdscenarios_outputs_file)[["baseline"]],
+      readRDS(vmslike_baseline_file),
       spatial_grid_path
     )
   ),
   tar_target(
     vmslike_ncdscenario_closure_sf,
     generate_vmslike_sf(
-      readRDS(vmslike_ncdscenarios_outputs_file)[["closure"]],
+      readRDS(vmslike_ncd_closure_file),
       spatial_grid_path
     )
   ),
@@ -587,7 +577,10 @@ list(
   tar_target(
     ncdscenario_summary_table,
     generate_scenario_summary_table(
-      readRDS(loglike_ncdscenarios_outputs_file),
+      list(
+        baseline = readRDS(loglike_baseline_file),
+        closure = readRDS(loglike_ncd_closure_file)
+      ),
       paired = TRUE
     )
   ),
@@ -623,104 +616,65 @@ list(
     scenario_summary_comparison_boxplot,
     generate_scenario_summary_comparison_boxplot(
       list(
-        readRDS(loglike_scenarios_outputs_file),
-        readRDS(loglike_ncdscenarios_outputs_file)
+        list(
+          baseline = readRDS(loglike_baseline_file),
+          closure = readRDS(loglike_closure_file)
+        ),
+        list(
+          baseline = readRDS(loglike_baseline_file),
+          closure = readRDS(loglike_ncd_closure_file)
+        )
       ),
       run_labels = c("Movement", "No-closure-difussion")
     )
   ),
 
-  # Popnodes — raw popnodes_inc_simu*.dat files bundled by pipeline 01
-  # so generate_abundance_change_comparison() can read them directly.
-  # We declare them as format = "file" dependencies to trigger reruns if
-  # the bundled files change.
+  # Popnodes — pre-parsed by pipeline 01 into one .rds per (run, scenario).
+  # The movement and no-closure-diffusion runs share a baseline, so we
+  # only have three files (baseline + two closures).
   tar_target(
-    popnodes_scenario_baseline_dir,
-    {
-      d <- here::here(
-        "data",
-        "displace_outputs",
-        "california_scenario_paper_2.0",
-        "baseline"
-      )
-      list.files(
-        d,
-        pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
-        full.names = TRUE
-      )
-    },
+    popnodes_baseline_file,
+    here::here("data", "displace_outputs", "popnodes_baseline.rds"),
     format = "file"
   ),
   tar_target(
-    popnodes_scenario_closure_dir,
-    {
-      d <- here::here(
-        "data",
-        "displace_outputs",
-        "california_scenario_paper_2.0",
-        "closure"
-      )
-      list.files(
-        d,
-        pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
-        full.names = TRUE
-      )
-    },
+    popnodes_closure_file,
+    here::here("data", "displace_outputs", "popnodes_closure.rds"),
     format = "file"
   ),
   tar_target(
-    popnodes_ncdscenario_baseline_dir,
-    {
-      d <- here::here(
-        "data",
-        "displace_outputs",
-        "california_ncdscenario_paper_2.0",
-        "baseline"
-      )
-      list.files(
-        d,
-        pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
-        full.names = TRUE
-      )
-    },
-    format = "file"
-  ),
-  tar_target(
-    popnodes_ncdscenario_closure_dir,
-    {
-      d <- here::here(
-        "data",
-        "displace_outputs",
-        "california_ncdscenario_paper_2.0",
-        "closure"
-      )
-      list.files(
-        d,
-        pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
-        full.names = TRUE
-      )
-    },
+    popnodes_ncd_closure_file,
+    here::here("data", "displace_outputs", "popnodes_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
     abundance_change_comparison_plots,
     {
-      # Force dependency on the popnodes file targets so targets reruns
-      # this target if any of the bundled .dat files change. The function
-      # itself reads from displace_outputs_main_path/<run>/<scenario>/.
-      .dep <- list(
-        popnodes_scenario_baseline_dir,
-        popnodes_scenario_closure_dir,
-        popnodes_ncdscenario_baseline_dir,
-        popnodes_ncdscenario_closure_dir
+      # Build the keyed list expected by generate_abundance_change_comparison
+      # ("<run_version>|<scenario>"). The shared baseline .rds is reused
+      # under both run-version keys.
+      run_a <- "california_scenario_paper_2.0"
+      run_b <- "california_ncdscenario_paper_2.0"
+      baseline_dt <- readRDS(popnodes_baseline_file)
+      popnodes_outputs <- list(
+        baseline_dt,
+        readRDS(popnodes_closure_file),
+        baseline_dt,
+        readRDS(popnodes_ncd_closure_file)
+      )
+      names(popnodes_outputs) <- c(
+        paste(run_a, "baseline", sep = "|"),
+        paste(run_a, "closure", sep = "|"),
+        paste(run_b, "baseline", sep = "|"),
+        paste(run_b, "closure", sep = "|")
       )
       generate_abundance_change_comparison(
         species_distribution = readRDS(species_distribution_file),
         closure_areas_file = closure_areas_file,
-        displace_outputs_main_path = displace_outputs_main_path,
+        popnodes_outputs = popnodes_outputs,
         displace_raw_inputs_path = displace_raw_inputs_path,
-        run_version_a = "california_scenario_paper_2.0",
-        run_version_b = "california_ncdscenario_paper_2.0",
+        run_version_a = run_a,
+        run_version_b = run_b,
         popnodes_metric = "N0"
       )
     }

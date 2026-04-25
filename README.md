@@ -18,20 +18,19 @@ DISPLACE-california-paper/
 │   └── config.R                     # Package loading and global options
 ├── data/
 │   ├── pipeline_objects/            # .rds files exported from other analysis pipelines
-│   ├── displace_outputs/            # DISPLACE simulation outputs
+│   ├── displace_outputs/            # DISPLACE simulation outputs (one .rds per run/scenario)
 │   │   ├── loglike_validation.rds            # generate_loglike_validation_output()
 │   │   ├── vmslike_validation.rds            # generate_vmslike_validation_output()
 │   │   ├── popstats_validation.rds           # agg_pop_stats_year_sim only
-│   │   ├── loglike_scenarios.rds             # list: baseline + closure
-│   │   ├── vmslike_scenarios.rds             # list: baseline + closure
-│   │   ├── loglike_ncdscenarios.rds          # list: baseline + closure
-│   │   ├── vmslike_ncdscenarios.rds          # list: baseline + closure
-│   │   ├── california_scenario_paper_2.0/    # raw popnodes_inc_simu*.dat
-│   │   │   ├── baseline/
-│   │   │   └── closure/
-│   │   └── california_ncdscenario_paper_2.0/
-│   │       ├── baseline/
-│   │       └── closure/
+│   │   ├── loglike_baseline.rds              # movement run, baseline scenario
+│   │   ├── loglike_closure.rds               # movement run, closure scenario
+│   │   ├── loglike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
+│   │   ├── vmslike_baseline.rds              # movement run, baseline scenario
+│   │   ├── vmslike_closure.rds               # movement run, closure scenario
+│   │   ├── vmslike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
+│   │   ├── popnodes_baseline.rds             # parsed popnodes_inc_simu*.dat (baseline)
+│   │   ├── popnodes_closure.rds              # parsed popnodes_inc_simu*.dat (closure)
+│   │   └── popnodes_ncd_closure.rds          # parsed popnodes_inc_simu*.dat (NCD closure)
 │   ├── displace_raw_inputs/         # Harbour, metier, graph, and population CSVs
 │   ├── stock_assessment/            # Processed stock assessment .Rds files
 │   ├── shp/                         # Lease areas and spatial grid shapefiles
@@ -54,17 +53,18 @@ reads from:
   data_processing) — exported as `.rds` files under `data/pipeline_objects/`.
 - The DISPLACE run outputs on shared storage — **parsed** (not copied) by
   `generate_loglike_validation_output()`, `generate_vmslike_scenarios_outputs()`,
-  etc. from `r/functions_paper.R`, with the resulting dataframes saved as
-  `.rds` files in `data/displace_outputs/`. No raw `.dat` files are kept in
-  this repo.
+  `read_popnodes_outputs()`, etc. from `r/functions_paper.R`. One `.rds`
+  file is written per (run, scenario) under `data/displace_outputs/`. No
+  raw `.dat` files are kept in this repo.
 - Harbour, metier, graph, and population raw input files — copied to
   `data/displace_raw_inputs/`.
 - Processed stock assessment `.Rds` files — copied to `data/stock_assessment/`.
 - Lease area and fishing block shapefiles — copied to `data/shp/`.
 
 **This pipeline cannot be run by external readers** — it depends on the
-private analysis project and shared storage paths. The files it produces
-are committed to the repo so pipeline 02 runs independently.
+private analysis project and shared storage paths. `data/` is gitignored;
+the `.rds` files it produces are distributed to external reviewers
+out-of-band so pipeline 02 can run independently.
 
 ### Pipeline 2 — `02_paper` (public)
 

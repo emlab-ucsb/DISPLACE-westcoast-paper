@@ -114,32 +114,13 @@ save_rds <- function(obj, name, out_dir = displace_out_dir) {
   path
 }
 
-# Helper: copy raw popnodes_inc_simu*.dat files for a given (run, scenario)
-# into data/displace_outputs/<run>/<scenario>/. Used by
-# generate_abundance_change_comparison() which reads them via fread().
-# Returns the vector of destination paths.
-copy_popnodes_inc <- function(run_version, scenario) {
-  src <- displace_scenario_path(run_version, scenario)
-  dst <- file.path(displace_out_dir, run_version, scenario)
-  if (!dir.exists(dst)) {
-    dir.create(dst, recursive = TRUE)
-  }
-  files <- list.files(
-    src,
-    pattern = "^popnodes_inc_simu[0-9]+\\.dat$",
-    full.names = TRUE
-  )
-  file.copy(files, dst, overwrite = TRUE)
-  file.path(dst, basename(files))
-}
-
-# Copy the DISPLACE raw inputs needed by paper functions. At present only the
-# POPULATIONS/Stock_abundances_at_szgroup.csv file is used by the paper code
-# (via generate_abundance_change_comparison).
-copy_displace_raw_inputs <- function(run_version, dest_root) {
-  dest <- file.path(dest_root, run_version, "POPULATIONS")
-  if (!dir.exists(dest)) {
-    dir.create(dest, recursive = TRUE)
+# Copy the DISPLACE raw stock abundance file used by paper code
+# (generate_abundance_change_comparison). The scenario and ncdscenario runs
+# ship byte-identical files, so a single flat copy is written with a
+# `_scenario` suffix and reused by both run versions downstream.
+copy_stock_abundances <- function(run_version, dest_root) {
+  if (!dir.exists(dest_root)) {
+    dir.create(dest_root, recursive = TRUE)
   }
   src_file <- file.path(
     displace_raw_inputs_path,
@@ -147,10 +128,8 @@ copy_displace_raw_inputs <- function(run_version, dest_root) {
     "POPULATIONS",
     "Stock_abundances_at_szgroup.csv"
   )
-  dst_file <- file.path(dest, "Stock_abundances_at_szgroup.csv")
-  if (file.exists(src_file)) {
-    file.copy(src_file, dst_file, overwrite = TRUE)
-  }
+  dst_file <- file.path(dest_root, "Stock_abundances_at_szgroup_scenario.csv")
+  file.copy(src_file, dst_file, overwrite = TRUE)
   dst_file
 }
 
@@ -177,10 +156,11 @@ copy_file <- function(src, dst) {
 }
 
 # Copy harboursspe_<app>/names_harbours.dat and metiersspe_<app>/metier_names.dat
-# from DISPLACE_processed_inputs/DISPLACE_input_<run_version>/ into data/.
+# from DISPLACE_processed_inputs/DISPLACE_input_<run_version>/ into
+# data/displace_raw_inputs/ as single flat copies. The three run versions ship
+# byte-identical files, so one copy each is sufficient for all downstream use.
 copy_harbour_metier_files <- function(run_version) {
   src_root <- processed_inputs_path(run_version)
-  dst_root <- file.path(raw_inputs_dir, run_version)
   specs <- list(
     list(
       sub = glue::glue("harboursspe_{run_version}"),
@@ -196,7 +176,7 @@ copy_harbour_metier_files <- function(run_version) {
     function(s) {
       copy_file(
         file.path(src_root, s$sub, s$name),
-        file.path(dst_root, s$sub, s$name)
+        file.path(raw_inputs_dir, s$name)
       )
     },
     character(1)
@@ -430,38 +410,20 @@ list(
   ),
 
   # DISPLACE raw inputs referenced by paper functions -----------------------
-  # Scenario run version carries the stock abundance file used by
-  # generate_abundance_change_comparison.
+  # Stock abundances are byte-identical across the scenario and ncdscenario
+  # runs, so a single flat copy is written and reused by both downstream.
   tar_target(
-    stock_abundances_scenario_csv,
-    copy_displace_raw_inputs(scenario_run_version, raw_inputs_dir),
-    format = "file"
-  ),
-  tar_target(
-    stock_abundances_ncdscenario_csv,
-    copy_displace_raw_inputs(ncdscenario_run_version, raw_inputs_dir),
+    stock_abundances_csv,
+    copy_stock_abundances(scenario_run_version, raw_inputs_dir),
     format = "file"
   ),
 
-  # DISPLACE input helper files (harboursspe_<app>/names_harbours.dat and
-  # metiersspe_<app>/metier_names.dat) for the three run versions. These live
-  # under DISPLACE_processed_inputs/DISPLACE_input_<run_version>/ — not under
-  # the field baked into general_directories$main.path.ibm, which is frozen
-  # to whichever run version happened to be active when the upstream setup
-  # pipeline last ran.
+  # DISPLACE input helper files (names_harbours.dat, metier_names.dat). These
+  # are byte-identical across all three run versions, so a single flat copy
+  # of each is written under data/displace_raw_inputs/ and reused everywhere.
   tar_target(
-    validation_input_files,
-    copy_harbour_metier_files(validation_run_version),
-    format = "file"
-  ),
-  tar_target(
-    scenario_input_files,
+    harbour_metier_files,
     copy_harbour_metier_files(scenario_run_version),
-    format = "file"
-  ),
-  tar_target(
-    ncdscenario_input_files,
-    copy_harbour_metier_files(ncdscenario_run_version),
     format = "file"
   ),
 
@@ -544,101 +506,137 @@ list(
     format = "file"
   ),
 
-  # Scenarios (movement diffusion) — one list per file type, keyed by scenario
+  # Scenarios — one .rds per (run, scenario) df, no list wrapping. The
+  # movement-diffusion baseline is shared with the no-closure-diffusion
+  # baseline (same DISPLACE run), so only one baseline file is written and
+  # both scenarios reuse it downstream.
   tar_target(
-    vmslike_scenarios_rds,
+    vmslike_baseline_rds,
     save_rds(
       generate_vmslike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"), function(sc) {
-            displace_scenario_path(scenario_run_version, sc)
-          }),
-          c("baseline", "closure")
+          list(displace_scenario_path(scenario_run_version, "baseline")),
+          "baseline"
         )
-      ),
-      "vmslike_scenarios"
+      )[["baseline"]],
+      "vmslike_baseline"
     ),
     format = "file"
   ),
   tar_target(
-    loglike_scenarios_rds,
+    vmslike_closure_rds,
+    save_rds(
+      generate_vmslike_scenarios_outputs(
+        setNames(
+          list(displace_scenario_path(scenario_run_version, "closure")),
+          "closure"
+        )
+      )[["closure"]],
+      "vmslike_closure"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    vmslike_ncd_closure_rds,
+    save_rds(
+      generate_vmslike_scenarios_outputs(
+        setNames(
+          list(displace_scenario_path(ncdscenario_run_version, "closure")),
+          "closure"
+        )
+      )[["closure"]],
+      "vmslike_ncd_closure"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    loglike_baseline_rds,
     save_rds(
       generate_loglike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"), function(sc) {
-            displace_scenario_path(scenario_run_version, sc)
-          }),
-          c("baseline", "closure")
+          list(displace_scenario_path(scenario_run_version, "baseline")),
+          "baseline"
         ),
         targets::tar_read_raw(
           "updated_implicit_sp_inputs",
           store = analysis_store("pop")
         ),
         implicit_ssp = c("EOJ", "OTH")
-      ),
-      "loglike_scenarios"
-    ),
-    format = "file"
-  ),
-
-  # No-closure-diffusion scenarios
-  tar_target(
-    vmslike_ncdscenarios_rds,
-    save_rds(
-      generate_vmslike_scenarios_outputs(
-        setNames(
-          lapply(c("baseline", "closure"), function(sc) {
-            displace_scenario_path(ncdscenario_run_version, sc)
-          }),
-          c("baseline", "closure")
-        )
-      ),
-      "vmslike_ncdscenarios"
+      )[["baseline"]],
+      "loglike_baseline"
     ),
     format = "file"
   ),
   tar_target(
-    loglike_ncdscenarios_rds,
+    loglike_closure_rds,
     save_rds(
       generate_loglike_scenarios_outputs(
         setNames(
-          lapply(c("baseline", "closure"), function(sc) {
-            displace_scenario_path(ncdscenario_run_version, sc)
-          }),
-          c("baseline", "closure")
+          list(displace_scenario_path(scenario_run_version, "closure")),
+          "closure"
         ),
         targets::tar_read_raw(
           "updated_implicit_sp_inputs",
           store = analysis_store("pop")
         ),
         implicit_ssp = c("EOJ", "OTH")
-      ),
-      "loglike_ncdscenarios"
+      )[["closure"]],
+      "loglike_closure"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    loglike_ncd_closure_rds,
+    save_rds(
+      generate_loglike_scenarios_outputs(
+        setNames(
+          list(displace_scenario_path(ncdscenario_run_version, "closure")),
+          "closure"
+        ),
+        targets::tar_read_raw(
+          "updated_implicit_sp_inputs",
+          store = analysis_store("pop")
+        ),
+        implicit_ssp = c("EOJ", "OTH")
+      )[["closure"]],
+      "loglike_ncd_closure"
     ),
     format = "file"
   ),
 
-  # Popnodes — copy raw popnodes_inc_simu*.dat files so
-  # generate_abundance_change_comparison() can read them with its own
-  # internal fread()-based reader, unchanged from the source.
+  # Popnodes — parse raw popnodes_inc_simu*.dat files into one combined
+  # data.table per (run, scenario) and serialize. Pipeline 02 then reads
+  # these .rds files instead of recopying ~538 MB of .dat into the repo.
+  # The movement-diffusion baseline is shared with the no-closure-diffusion
+  # baseline, so only one popnodes_baseline.rds is written.
   tar_target(
-    popnodes_scenario_baseline_dats,
-    copy_popnodes_inc(scenario_run_version, "baseline"),
+    popnodes_baseline_rds,
+    save_rds(
+      read_popnodes_outputs(
+        displace_scenario_path(scenario_run_version, "baseline")
+      ),
+      "popnodes_baseline"
+    ),
     format = "file"
   ),
   tar_target(
-    popnodes_scenario_closure_dats,
-    copy_popnodes_inc(scenario_run_version, "closure"),
+    popnodes_closure_rds,
+    save_rds(
+      read_popnodes_outputs(
+        displace_scenario_path(scenario_run_version, "closure")
+      ),
+      "popnodes_closure"
+    ),
     format = "file"
   ),
   tar_target(
-    popnodes_ncdscenario_baseline_dats,
-    copy_popnodes_inc(ncdscenario_run_version, "baseline"),
-    format = "file"
-  ),
-  tar_target(
-    popnodes_ncdscenario_closure_dats,
-    copy_popnodes_inc(ncdscenario_run_version, "closure"),
+    popnodes_ncd_closure_rds,
+    save_rds(
+      read_popnodes_outputs(
+        displace_scenario_path(ncdscenario_run_version, "closure")
+      ),
+      "popnodes_ncd_closure"
+    ),
     format = "file"
   ),
 
