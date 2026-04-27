@@ -1444,6 +1444,8 @@ generate_spatial_fe_validation <- function(
   fe_to_plot <- dplyr::bind_rows(ca_fe_grouped_to_plot, fe_displace_to_plot)
 
   # ---- 4) Breaks + categories (fix decimal_places bug) ----
+  # 6 main bins span [min, Q99] (using `break_type`, e.g. quantile);
+  # an additional outlier bin spans (Q99, max] in a darker red.
   custom_palette <- c(
     "#d9d9d9",
     "#b2e2e2",
@@ -1451,14 +1453,29 @@ generate_spatial_fe_validation <- function(
     "#fecc5c",
     "#fd8d3c",
     "#f03b20",
-    "#bd0026"
+    "#a3001a"
   )
 
-  breaks <- classInt::classIntervals(
-    var = fe_to_plot$fe_cumT,
+  q99 <- as.numeric(stats::quantile(
+    fe_to_plot$fe_cumT,
+    probs = 0.99,
+    na.rm = TRUE
+  ))
+  max_val <- max(fe_to_plot$fe_cumT, na.rm = TRUE)
+
+  main_vals <- fe_to_plot$fe_cumT[
+    !is.na(fe_to_plot$fe_cumT) & fe_to_plot$fe_cumT <= q99
+  ]
+
+  main_breaks <- classInt::classIntervals(
+    var = main_vals,
     n = length(custom_palette) - 1,
     style = break_type
   )$brks
+
+  # Ensure the upper edge of the main range is exactly Q99, then append outlier bin
+  main_breaks[length(main_breaks)] <- q99
+  breaks <- c(main_breaks, max_val)
 
   decimal_places <- 0
   rounded_breaks <- round(breaks, decimal_places)
@@ -1473,6 +1490,9 @@ generate_spatial_fe_validation <- function(
     tail(rounded_breaks, -1),
     sep = "-"
   )
+  # Mark the Q99 boundary (end of the last main bin / start of the outlier bin)
+  q99_idx <- length(labels) - 1
+  labels[q99_idx] <- paste0(labels[q99_idx], " (Q99)")
 
   fe_to_plot$fe_cat <- cut(
     fe_to_plot$fe_cumT,
@@ -1516,7 +1536,7 @@ generate_spatial_fe_validation <- function(
       name = "Fishing Effort (h)",
       na.translate = FALSE
     ) +
-    ggplot2::guides(fill = ggplot2::guide_legend(nrow = 1, byrow = TRUE)) +
+    ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE)) +
     ggnewscale::new_scale_fill() +
     ggplot2::geom_sf(
       data = closure_areas_sf,
@@ -1621,6 +1641,7 @@ generate_spatial_fe_validation <- function(
       data = marker_df,
       ggplot2::aes(x = x, y = y, label = lab),
       vjust = -0.9,
+      hjust = c(1.2, 0),
       size = 3,
       inherit.aes = FALSE
     ) +
@@ -1741,10 +1762,11 @@ generate_spatial_fe_validation <- function(
     ) +
     ggplot2::annotate(
       "text",
-      x = axis_limits[1],
-      y = axis_limits[2],
+      x = axis_limits[2],
+      y = 0,
       label = paste0("R\u00b2 = ", round(r_squared, 3)),
-      hjust = 0,
+      hjust = 1,
+      vjust = 0,
       size = 4
     ) +
     ggplot2::theme_minimal() +
@@ -2191,7 +2213,7 @@ generate_ssb_fit_plot <- function(
     )
 
   pop_prop_ca <- pop_prop_ca |>
-    mutate(
+    dplyr::mutate(
       spp = dplyr::recode(
         spp,
         "SAB" = "Sablefish",
@@ -8164,7 +8186,6 @@ generate_abundance_change_comparison <- function(
 
   t0_results <- list()
   for (rv in run_versions) {
-
     for (i in seq_len(nrow(explicit_stocks))) {
       fao_code <- explicit_stocks$fao_code[i]
       stk_label <- explicit_stocks$label[i]
