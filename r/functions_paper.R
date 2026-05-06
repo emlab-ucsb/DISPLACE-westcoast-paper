@@ -797,7 +797,8 @@ generate_validation_fit_plots <- function(
     y_col,
     xlab,
     ylab,
-    bins = 15
+    bins = 15,
+    fill_limits = c(3, NA)
   ) {
     # Keep R^2 on raw scale despite representing data on log scale
     lm_model <- stats::lm(
@@ -819,6 +820,21 @@ generate_validation_fit_plots <- function(
     axis_limits[1] <- max(axis_limits[1], 0.01)
     log_breaks <- get_log_breaks(axis_limits)
 
+    # Dynamic discrete fill: exactly 5 evenly-spaced integer buckets. Extend
+    # the upper limit to align with the last break so all 5 color blocks show
+    # in the legend. Palette starts one shade darker than the default lightest.
+    n_buckets <- 5
+    step <- max(ceiling((fill_limits[2] - fill_limits[1]) / n_buckets), 1)
+    fill_breaks <- seq(
+      fill_limits[1],
+      fill_limits[1] + n_buckets * step,
+      by = step
+    )
+    scale_limits <- c(fill_limits[1], fill_breaks[length(fill_breaks)])
+    fill_palette <- grDevices::colorRampPalette(
+      RColorBrewer::brewer.pal(9, "Blues")[2:9]
+    )(n_buckets)
+
     ggplot2::ggplot(
       plot_df,
       ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]])
@@ -831,7 +847,20 @@ generate_validation_fit_plots <- function(
         )
       ) +
       ggplot2::scale_alpha_identity() +
-      ggplot2::scale_fill_distiller(palette = "Blues", trans = "reverse") +
+      ggplot2::scale_fill_stepsn(
+        colours = fill_palette,
+        limits = scale_limits,
+        na.value = "transparent",
+        breaks = fill_breaks,
+        name = "Count",
+        guide = ggplot2::guide_coloursteps(
+          direction = "horizontal",
+          title.position = "top",
+          title.hjust = 0.5,
+          barwidth = grid::unit(2.2, "cm"),
+          barheight = grid::unit(0.25, "cm")
+        )
+      ) +
       ggplot2::geom_smooth(
         method = "lm",
         linewidth = 0.5,
@@ -872,7 +901,15 @@ generate_validation_fit_plots <- function(
         axis.line = ggplot2::element_line(color = "black"),
         axis.ticks = ggplot2::element_line(color = "black"),
         axis.ticks.length = grid::unit(0.25, "cm"),
-        legend.position = "none",
+        legend.position = c(0.98, 0.02),
+        legend.justification = c(1, 0),
+        legend.background = ggplot2::element_rect(
+          fill = scales::alpha("white", 0.7),
+          color = NA
+        ),
+        legend.title = ggplot2::element_text(size = 8),
+        legend.text = ggplot2::element_text(size = 7),
+        legend.margin = ggplot2::margin(2, 4, 2, 4),
         axis.text.x = ggplot2::element_text(
           angle = 45,
           hjust = 1,
@@ -896,24 +933,20 @@ generate_validation_fit_plots <- function(
     dplyr::rename(VesselId = VE_REF)
 
   # Observed effort per VesselId (pre-aggregated in pipeline 01)
+  # Express as annual averages over the 13-year simulation period.
   combined_effort <- sim_effort_vessel |>
     dplyr::left_join(
       obs_effort_by_VesselId,
       by = "VesselId",
       suffix = c("_sim", "_obs")
+    ) |>
+    dplyr::mutate(
+      fishingtime_sim = fishingtime_sim / 13,
+      fishingtime_obs = fishingtime_obs / 13
     )
 
-  vessel_fe_plot_rule3 <- make_loglog_bin_fit_plot(
-    df = combined_effort,
-    x_col = "fishingtime_obs",
-    y_col = "fishingtime_sim",
-    xlab = "Observed fishing effort (h)",
-    ylab = "Simulated fishing effort (h)",
-    bins = 15
-  )
-
   # =========================
-  # 2) Landings fit
+  # 2) Landings fit (data prep before plotting so we can share fill limits with panel A)
   # =========================
   sim_landings_vessel <- loglike |>
     dplyr::mutate(
@@ -935,6 +968,7 @@ generate_validation_fit_plots <- function(
     dplyr::rename(VesselId = VE_REF)
 
   # Observed landings per VesselId (pre-aggregated in pipeline 01)
+  # Express as annual averages over the 13-year simulation period.
   combined_landings <- sim_landings_vessel |>
     dplyr::left_join(
       obs_landings_by_VesselId,
@@ -942,17 +976,55 @@ generate_validation_fit_plots <- function(
       suffix = c("_sim", "_obs")
     ) |>
     dplyr::mutate(
-      tons_sim = catch_kg_sim / 1000,
-      tons_obs = catch_kg_obs / 1000
+      tons_sim = (catch_kg_sim / 1000) / 13,
+      tons_obs = (catch_kg_obs / 1000) / 13
     )
+
+  # Compute a shared upper fill limit so panels A and B use identical color steps
+  max_bin_count <- function(df, x_col, y_col, bins) {
+    plot_df <- df |>
+      dplyr::filter(
+        is.finite(.data[[x_col]]),
+        is.finite(.data[[y_col]]),
+        .data[[x_col]] > 0,
+        .data[[y_col]] > 0
+      )
+    p <- ggplot2::ggplot(
+      plot_df,
+      ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]])
+    ) +
+      ggplot2::geom_bin2d(bins = bins) +
+      ggplot2::scale_x_log10() +
+      ggplot2::scale_y_log10()
+    suppressWarnings(suppressMessages(
+      max(ggplot2::ggplot_build(p)$data[[1]]$count, na.rm = TRUE)
+    ))
+  }
+
+  shared_max <- max(
+    max_bin_count(combined_effort, "fishingtime_obs", "fishingtime_sim", 15),
+    max_bin_count(combined_landings, "tons_obs", "tons_sim", 20)
+  )
+  shared_fill_limits <- c(3, shared_max)
+
+  vessel_fe_plot_rule3 <- make_loglog_bin_fit_plot(
+    df = combined_effort,
+    x_col = "fishingtime_obs",
+    y_col = "fishingtime_sim",
+    xlab = "Observed average annual fishing effort (h)",
+    ylab = "Simulated average annual fishing effort (h)",
+    bins = 15,
+    fill_limits = shared_fill_limits
+  )
 
   vessel_landings_plot_rule3 <- make_loglog_bin_fit_plot(
     df = combined_landings,
     x_col = "tons_obs",
     y_col = "tons_sim",
-    xlab = "Observed landings (mt)",
-    ylab = "Simulated landings (mt)",
-    bins = 20
+    xlab = "Observed average annual landings (mt)",
+    ylab = "Simulated average annual landings (mt)",
+    bins = 20,
+    fill_limits = shared_fill_limits
   )
 
   # =========================
@@ -1004,6 +1076,7 @@ generate_validation_fit_plots <- function(
     )
 
   # --- Observed landings (pre-aggregated in pipeline 01) ---
+  # Express as annual averages over the 13-year simulation period.
   combined_data <- sim_landings |>
     dplyr::left_join(
       obs_landings_by_species,
@@ -1011,8 +1084,8 @@ generate_validation_fit_plots <- function(
       suffix = c("_sim", "_obs")
     ) |>
     dplyr::mutate(
-      tons_sim = kg_sim / 1000,
-      tons_obs = kg_obs / 1000
+      tons_sim = (kg_sim / 1000) / 13,
+      tons_obs = (kg_obs / 1000) / 13
     )
 
   # --- Summarise simulation ensemble by species ---
@@ -1020,19 +1093,19 @@ generate_validation_fit_plots <- function(
     dplyr::group_by(species, tons_obs, sp_type_obs) |>
     dplyr::summarise(
       median_sim = stats::median(tons_sim, na.rm = TRUE),
-      p5 = stats::quantile(tons_sim, 0.05, na.rm = TRUE),
-      p95 = stats::quantile(tons_sim, 0.95, na.rm = TRUE),
+      p2.5 = stats::quantile(tons_sim, 0.025, na.rm = TRUE),
+      p97.5 = stats::quantile(tons_sim, 0.975, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::filter(
       is.finite(tons_obs),
       is.finite(median_sim),
-      is.finite(p5),
-      is.finite(p95),
+      is.finite(p2.5),
+      is.finite(p97.5),
       tons_obs > 0,
       median_sim > 0,
-      p5 > 0,
-      p95 > 0
+      p2.5 > 0,
+      p97.5 > 0
     )
 
   # --- Axis limits ---
@@ -1040,13 +1113,29 @@ generate_validation_fit_plots <- function(
     c(
       summary_data$tons_obs,
       summary_data$median_sim,
-      summary_data$p5,
-      summary_data$p95
+      summary_data$p2.5,
+      summary_data$p97.5
     ),
     na.rm = TRUE
   )
   axis_limits[1] <- max(axis_limits[1], 0.01)
   log_breaks <- get_log_breaks(axis_limits)
+  # Half-decade breaks (1, 2, 5 per decade) for denser ticks on panel C
+  decade_exponents <- seq(
+    floor(log10(axis_limits[1])),
+    ceiling(log10(axis_limits[2]))
+  )
+  dense_breaks <- as.vector(outer(c(1, 2, 5), 10^decade_exponents))
+  dense_breaks <- dense_breaks[
+    dense_breaks >= axis_limits[1] & dense_breaks <= axis_limits[2]
+  ]
+  fmt_break <- function(x) {
+    ifelse(
+      x >= 1,
+      formatC(x, format = "d", big.mark = ""),
+      formatC(x, format = "g")
+    )
+  }
 
   # --- R^2 on same data used for points/line ---
   lm_model <- stats::lm(median_sim ~ tons_obs, data = summary_data)
@@ -1112,7 +1201,7 @@ generate_validation_fit_plots <- function(
       size = 3
     ) +
     ggplot2::geom_errorbar(
-      ggplot2::aes(ymin = p5, ymax = p95),
+      ggplot2::aes(ymin = p2.5, ymax = p97.5),
       width = 0,
       color = "grey50"
     ) +
@@ -1145,16 +1234,16 @@ generate_validation_fit_plots <- function(
         round_down_nice(axis_limits[1]),
         round_up_nice(axis_limits[2])
       ),
-      breaks = log_breaks,
-      labels = log_breaks
+      breaks = dense_breaks,
+      labels = fmt_break(dense_breaks)
     ) +
     ggplot2::scale_y_log10(
       limits = c(
         round_down_nice(axis_limits[1]),
         round_up_nice(axis_limits[2])
       ),
-      breaks = log_breaks,
-      labels = log_breaks
+      breaks = dense_breaks,
+      labels = fmt_break(dense_breaks)
     ) +
     ggplot2::annotate(
       "text",
@@ -1167,8 +1256,8 @@ generate_validation_fit_plots <- function(
     ) +
     ggplot2::coord_fixed() +
     ggplot2::labs(
-      x = "Observed landings (mt)",
-      y = "Simulated landings (mt)"
+      x = "Observed average annual landings (mt)",
+      y = "Simulated average annual landings (mt)"
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
@@ -1328,7 +1417,8 @@ generate_spatial_fe_validation <- function(
   fe_variable = "fe_cumT",
   rule_3 = TRUE,
   break_type = "quantile",
-  prob_method = "norm"
+  prob_method = "norm",
+  even_color_spread = FALSE
 ) {
   # ---- 0) Read/prepare static layers (ONCE) ----
   closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
@@ -1382,14 +1472,17 @@ generate_spatial_fe_validation <- function(
     ))
   }
 
+  # Express as annual averages over the 13-year simulation period.
   obs_sum_spatial <- obs_spatial |>
     sf::st_drop_geometry() |>
     dplyr::select(Index, fe_cumT = dplyr::all_of(fe_variable)) |>
-    dplyr::filter(fe_cumT != 0)
+    dplyr::filter(fe_cumT != 0) |>
+    dplyr::mutate(fe_cumT = fe_cumT / 13)
 
   obs_sum_aggregate <- obs_aggregate |>
     dplyr::select(Index, fe_cumT) |>
-    dplyr::filter(fe_cumT != 0)
+    dplyr::filter(fe_cumT != 0) |>
+    dplyr::mutate(fe_cumT = fe_cumT / 13)
 
   ca_fe_grouped_to_plot <- attach_geometry(
     obs_sum_spatial,
@@ -1406,6 +1499,7 @@ generate_spatial_fe_validation <- function(
     stop("Sim input (vmslike_validation_sf) must contain column 'fe'.")
   }
 
+  # Express as annual averages over the 13-year simulation period.
   sim_sum <- vmslike_validation_sf |>
     sf::st_drop_geometry() |>
     dplyr::group_by(Index) |>
@@ -1413,7 +1507,8 @@ generate_spatial_fe_validation <- function(
       fe_cumT = mean(fe, na.rm = TRUE),
       .groups = "drop"
     ) |>
-    dplyr::filter(fe_cumT > 0)
+    dplyr::filter(fe_cumT > 0) |>
+    dplyr::mutate(fe_cumT = fe_cumT / 13)
 
   fe_displace_to_plot <- attach_geometry(sim_sum, geometry_lookup, grid_crs) |>
     dplyr::mutate(source = "sim")
@@ -1515,29 +1610,63 @@ generate_spatial_fe_validation <- function(
   )
 
   fe_main_subset <- fe_to_plot |>
-    dplyr::select(geometry, fe_cat, source) |>
+    dplyr::select(geometry, fe_cumT, source) |>
     dplyr::mutate(source = factor(source, levels = c("obs", "sim")))
+
+  # Color stop placement on the pseudo-log scale.
+  # - Default: anchor stops to the quantile breaks (more colors where data
+  #   is dense), preserving the discrete-version visual emphasis.
+  # - even_color_spread = TRUE: spread the palette uniformly across the
+  #   pseudo-log range so each order of magnitude gets a comparable share.
+  if (isTRUE(even_color_spread)) {
+    fill_stops <- NULL
+  } else {
+    stops_breaks <- c(0, breaks[-1])
+    pl_breaks <- ggallin::pseudolog10_trans$transform(stops_breaks)
+    fill_stops <- (pl_breaks - pl_breaks[1]) /
+      (pl_breaks[length(pl_breaks)] - pl_breaks[1])
+  }
+
+  decade_breaks <- 10^seq(1, ceiling(log10(breaks[length(breaks)])))
+  decade_breaks <- decade_breaks[decade_breaks <= breaks[length(breaks)]]
+  legend_breaks <- c(0, decade_breaks)
+  legend_labels <- as.character(legend_breaks)
 
   fe_map_sim_vs_obs <- ggplot2::ggplot() +
     ggplot2::geom_polygon(
       data = states,
       ggplot2::aes(x = long, y = lat, group = group),
-      fill = NA,
-      color = "black",
+      fill = "grey90",
+      color = "white",
       linewidth = 0.1
     ) +
     ggplot2::geom_sf(
       data = fe_main_subset,
-      ggplot2::aes(fill = fe_cat),
+      ggplot2::aes(fill = fe_cumT),
       color = NA
     ) +
-    ggplot2::scale_fill_manual(
-      values = custom_palette,
-      name = "Fishing Effort (h)",
-      na.translate = FALSE
+    ggplot2::scale_fill_gradientn(
+      colours = custom_palette,
+      values = fill_stops,
+      trans = ggallin::pseudolog10_trans,
+      limits = c(0, breaks[length(breaks)]),
+      breaks = legend_breaks,
+      labels = legend_labels,
+      name = "Average annual\nfishing effort (h)",
+      na.value = "transparent"
     ) +
-    ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE)) +
-    ggnewscale::new_scale_fill() +
+    ggplot2::guides(
+      fill = ggplot2::guide_colorbar(
+        barwidth = grid::unit(6, "cm"),
+        barheight = grid::unit(0.3, "cm"),
+        title.position = "left",
+        title.vjust = 1,
+        title.theme = ggplot2::element_text(
+          size = 9,
+          margin = ggplot2::margin(r = 10)
+        )
+      )
+    ) +
     ggplot2::geom_sf(
       data = closure_areas_sf,
       fill = "white",
@@ -1555,11 +1684,13 @@ generate_spatial_fe_validation <- function(
     ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
       axis.title = ggplot2::element_blank(),
       axis.text = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
-      strip.text = ggplot2::element_text(hjust = 0, vjust = 3),
+      strip.text = ggplot2::element_text(hjust = 0.15, vjust = 3),
       panel.spacing = grid::unit(-3, "lines"),
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 8),
@@ -1631,7 +1762,7 @@ generate_spatial_fe_validation <- function(
       data = marker_df,
       ggplot2::aes(x = x, y = y),
       shape = 21,
-      size = 2.6,
+      size = 2.0,
       stroke = 0.5,
       fill = "white",
       color = "black",
@@ -1647,21 +1778,28 @@ generate_spatial_fe_validation <- function(
     ) +
     ggplot2::labs(
       title = "",
-      x = "Full distribution of Δ fishing effort (h)",
+      x = "Distribution of Δ average annual fishing effort (h)",
       y = NULL
     ) +
     ggplot2::theme_minimal(base_size = 11) +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.major = ggplot2::element_blank(),
       axis.title.y = ggplot2::element_blank(),
       axis.text.y = ggplot2::element_blank(),
       axis.ticks.y = ggplot2::element_blank(),
-      axis.title.x = ggplot2::element_text(margin = ggplot2::margin(t = 8))
+      axis.ticks.x = ggplot2::element_line(linewidth = 0.2),
+      axis.ticks.length.x = grid::unit(0.07, "cm"),
+      axis.title.x = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(t = 8)
+      )
     )
 
   bx_stats <- grDevices::boxplot.stats(difference_to_plot$fe_cumT)$stats
   whisker_lims <- range(bx_stats, na.rm = TRUE)
+  sym_lim <- max(abs(whisker_lims))
+  sym_lims <- c(-sym_lim, sym_lim)
 
   p_inset <- ggplot2::ggplot(
     difference_to_plot,
@@ -1679,14 +1817,18 @@ generate_spatial_fe_validation <- function(
       ggplot2::aes(x = 1.12, y = y, label = lab),
       color = "black",
       size = 2.8,
-      hjust = 0,
-      vjust = -3,
+      hjust = c(1.2, -0.2),
+      vjust = -1,
       inherit.aes = FALSE
     ) +
     ggplot2::scale_x_discrete(drop = FALSE) +
-    ggplot2::coord_flip(ylim = whisker_lims, clip = "off") +
+    ggplot2::scale_y_continuous(
+      breaks = c(sym_lims[1], 0, sym_lims[2]),
+      labels = function(x) as.character(round(x))
+    ) +
+    ggplot2::coord_flip(ylim = sym_lims, clip = "off") +
     ggplot2::labs(
-      x = "Δ fishing effort detail (h)",
+      x = "Δ average annual fishing effort detail (h)",
       y = NULL
     ) +
     ggplot2::theme_minimal(base_size = 9) +
@@ -1708,10 +1850,10 @@ generate_spatial_fe_validation <- function(
     p_main +
     patchwork::inset_element(
       p_inset,
-      left = 0.5,
-      bottom = 0.40,
-      right = 0.98,
-      top = 0.90,
+      left = 0.42,
+      bottom = 0.45,
+      right = 0.99,
+      top = 1.0,
       align_to = "plot"
     )
 
@@ -1757,8 +1899,8 @@ generate_spatial_fe_validation <- function(
     ggplot2::scale_x_continuous(limits = c(0, axis_limits[2])) +
     ggplot2::scale_y_continuous(limits = c(0, axis_limits[2])) +
     ggplot2::labs(
-      x = "Observed fishing effort (h)",
-      y = "Simulated fishing effort (h)"
+      x = "Observed average annual fishing effort (h)",
+      y = "Simulated average annual fishing effort (h)"
     ) +
     ggplot2::annotate(
       "text",
@@ -1777,6 +1919,7 @@ generate_spatial_fe_validation <- function(
       axis.ticks = ggplot2::element_line(color = "black"),
       axis.ticks.length = grid::unit(0.25, "cm"),
       legend.position = "none",
+      axis.title = ggplot2::element_text(size = 9),
       axis.text.x = ggplot2::element_text(
         angle = 45,
         hjust = 1,
@@ -1800,12 +1943,8 @@ generate_spatial_fe_validation <- function(
     ),
     labels = c("A", ""),
     label_size = 12,
-    label_x = 0,
-    label_y = 1,
-    hjust = -0.5,
-    vjust = 0,
     ncol = 2,
-    rel_widths = c(0.60, 0.40),
+    rel_widths = c(0.65, 0.35),
     align = "hv"
   )
 
@@ -1825,11 +1964,14 @@ generate_validation_fe_differences_map <- function(
   spatial_grid_path,
   mask_3rule,
   closure_areas_file,
+  generate_harbors_oi,
   fe_variable = "fe_cumT",
   rule_3 = TRUE,
   break_type = "quantile",
   prob_method = "norm"
 ) {
+  ports_sf <- generate_harbors_oi |>
+    sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
   # ---- Read + standardize spatial grid (authoritative Index -> geometry lookup) ----
   spatial_grid <- sf::st_read(spatial_grid_path, quiet = TRUE) |>
     sf::st_zm() |>
@@ -1852,6 +1994,7 @@ generate_validation_fe_differences_map <- function(
   ca_raw <- vms_cumtime_leaseblock_vessel$spatial
 
   # summarise as a plain tibble (no geometry)
+  # Express as annual averages over the 13-year simulation period.
   ca_sum <- ca_raw |>
     sf::st_transform(4326) |>
     sf::st_drop_geometry() |>
@@ -1861,7 +2004,8 @@ generate_validation_fe_differences_map <- function(
       fe_cumT = sum(.data$fe_cumT, na.rm = TRUE),
       .groups = "drop"
     ) |>
-    dplyr::filter(.data$fe_len != 0, .data$fe_cumT != 0)
+    dplyr::filter(.data$fe_len != 0, .data$fe_cumT != 0) |>
+    dplyr::mutate(fe_cumT = .data$fe_cumT / 13)
 
   # join geometry back in (keep sfc column!) then convert to sf
   ca_fe_grouped <- ca_sum |>
@@ -1879,13 +2023,15 @@ generate_validation_fe_differences_map <- function(
 
   sim_value_col <- if (fe_variable %in% names(sim_df)) fe_variable else "fe"
 
+  # Express as annual averages over the 13-year simulation period.
   sim_sum <- sim_df |>
     dplyr::group_by(Index) |>
     dplyr::summarise(
       fe = mean(.data[[sim_value_col]], na.rm = TRUE),
       .groups = "drop"
     ) |>
-    dplyr::filter(.data$fe > 0)
+    dplyr::filter(.data$fe > 0) |>
+    dplyr::mutate(fe = .data$fe / 13)
 
   gridded_fe_distributions <- sim_sum |>
     dplyr::left_join(geometry_lookup, by = "Index") |>
@@ -1934,13 +2080,14 @@ generate_validation_fe_differences_map <- function(
       dplyr::filter(.data$Index %in% keep_idx)
   }
 
-  # ---- States outline + bbox (namespaced; bbox from raw coords) ----
+  # ---- States outline + bbox covering both states and data ----
   states <- ggplot2::map_data("state", region = "california")
+  data_bbox <- sf::st_bbox(difference_to_plot)
   states_bbox <- list(
-    xmin = min(states$long, na.rm = TRUE),
-    xmax = max(states$long, na.rm = TRUE),
-    ymin = min(states$lat, na.rm = TRUE),
-    ymax = max(states$lat, na.rm = TRUE)
+    xmin = min(min(states$long, na.rm = TRUE), data_bbox[["xmin"]]),
+    xmax = max(max(states$long, na.rm = TRUE), data_bbox[["xmax"]]),
+    ymin = min(min(states$lat, na.rm = TRUE), data_bbox[["ymin"]]),
+    ymax = max(max(states$lat, na.rm = TRUE), data_bbox[["ymax"]])
   )
 
   # ---- Cap diff at P1/P99 (percentiles) ----
@@ -1958,17 +2105,17 @@ generate_validation_fe_differences_map <- function(
 
   # ---- Map plot ----
   fe_map_sim_vs_obs <- ggplot2::ggplot() +
-    ggplot2::geom_polygon(
-      data = states,
-      ggplot2::aes(x = .data$long, y = .data$lat, group = .data$group),
-      fill = NA,
-      color = "black",
-      linewidth = 0.1
-    ) +
     ggplot2::geom_sf(
       data = fe_diff_fake_q,
       ggplot2::aes(fill = .data$fe_diff),
       color = NA
+    ) +
+    ggplot2::geom_polygon(
+      data = states,
+      ggplot2::aes(x = .data$long, y = .data$lat, group = .data$group),
+      fill = "grey90",
+      color = "black",
+      linewidth = 0.1
     ) +
     ggplot2::geom_sf(
       data = closure_areas_sf,
@@ -1976,25 +2123,43 @@ generate_validation_fe_differences_map <- function(
       color = "blue",
       alpha = 0.1
     ) +
+    ggplot2::geom_sf(data = ports_sf, color = "black", size = 1.5) +
+    ggplot2::geom_sf_text(
+      data = ports_sf,
+      ggplot2::aes(label = gsub("_", " ", port_name)),
+      nudge_x = 0.35,
+      hjust = 0.1,
+      vjust = -0.3,
+      bg.color = scales::alpha("white", 0.6),
+      bg.r = 0.1,
+      size = 2.2
+    ) +
     ggplot2::scale_fill_gradient2(
       low = "black",
       mid = "white",
       high = "red",
       midpoint = 0,
-      name = "Δ Effort (h)\nSimulated - Observed",
+      name = "Δ Average annual fishing effort (h)\nSimulated - Observed",
       trans = "identity",
-      breaks = c(q[[1]], -200, 0, 200, q[[2]]),
-      labels = c("Q1", "-200", "0", "200", "Q99"),
+      breaks = {
+        mid <- round(min(abs(q[[1]]), q[[2]]) / 2 / 5) * 5
+        c(q[[1]], -mid, 0, mid, q[[2]])
+      },
+      labels = {
+        mid <- round(min(abs(q[[1]]), q[[2]]) / 2 / 5) * 5
+        c("Q1", as.character(-mid), "0", as.character(mid), "Q99")
+      },
       na.value = "transparent",
       guide = ggplot2::guide_colourbar(
-        label.theme = ggplot2::element_text(
-          angle = 45,
-          size = 8,
-          margin = ggplot2::margin(t = 9)
-        ),
+        title.position = "left",
+        title.vjust = 1,
+        label.position = "bottom",
+        barwidth = grid::unit(12, "lines"),
+        barheight = grid::unit(0.8, "lines"),
+        label.theme = ggplot2::element_text(size = 8),
         title.theme = ggplot2::element_text(
           size = 9,
-          margin = ggplot2::margin(b = 20, r = 5)
+          margin = ggplot2::margin(r = 10)
         )
       )
     ) +
@@ -2006,6 +2171,8 @@ generate_validation_fe_differences_map <- function(
     ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
       axis.title = ggplot2::element_blank(),
       axis.text = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
@@ -2025,7 +2192,9 @@ generate_validation_fe_differences_map <- function(
 
   # ---- Distribution inset (facet var must exist in plotted data) ----
   fe_diff_fake <- fe_diff_fake |>
-    dplyr::mutate(plot_title = "Full distribution of Δ effort (h)")
+    dplyr::mutate(
+      plot_title = "Full distribution of Δ average annual effort (h)"
+    )
 
   diff_distribution <- fe_diff_fake |>
     ggplot2::ggplot(ggplot2::aes(x = "", y = .data$fe_diff)) +
@@ -2045,7 +2214,7 @@ generate_validation_fe_differences_map <- function(
       x = 1.25,
       y = q[[1]],
       label = "Q1",
-      hjust = 0,
+      hjust = 1,
       vjust = 4,
       size = 2.5,
       color = "red"
@@ -2069,7 +2238,7 @@ generate_validation_fe_differences_map <- function(
       axis.ticks.y = ggplot2::element_blank(),
       axis.title = ggplot2::element_blank(),
       panel.grid = ggplot2::element_blank(),
-      plot.background = ggplot2::element_rect(fill = "white", color = NA),
+      plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
       panel.background = ggplot2::element_rect(
         fill = "white",
         color = "black",
@@ -3109,6 +3278,8 @@ generate_scenario_diff_maps <- function(
     ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
       axis.title = ggplot2::element_blank(),
       axis.text = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),

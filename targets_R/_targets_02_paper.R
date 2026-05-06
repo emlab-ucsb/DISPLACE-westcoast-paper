@@ -274,6 +274,7 @@ list(
       spatial_grid_path,
       readRDS(mask_3rule_file),
       closure_areas_file,
+      readRDS(generate_harbors_oi_file),
       fe_variable = "fe_cumT",
       rule_3 = TRUE,
       break_type = "quantile",
@@ -726,7 +727,12 @@ list(
     export_figures,
     export_plots(
       list(
-        list(file = "fig-fit_plots.png", plot = fig1_fit_plots, w = 14, h = 6),
+        list(
+          file = "fig-fit_plots.png",
+          plot = fig1_fit_plots,
+          w = 12,
+          h = 4.5
+        ),
         list(
           file = "fig-spatial_validation.png",
           plot = fig2_spatial_validation$spatial_validation_figure,
