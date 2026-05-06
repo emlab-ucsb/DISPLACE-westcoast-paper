@@ -55,3 +55,4 @@ _targets/
 
 # Additional ignores
 data/
+*.zip

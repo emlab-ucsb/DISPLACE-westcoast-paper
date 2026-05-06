@@ -628,6 +628,45 @@ list(
       run_labels = c("Movement", "No-closure-difussion")
     )
   ),
+  tar_target(
+    scenario_summary_slope_plot,
+    generate_scenario_summary_slope_plot(
+      list(
+        list(
+          baseline = readRDS(loglike_baseline_file),
+          closure = readRDS(loglike_closure_file)
+        ),
+        list(
+          baseline = readRDS(loglike_baseline_file),
+          closure = readRDS(loglike_ncd_closure_file)
+        )
+      ),
+      run_labels = c("Closure with\nexchange", "Closure with\nno-exchange")
+    )
+  ),
+  tar_target(
+    lease_contribution_table,
+    generate_lease_contribution_table(
+      readRDS(vmslike_baseline_file),
+      readRDS(loglike_baseline_file),
+      names_harbours_file,
+      closure_areas_file
+    )
+  ),
+
+  tar_target(
+    closure_vs_closure_comparison_boxplot,
+    generate_closure_vs_closure_comparison_boxplot(
+      loglike_reference_closure = list(
+        closure = readRDS(loglike_closure_file)
+      ),
+      loglike_contrast_closure = list(
+        closure = readRDS(loglike_ncd_closure_file)
+      ),
+      reference_label = "Movement closure",
+      contrast_label = "No-closure-difussion closure"
+    )
+  ),
 
   # Popnodes — pre-parsed by pipeline 01 into one .rds per (run, scenario).
   # The movement and no-closure-diffusion runs share a baseline, so we
@@ -782,6 +821,18 @@ list(
           h = 6
         ),
         list(
+          file = "fig-comparison_boxplot_closure_vs_ncdclosure.png",
+          plot = closure_vs_closure_comparison_boxplot$change_plot,
+          w = 10,
+          h = 4
+        ),
+        list(
+          file = "fig-comparison_slope_scenario_vs_ncdscenario.png",
+          plot = scenario_summary_slope_plot$slope_plot,
+          w = 8,
+          h = 5
+        ),
+        list(
           file = "fig-abundance_closure_effect_scenario_vs_ncdscenario.png",
           plot = abundance_change_comparison_plots$combined,
           w = 10,
@@ -874,6 +925,53 @@ list(
           )
       ),
       out_dir = here::here("tables", "movement_scenarios")
+    )
+  ),
+
+  tar_target(
+    export_lease_contribution_table,
+    export_tables_to_csv(
+      named_tables = list(
+        "lease_contribution_table" = lease_contribution_table
+      ),
+      out_dir = here::here("tables")
+    )
+  ),
+
+  ## Testing diagregated data
+
+  tar_target(
+    leaseblock_vmslike_fe_by_harbour_baseline,
+    calculate_leaseblock_vmslike_fe_by_grouping(
+      readRDS(vmslike_baseline_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "baseline",
+      grouping_by = "harbour" # Options: metier, harbour, lease_vessel
+    )
+  ),
+
+  tar_target(
+    leaseblock_vmslike_fe_by_harbour_closure,
+    calculate_leaseblock_vmslike_fe_by_grouping(
+      readRDS(vmslike_closure_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "closure",
+      grouping_by = "harbour" # Options: metier, harbour, lease_vessel
+    )
+  ),
+
+  tar_target(
+    fe_harbour_comparison_report_maps,
+    generate_fe_comparison_report_maps(
+      leaseblock_vmslike_fe_by_harbour_closure,
+      leaseblock_vmslike_fe_by_harbour_baseline,
+      closure_areas_file,
+      readRDS(mask_3rule_file),
+      rule_3 = TRUE,
+      break_type = "quantile",
+      grouping_by = "harbour"
     )
   )
 )
