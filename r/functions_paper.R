@@ -1596,12 +1596,18 @@ generate_spatial_fe_validation <- function(
     labels = labels
   )
 
-  # ---- 5) States outlines (namespace fix) + bbox (simple, no sf conversion needed) ----
-  states <- ggplot2::map_data("state", region = "california")
-  xmin <- min(states$long, na.rm = TRUE)
-  xmax <- max(states$long, na.rm = TRUE)
-  ymin <- min(states$lat, na.rm = TRUE)
-  ymax <- max(states$lat, na.rm = TRUE)
+  # ---- 5) California polygon (Natural Earth, includes Channel Islands) + bbox ----
+  ca_sf <- rnaturalearth::ne_states(
+    country = "United States of America",
+    returnclass = "sf"
+  ) |>
+    dplyr::filter(name == "California") |>
+    sf::st_transform(4326)
+  ca_bbox <- sf::st_bbox(ca_sf)
+  xmin <- ca_bbox[["xmin"]]
+  xmax <- ca_bbox[["xmax"]]
+  ymin <- ca_bbox[["ymin"]]
+  ymax <- ca_bbox[["ymax"]]
 
   facet_labels <- c(
     "sim" = "Simulation",
@@ -1633,17 +1639,16 @@ generate_spatial_fe_validation <- function(
   legend_labels <- as.character(legend_breaks)
 
   fe_map_sim_vs_obs <- ggplot2::ggplot() +
-    ggplot2::geom_polygon(
-      data = states,
-      ggplot2::aes(x = long, y = lat, group = group),
-      fill = "grey90",
-      color = "white",
-      linewidth = 0.1
-    ) +
     ggplot2::geom_sf(
       data = fe_main_subset,
       ggplot2::aes(fill = fe_cumT),
       color = NA
+    ) +
+    ggplot2::geom_sf(
+      data = ca_sf,
+      fill = "grey90",
+      color = "white",
+      linewidth = 0.1
     ) +
     ggplot2::scale_fill_gradientn(
       colours = custom_palette,
@@ -2080,14 +2085,20 @@ generate_validation_fe_differences_map <- function(
       dplyr::filter(.data$Index %in% keep_idx)
   }
 
-  # ---- States outline + bbox covering both states and data ----
-  states <- ggplot2::map_data("state", region = "california")
-  data_bbox <- sf::st_bbox(difference_to_plot)
+  # ---- California polygon (Natural Earth, includes Channel Islands) + bbox ----
+  ca_sf <- rnaturalearth::ne_states(
+    country = "United States of America",
+    returnclass = "sf"
+  ) |>
+    dplyr::filter(name == "California") |>
+    sf::st_transform(4326)
+
+  ca_bbox <- sf::st_bbox(ca_sf)
   states_bbox <- list(
-    xmin = min(min(states$long, na.rm = TRUE), data_bbox[["xmin"]]),
-    xmax = max(max(states$long, na.rm = TRUE), data_bbox[["xmax"]]),
-    ymin = min(min(states$lat, na.rm = TRUE), data_bbox[["ymin"]]),
-    ymax = max(max(states$lat, na.rm = TRUE), data_bbox[["ymax"]])
+    xmin = ca_bbox[["xmin"]],
+    xmax = ca_bbox[["xmax"]],
+    ymin = ca_bbox[["ymin"]],
+    ymax = ca_bbox[["ymax"]]
   )
 
   # ---- Cap diff at P1/P99 (percentiles) ----
@@ -2110,9 +2121,8 @@ generate_validation_fe_differences_map <- function(
       ggplot2::aes(fill = .data$fe_diff),
       color = NA
     ) +
-    ggplot2::geom_polygon(
-      data = states,
-      ggplot2::aes(x = .data$long, y = .data$lat, group = .data$group),
+    ggplot2::geom_sf(
+      data = ca_sf,
       fill = "grey90",
       color = "black",
       linewidth = 0.1
@@ -2253,7 +2263,7 @@ generate_validation_fe_differences_map <- function(
         hjust = 0,
         vjust = 1,
         face = "bold",
-        size = 7.5
+        size = 6.5
       )
     )
 
@@ -3070,6 +3080,8 @@ generate_scenario_diff_maps <- function(
   vmslike_scenario_baseline_sf,
   closure_areas_file,
   mask_3rule,
+  land_map_file,
+  harbors_oi,
   rule_3 = TRUE
 ) {
   # Average per-simulation fe to a single value per Index, tag scenario
@@ -3093,7 +3105,10 @@ generate_scenario_diff_maps <- function(
       dplyr::group_by(Index) |>
       dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
       dplyr::filter(tdiff_h > 0) |>
-      dplyr::mutate(scenario = scenario_label)
+      dplyr::mutate(
+        tdiff_h = tdiff_h / 13,
+        scenario = scenario_label
+      )
     dplyr::left_join(vals, geom_lookup, by = "Index") |>
       sf::st_as_sf()
   }
@@ -3168,6 +3183,64 @@ generate_scenario_diff_maps <- function(
     ymax = max(states$lat, na.rm = TRUE)
   )
 
+  # NE 10m Land layer used for the zoomed (panel A) maps
+  land_sf <- sf::read_sf(land_map_file) |>
+    sf::st_transform(4326)
+
+  # Ports for the zoomed (panel A) maps
+  primary_port_names <- c(
+    "Crescent_City",
+    "Eureka",
+    "Fort_Bragg",
+    "Bodega_Bay",
+    "San_Francisco",
+    "Moss_Landing",
+    "Monterey",
+    "Morro_Bay",
+    "Santa_Barbara",
+    "Oxnard",
+    "Newport_Beach",
+    "Oceanside"
+  )
+
+  port_offsets <- data.frame(
+    port_name = c(
+      "Crescent_City",
+      "Eureka",
+      "Moss_Landing",
+      "Monterey",
+      "Morro_Bay"
+    ),
+    lon_adj = c(0.05, 0, 0.03, 0.01, 0.02),
+    lat_adj = c(0, 0, 0, 0, 0)
+  )
+
+  all_ports <- harbors_oi |>
+    dplyr::filter(port_name %in% primary_port_names) |>
+    dplyr::left_join(port_offsets, by = "port_name") |>
+    dplyr::mutate(
+      lon = as.numeric(lon),
+      lat = as.numeric(lat),
+      lon_adj = ifelse(is.na(lon_adj), 0, lon_adj),
+      lat_adj = ifelse(is.na(lat_adj), 0, lat_adj),
+      lon = lon + lon_adj,
+      lat = lat + lat_adj,
+      label = gsub("_", " ", port_name)
+    ) |>
+    sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
+  humboldt_custom_labels <- data.frame(
+    label = c("Crescent City", "Eureka"),
+    label_x_custom = c(-123.87, -123.85),
+    label_y_custom = c(41.9, 40.75)
+  )
+
+  morro_custom_labels <- data.frame(
+    label = c("Moss Landing", "Monterey", "Morro Bay"),
+    label_x_custom = c(-121.3, -121.6, -120.95),
+    label_y_custom = c(36.75, 36.5, 35.7)
+  )
+
   # -----------------------
   # 4) Lease polygons (for zoom outlines)
   # -----------------------
@@ -3221,26 +3294,31 @@ generate_scenario_diff_maps <- function(
   # -----------------------
   # 5) Shared legend settings (same as your original style)
   # -----------------------
-  mid_neg <- round(q[[1]] / 2 / 5) * 5
-  mid_pos <- round(q[[2]] / 2 / 5) * 5
+  mid_raw <- min(abs(q[[1]]), q[[2]]) / 2
+  mid_step <- 10^floor(log10(mid_raw))
+  mid <- round(mid_raw / mid_step) * mid_step
 
   shared_scale <- ggplot2::scale_fill_gradient2(
     low = "black",
     mid = "white",
     high = "red",
     midpoint = 0,
-    name = "Δ Effort (h) OSW - BAU",
+    name = "Δ Average annual\nfishing effort (h) OSW - BAU",
     trans = "identity",
-    breaks = c(q[[1]], mid_neg, 0, mid_pos, q[[2]]),
-    labels = c("Q1", as.character(mid_neg), "0", as.character(mid_pos), "Q99"),
+    breaks = c(q[[1]], -mid, 0, mid, q[[2]]),
+    labels = c("Q1", as.character(-mid), "0", as.character(mid), "Q99"),
     limits = c(q[[1]], q[[2]]),
     na.value = "transparent",
     guide = ggplot2::guide_colourbar(
-      title.position = "top",
-      title.hjust = 0.5,
+      title.position = "left",
+      title.vjust = 1,
       label.position = "bottom",
       barwidth = grid::unit(12, "lines"),
-      barheight = grid::unit(0.8, "lines")
+      barheight = grid::unit(0.8, "lines"),
+      title.theme = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(r = 10)
+      )
     )
   )
 
@@ -3250,24 +3328,42 @@ generate_scenario_diff_maps <- function(
   fe_diff_fake <- diff_sf_q |>
     dplyr::transmute(Index, geometry, fe_diff = .data$fe_diff)
 
+  # California polygon from Natural Earth (includes Channel Islands)
+  ca_sf <- rnaturalearth::ne_states(
+    country = "United States of America",
+    returnclass = "sf"
+  ) |>
+    dplyr::filter(name == "California") |>
+    sf::st_transform(4326)
+
   fe_map_full <- ggplot2::ggplot() +
-    ggplot2::geom_polygon(
-      data = states,
-      ggplot2::aes(x = .data$long, y = .data$lat, group = .data$group),
-      fill = NA,
-      color = "black",
-      linewidth = 0.1
-    ) +
     ggplot2::geom_sf(
       data = fe_diff_fake,
       ggplot2::aes(fill = .data$fe_diff),
       color = NA
     ) +
     ggplot2::geom_sf(
+      data = ca_sf,
+      fill = "grey90",
+      color = "black",
+      linewidth = 0.1
+    ) +
+    ggplot2::geom_sf(
       data = closure_areas_sf,
       fill = "white",
       color = "blue",
       alpha = 0.1
+    ) +
+    ggplot2::geom_sf(data = all_ports, color = "black", size = 1.5) +
+    ggplot2::geom_sf_text(
+      data = all_ports,
+      ggplot2::aes(label = label),
+      nudge_x = 0.35,
+      hjust = 0.1,
+      vjust = -0.3,
+      bg.color = scales::alpha("white", 0.6),
+      bg.r = 0.1,
+      size = 2.2
     ) +
     shared_scale +
     ggplot2::coord_sf(
@@ -3316,7 +3412,7 @@ generate_scenario_diff_maps <- function(
       x = 1.25,
       y = q[[1]],
       label = "Q1",
-      hjust = 0,
+      hjust = 1,
       vjust = 4,
       size = 2.5,
       color = "red"
@@ -3331,7 +3427,9 @@ generate_scenario_diff_maps <- function(
       size = 2.5,
       color = "red"
     ) +
-    ggplot2::facet_grid(. ~ "Full distribution of Δ effort (h)") +
+    ggplot2::facet_grid(
+      . ~ "Full distribution of Δ average annual effort (h)"
+    ) +
     ggplot2::coord_flip() +
     ggplot2::labs(y = "", x = NULL) +
     ggplot2::theme_bw(base_size = 8) +
@@ -3340,7 +3438,7 @@ generate_scenario_diff_maps <- function(
       axis.ticks.y = ggplot2::element_blank(),
       axis.title = ggplot2::element_blank(),
       panel.grid = ggplot2::element_blank(),
-      plot.background = ggplot2::element_rect(fill = "white", color = NA),
+      plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
       panel.background = ggplot2::element_rect(
         fill = "white",
         color = "black",
@@ -3355,7 +3453,7 @@ generate_scenario_diff_maps <- function(
         hjust = 0,
         vjust = 1,
         face = "bold",
-        size = 7.5
+        size = 6.5
       )
     )
 
@@ -3371,26 +3469,117 @@ generate_scenario_diff_maps <- function(
   # -----------------------
   # 7) ZOOMED maps (Humboldt + Morro), side-by-side, shared legend at bottom
   # -----------------------
-  base_zoom_map <- function(title_txt, lease_geom, bb) {
-    ggplot2::ggplot() +
-      ggplot2::geom_polygon(
-        data = states,
-        ggplot2::aes(x = .data$long, y = .data$lat, group = .data$group),
-        fill = NA,
-        color = "black",
-        linewidth = 0.15
-      ) +
+  base_zoom_map <- function(
+    title_txt,
+    lease_geom,
+    bb,
+    port_sf = NULL,
+    port_labels = NULL
+  ) {
+    p <- ggplot2::ggplot() +
       ggplot2::geom_sf(
         data = fe_diff_fake,
         ggplot2::aes(fill = .data$fe_diff),
         color = NA
       ) +
       ggplot2::geom_sf(
+        data = land_sf,
+        fill = "grey90",
+        color = "black",
+        linewidth = 0.15
+      ) +
+      ggplot2::geom_sf(
         data = lease_geom,
         fill = NA,
         color = "blue",
         linewidth = 0.5
-      ) +
+      )
+
+    if (!is.null(port_sf)) {
+      bb_box <- sf::st_bbox(
+        c(
+          xmin = bb[["xmin"]],
+          xmax = bb[["xmax"]],
+          ymin = bb[["ymin"]],
+          ymax = bb[["ymax"]]
+        ),
+        crs = 4326
+      ) |>
+        sf::st_as_sfc()
+      ports_in_bb <- port_sf[
+        sf::st_intersects(port_sf, bb_box, sparse = FALSE),
+      ]
+
+      if (nrow(ports_in_bb) > 0) {
+        port_coords <- sf::st_coordinates(ports_in_bb) |>
+          as.data.frame() |>
+          dplyr::mutate(label = ports_in_bb$label) |>
+          dplyr::arrange(dplyr::desc(Y))
+
+        if (!is.null(port_labels)) {
+          y_pad <- (bb[["ymax"]] - bb[["ymin"]]) * 0.08
+          port_coords <- port_coords |>
+            dplyr::left_join(port_labels, by = "label") |>
+            dplyr::mutate(
+              label_x = ifelse(
+                !is.na(label_x_custom),
+                label_x_custom,
+                bb[["xmax"]] - 0.05
+              ),
+              label_y = ifelse(
+                !is.na(label_y_custom),
+                label_y_custom,
+                seq(
+                  bb[["ymax"]] - y_pad,
+                  bb[["ymin"]] + y_pad,
+                  length.out = nrow(port_coords)
+                )
+              )
+            )
+        } else {
+          n <- nrow(port_coords)
+          y_pad <- (bb[["ymax"]] - bb[["ymin"]]) * 0.08
+          port_coords$label_x <- bb[["xmax"]] - 0.05
+          port_coords$label_y <- seq(
+            bb[["ymax"]] - y_pad,
+            bb[["ymin"]] + y_pad,
+            length.out = n
+          )
+        }
+
+        p <- p +
+          ggplot2::geom_sf(
+            data = ports_in_bb,
+            shape = 21,
+            fill = "white",
+            color = "black",
+            size = 2,
+            stroke = 0.8
+          ) +
+          ggrepel::geom_text_repel(
+            data = port_coords,
+            ggplot2::aes(
+              x = X,
+              y = Y,
+              label = label
+            ),
+            nudge_x = port_coords$label_x - port_coords$X,
+            nudge_y = port_coords$label_y - port_coords$Y,
+            size = 3.5,
+            segment.size = 0.3,
+            segment.color = "black",
+            min.segment.length = 0,
+            box.padding = 0.4,
+            point.padding = 0.3,
+            force = 0,
+            force_pull = 0,
+            max.overlaps = Inf,
+            seed = 1
+          )
+      }
+    }
+
+    p +
       ggplot2::coord_sf(
         xlim = c(bb[["xmin"]], bb[["xmax"]]),
         ylim = c(bb[["ymin"]], bb[["ymax"]]),
@@ -3413,10 +3602,35 @@ generate_scenario_diff_maps <- function(
       )
   }
 
-  p_h <- base_zoom_map("Humboldt", lease_humboldt, bb_h)
-  p_m <- base_zoom_map("Morro Bay", lease_morro, bb_m)
+  p_h <- base_zoom_map(
+    "Humboldt",
+    lease_humboldt,
+    bb_h,
+    all_ports,
+    humboldt_custom_labels
+  )
+  p_m <- base_zoom_map(
+    "Morro Bay",
+    lease_morro,
+    bb_m,
+    all_ports,
+    morro_custom_labels
+  )
 
   p_leg <- p_h +
+    ggplot2::guides(
+      fill = ggplot2::guide_colourbar(
+        title.position = "left",
+        title.vjust = 1,
+        label.position = "bottom",
+        barwidth = grid::unit(16, "lines"),
+        barheight = grid::unit(0.8, "lines"),
+        title.theme = ggplot2::element_text(
+          size = 9,
+          margin = ggplot2::margin(r = 10)
+        )
+      )
+    ) +
     ggplot2::theme(
       legend.position = "bottom",
       legend.justification = "center",
@@ -3466,7 +3680,9 @@ generate_scenario_diff_maps <- function(
   return(list(
     detail_spatial_diff_figure = combined,
     humboldt_spatial_diff_figure = humboldt_only,
-    full_spatial_diff_figure = full_area_plot
+    full_spatial_diff_figure = full_area_plot,
+    q1 = unname(q[[1]]),
+    q99 = unname(q[[2]])
   ))
 }
 

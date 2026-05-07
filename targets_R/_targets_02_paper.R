@@ -390,6 +390,8 @@ list(
       vmslike_scenario_baseline_sf,
       closure_areas_file,
       readRDS(mask_3rule_file),
+      land_map_file,
+      readRDS(generate_harbors_oi_file),
       rule_3 = TRUE
     )
   ),
@@ -555,6 +557,8 @@ list(
       vmslike_ncdscenario_baseline_sf,
       closure_areas_file,
       readRDS(mask_3rule_file),
+      land_map_file,
+      readRDS(generate_harbors_oi_file),
       rule_3 = TRUE
     )
   ),
