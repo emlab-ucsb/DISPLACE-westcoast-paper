@@ -1414,12 +1414,15 @@ generate_spatial_fe_validation <- function(
   spatial_grid_path,
   mask_3rule,
   closure_areas_file,
+  generate_harbors_oi,
   fe_variable = "fe_cumT",
   rule_3 = TRUE,
   break_type = "quantile",
   prob_method = "norm",
   even_color_spread = FALSE
 ) {
+  ports_sf <- generate_harbors_oi |>
+    sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
   # ---- 0) Read/prepare static layers (ONCE) ----
   closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
     sf::st_union()
@@ -1678,12 +1681,23 @@ generate_spatial_fe_validation <- function(
       color = "blue",
       alpha = 0.1
     ) +
+    ggplot2::geom_sf(data = ports_sf, color = "black", size = 0.9) +
+    ggplot2::geom_sf_text(
+      data = ports_sf,
+      ggplot2::aes(label = gsub("_", " ", port_name)),
+      nudge_x = 0.35,
+      hjust = 0.1,
+      vjust = -0.3,
+      bg.color = scales::alpha("white", 0.6),
+      bg.r = 0.1,
+      size = 1.9
+    ) +
     ggplot2::facet_wrap(
       ~source,
       labeller = ggplot2::as_labeller(facet_labels)
     ) +
     ggplot2::coord_sf(
-      xlim = c(xmin - 1, xmax - 3),
+      xlim = c(xmin - 1, xmax - 2.2),
       ylim = c(ymin - 0.1, ymax)
     ) +
     ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
@@ -1696,7 +1710,7 @@ generate_spatial_fe_validation <- function(
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
       strip.text = ggplot2::element_text(hjust = 0.15, vjust = 3),
-      panel.spacing = grid::unit(-3, "lines"),
+      panel.spacing = grid::unit(-5, "lines"),
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 8),
       legend.key.size = grid::unit(0.5, "cm"),
