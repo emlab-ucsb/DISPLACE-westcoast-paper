@@ -1672,7 +1672,11 @@ generate_spatial_fe_validation <- function(
         title.theme = ggplot2::element_text(
           size = 9,
           margin = ggplot2::margin(r = 10)
-        )
+        ),
+        frame.colour = "black",
+        frame.linewidth = 0.1,
+        ticks.colour = "black",
+        ticks.linewidth = 0.1
       )
     ) +
     ggplot2::geom_sf(
@@ -2184,7 +2188,11 @@ generate_validation_fe_differences_map <- function(
         title.theme = ggplot2::element_text(
           size = 9,
           margin = ggplot2::margin(r = 10)
-        )
+        ),
+        frame.colour = "black",
+        frame.linewidth = 0.1,
+        ticks.colour = "black",
+        ticks.linewidth = 0.1
       )
     ) +
     ggplot2::coord_sf(
@@ -3332,7 +3340,11 @@ generate_scenario_diff_maps <- function(
       title.theme = ggplot2::element_text(
         size = 9,
         margin = ggplot2::margin(r = 10)
-      )
+      ),
+      frame.colour = "black",
+      frame.linewidth = 0.1,
+      ticks.colour = "black",
+      ticks.linewidth = 0.1
     )
   )
 
@@ -3579,7 +3591,7 @@ generate_scenario_diff_maps <- function(
             ),
             nudge_x = port_coords$label_x - port_coords$X,
             nudge_y = port_coords$label_y - port_coords$Y,
-            size = 3.5,
+            size = 4.2,
             segment.size = 0.3,
             segment.color = "black",
             min.segment.length = 0,
@@ -3608,7 +3620,7 @@ generate_scenario_diff_maps <- function(
         axis.text = ggplot2::element_blank(),
         axis.ticks = ggplot2::element_blank(),
         panel.grid = ggplot2::element_blank(),
-        plot.title = ggplot2::element_text(size = 12),
+        plot.title = ggplot2::element_text(size = 14, hjust = 0.15),
         plot.margin = ggplot2::margin(1, 0, 0, 0),
         legend.position = "bottom",
         legend.justification = "center",
@@ -3640,9 +3652,14 @@ generate_scenario_diff_maps <- function(
         barwidth = grid::unit(16, "lines"),
         barheight = grid::unit(0.8, "lines"),
         title.theme = ggplot2::element_text(
-          size = 9,
+          size = 11,
           margin = ggplot2::margin(r = 10)
-        )
+        ),
+        label.theme = ggplot2::element_text(size = 10),
+        frame.colour = "black",
+        frame.linewidth = 0.1,
+        ticks.colour = "black",
+        ticks.linewidth = 0.1
       )
     ) +
     ggplot2::theme(
@@ -3675,7 +3692,7 @@ generate_scenario_diff_maps <- function(
 
   shared_legend_spaced <- cowplot::ggdraw(shared_legend) +
     cowplot::draw_plot(shared_legend, x = 0, y = 0, width = 1, height = 1) +
-    ggplot2::theme(plot.margin = ggplot2::margin(t = 25, r = 0, b = 6, l = 0))
+    ggplot2::theme(plot.margin = ggplot2::margin(t = 0, r = 0, b = 6, l = 0))
 
   combined <- cowplot::plot_grid(
     maps_row,
@@ -3708,8 +3725,34 @@ generate_detail_spatial_diff_with_gradient <- function(
 ) {
   left_col <- scenario_diff_maps$detail_spatial_diff_figure
 
+  restyle_panel_b <- function(p) {
+    x_max <- 30
+    clean_breaks <- seq(0, x_max, 5)
+
+    p$scales$scales <- p$scales$scales[
+      vapply(
+        p$scales$scales,
+        function(s) !any(c("x", "xmin", "xmax") %in% s$aesthetics),
+        logical(1)
+      )
+    ]
+
+    p +
+      ggplot2::scale_x_continuous(
+        breaks = clean_breaks,
+        labels = clean_breaks,
+        expand = c(0, 0),
+        limits = c(0, x_max)
+      ) +
+      ggplot2::theme(
+        axis.title.y = ggplot2::element_blank(),
+        panel.grid.major = ggplot2::element_blank(),
+        panel.grid.minor = ggplot2::element_blank()
+      )
+  }
+
   response_legend <- cowplot::get_legend(
-    gradient_fe_plots$response_humboldt +
+    restyle_panel_b(gradient_fe_plots$response_humboldt) +
       ggplot2::theme(
         legend.position = "bottom",
         legend.justification = "center",
@@ -3724,10 +3767,8 @@ generate_detail_spatial_diff_with_gradient <- function(
       size = 10
     )
 
-  p_humboldt <- gradient_fe_plots$response_humboldt +
-    ggplot2::theme(axis.title.y = ggplot2::element_blank())
-  p_morrobay <- gradient_fe_plots$response_morrobay +
-    ggplot2::theme(axis.title.y = ggplot2::element_blank())
+  p_humboldt <- restyle_panel_b(gradient_fe_plots$response_humboldt)
+  p_morrobay <- restyle_panel_b(gradient_fe_plots$response_morrobay)
 
   plots_col <- cowplot::plot_grid(
     p_humboldt,
