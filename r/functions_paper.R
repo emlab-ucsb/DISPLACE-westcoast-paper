@@ -5494,13 +5494,13 @@ generate_scenario_summary_table <- function(
     "steaming_effort" = "Steaming Effort (h)",
     "total_timeatsea" = "Total Time at Sea (h)",
     "total_catch" = "Total Catch (mt)",
-    "total_explicit_catch" = "Total Catch from DTS (mt)",
-    "non_dts_catch" = "Total Catch from non-DTS (mt)",
+    "total_explicit_catch" = "Catch of DTS species (mt)",
+    "non_dts_catch" = "Catch of non-DTS species (mt)",
     "total_fishing_effort" = "Fishing Effort (h)",
     "total_fuel_consumption" = "Fuel Consumption (l)",
     "total_revenue" = "Total Revenue (USD)",
-    "total_explicit_revenue" = "Total Revenue from DTS (USD)",
-    "non_dts_revenue" = "Total Revenue from non-DTS (USD)",
+    "total_explicit_revenue" = "Revenue from DTS species (USD)",
+    "non_dts_revenue" = "Revenue from non-DTS species (USD)",
     "traveled_dist" = "Distance Traveled (km)",
     "vpuf" = "VPUF ($/l)"
   )
@@ -5514,11 +5514,11 @@ generate_scenario_summary_table <- function(
     "Mean Trip Duration (h)",
     "Fuel Consumption (l)",
     "Total Catch (mt)",
-    "Total Catch from DTS (mt)",
-    "Total Catch from non-DTS (mt)",
+    "Catch of DTS species (mt)",
+    "Catch of non-DTS species (mt)",
     "Total Revenue (USD)",
-    "Total Revenue from DTS (USD)",
-    "Total Revenue from non-DTS (USD)",
+    "Revenue from DTS species (USD)",
+    "Revenue from non-DTS species (USD)",
     "VPUF ($/l)",
     "GVA (USD)",
     "Net Profit (USD)"
@@ -6232,13 +6232,13 @@ generate_change_report_table_disaggregated <- function(
     "steaming_effort" = "Steaming effort (%)",
     "total_timeatsea" = "Total time at sea (%)",
     "total_catch" = "Total catch (%)",
-    "total_explicit_catch" = "Total catch from DTS (%)",
-    "non_dts_catch" = "Total catch from non-DTS (%)",
+    "total_explicit_catch" = "Catch of DTS species (%)",
+    "non_dts_catch" = "Catch of non-DTS species (%)",
     "total_fishing_effort" = "Fishing effort (%)",
     # "total_fuel_consumption" = "Fuel consumption (%)",
     "total_revenue" = "Total revenue (%)",
-    "total_explicit_revenue" = "Total revenue from DTS (%)",
-    "non_dts_revenue" = "Total revenue from non-DTS (%)",
+    "total_explicit_revenue" = "Revenue from DTS species (%)",
+    "non_dts_revenue" = "Revenue from non-DTS species (%)",
     "traveled_dist" = "Distance traveled (%)"
     # "vpuf" = "VPUF (%)"
   )
@@ -6256,10 +6256,10 @@ generate_change_report_table_disaggregated <- function(
     # "Mean trip duration (%)",
     "Total catch (%)",
     "Total revenue (%)",
-    "Total catch from DTS (%)",
-    "Total revenue from DTS (%)",
-    "Total catch from non-DTS (%)",
-    "Total revenue from non-DTS (%)",
+    "Catch of DTS species (%)",
+    "Revenue from DTS species (%)",
+    "Catch of non-DTS species (%)",
+    "Revenue from non-DTS species (%)",
     # "Fuel consumption (%)",
     # "VPUF (%)",
     net_profit_label
@@ -7226,13 +7226,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
     "steaming_effort" = "Steaming effort (h)",
     "total_timeatsea" = "Total time at sea (h)",
     "total_catch" = "Total catch (mt)",
-    "total_explicit_catch" = "Total catch from DTS (mt)",
-    "non_dts_catch" = "Total catch from non-DTS (mt)",
+    "total_explicit_catch" = "Catch of DTS species (mt)",
+    "non_dts_catch" = "Catch of non-DTS species (mt)",
     "total_fishing_effort" = "Fishing effort (h)",
     # "total_fuel_consumption" = "Fuel consumption (l)",
     "total_revenue" = "Total revenue (USD)",
-    "total_explicit_revenue" = "Total revenue from DTS (USD)",
-    "non_dts_revenue" = "Total revenue from non-DTS (USD)",
+    "total_explicit_revenue" = "Revenue from DTS species (USD)",
+    "non_dts_revenue" = "Revenue from non-DTS species (USD)",
     "traveled_dist" = "Distance traveled (km)"
     # "vpuf" = "VPUF ($/l)"
   )
@@ -7246,11 +7246,11 @@ generate_change_report_table_disaggregated_boxplot <- function(
     # "Mean trip duration (h)",
     # "Fuel consumption (l)",
     "Total catch (mt)",
-    "Total catch from DTS (mt)",
-    "Total catch from non-DTS (mt)",
+    "Catch of DTS species (mt)",
+    "Catch of non-DTS species (mt)",
     "Total revenue (USD)",
-    "Total revenue from DTS (USD)",
-    "Total revenue from non-DTS (USD)",
+    "Revenue from DTS species (USD)",
+    "Revenue from non-DTS species (USD)",
     # "VPUF ($/l)",
     "Net profit (M USD)"
   )
@@ -7269,13 +7269,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
     "steaming_effort" = "Steaming effort (%)",
     "total_timeatsea" = "Total time at sea (%)",
     "total_catch" = "Total catch (%)",
-    "total_explicit_catch" = "Total catch from DTS (%)",
-    "non_dts_catch" = "Total catch from non-DTS (%)",
+    "total_explicit_catch" = "Catch of DTS species (%)",
+    "non_dts_catch" = "Catch of non-DTS species (%)",
     "total_fishing_effort" = "Fishing effort (%)",
     # "total_fuel_consumption" = "Fuel consumption (%)",
     "total_revenue" = "Total revenue (%)",
-    "total_explicit_revenue" = "Total revenue from DTS (%)",
-    "non_dts_revenue" = "Total revenue from non-DTS (%)",
+    "total_explicit_revenue" = "Revenue from DTS species (%)",
+    "non_dts_revenue" = "Revenue from non-DTS species (%)",
     "traveled_dist" = "Distance traveled (%)"
     # "vpuf" = "VPUF (%)"
   )
@@ -7293,10 +7293,10 @@ generate_change_report_table_disaggregated_boxplot <- function(
     # "Mean trip duration (%)",
     "Total catch (%)",
     "Total revenue (%)",
-    "Total catch from DTS (%)",
-    "Total revenue from DTS (%)",
-    "Total catch from non-DTS (%)",
-    "Total revenue from non-DTS (%)",
+    "Catch of DTS species (%)",
+    "Revenue from DTS species (%)",
+    "Catch of non-DTS species (%)",
+    "Revenue from non-DTS species (%)",
     # "Fuel consumption (%)",
     # "VPUF (%)",
     net_profit_plot_label
@@ -7324,7 +7324,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
   # -------------------------
   # 6) Plot: boxplots of per-simulation % change
   #     - Boxplot uses clipped data (no outliers displayed)
-  #     - Mean diamond uses ACTUAL percent_change (not clipped)
+  #     - Diamond shows percent change of means (unclipped)
   #     - Y-axis scales to visible (clipped) data range
   # -------------------------
   # For "both": duplicate net_profit test results as net_profit_abs for plot joins
@@ -7447,17 +7447,6 @@ generate_change_report_table_disaggregated_boxplot <- function(
       )
     )
 
-  # Pre-compute the TRUE mean of percent_change (not clipped) for each group
-  # This is: mean( (C_i - B_i) / |B_i| )
-  # Include significance for coloring the mean point
-  mean_df <- pct_change_sims |>
-    dplyr::group_by(metric, !!rlang::sym(grouping_by)) |>
-    dplyr::summarise(
-      mean_pct = mean(.data$percent_change, na.rm = TRUE),
-      significant = dplyr::first(.data$significant),
-      .groups = "drop"
-    )
-
   # Pre-compute percent change of means (original Function 1 calculation)
   pct_of_means_df <- pct_change_sims |>
     dplyr::group_by(metric, !!rlang::sym(grouping_by)) |>
@@ -7520,9 +7509,9 @@ generate_change_report_table_disaggregated_boxplot <- function(
   }
 
   box_caption <- if (grouping_by == "harbour") {
-    "* Significant differences\n\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area"
+    "\u2731 Significant differences\n\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area"
   } else {
-    "* Significant differences"
+    "\u2731 Significant differences"
   }
 
   box_legend_guide <- if (grouping_by == "harbour") {
@@ -7534,6 +7523,18 @@ generate_change_report_table_disaggregated_boxplot <- function(
   n_x <- length(unique(pct_change_sims[[grouping_by]]))
   n_facets <- length(unique(pct_change_sims$metric))
 
+  x_axis_text <- if (grouping_by == "harbour") {
+    x_levels <- levels(pct_change_sims[[grouping_by]])
+    x_face <- ifelse(
+      x_levels %in% c("Eureka", "Morro_Bay"),
+      "bold",
+      "plain"
+    )
+    ggplot2::element_text(angle = 45, hjust = 1, size = 12, face = x_face)
+  } else {
+    ggplot2::element_text(angle = 45, hjust = 1, size = 12)
+  }
+
   diff_plot <- ggplot2::ggplot(
     pct_change_sims,
     ggplot2::aes(
@@ -7543,24 +7544,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
   ) +
     ggplot2::geom_hline(yintercept = 0, linewidth = 0.2) +
     ggplot2::geom_boxplot(
-      fill = "grey88",
+      ggplot2::aes(fill = .data$direction),
       width = 0.7,
       outlier.shape = NA,
-      linewidth = 0.25
+      linewidth = 0.25,
+      alpha = 0.4
     ) +
-    # Mean of percent changes - small circle
-    ggplot2::geom_point(
-      data = mean_df,
-      ggplot2::aes(
-        x = !!rlang::sym(grouping_by),
-        y = .data$mean_pct
-      ),
-      inherit.aes = FALSE,
-      size = 1.5,
-      shape = 19,
-      color = "grey60"
-    ) +
-    # Percent change of means - colored diamond (defines direction)
+    # Percent change of means - colored circle (defines direction)
     ggplot2::geom_point(
       data = pct_of_means_df,
       ggplot2::aes(
@@ -7569,8 +7559,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
         fill = .data$direction
       ),
       inherit.aes = FALSE,
-      size = 2,
-      shape = 23
+      size = 2.5,
+      shape = 21
     ) +
     # Significance asterisk at top of panel
     ggplot2::geom_text(
@@ -7580,7 +7570,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
       inherit.aes = FALSE,
       vjust = 1.5,
       size = 7,
-      fontface = "bold"
+      fontface = "plain"
     ) +
     ggplot2::scale_y_continuous(
       labels = function(x) {
@@ -7590,7 +7580,10 @@ generate_change_report_table_disaggregated_boxplot <- function(
     ) +
     ggplot2::scale_x_discrete(labels = box_x_labels) +
     ggplot2::scale_fill_manual(
-      values = c("positive" = "#4a9e6b", "negative" = "#c0534a"),
+      values = c(
+        "positive" = paletteer::paletteer_d("colorblindr::OkabeIto")[[3]],
+        "negative" = paletteer::paletteer_d("colorblindr::OkabeIto")[[6]]
+      ),
       labels = c(
         "positive" = "Positive change",
         "negative" = "Negative change"
@@ -7606,10 +7599,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
     ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 2) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
-      axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, size = 12),
+      axis.text.x = x_axis_text,
       strip.text = ggplot2::element_text(size = 12, face = "bold"),
       axis.title.x = ggplot2::element_text(size = 12, face = "bold"),
       axis.title.y = ggplot2::element_text(size = 12, face = "bold"),
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.minor.x = ggplot2::element_blank(),
+      panel.grid.minor.y = ggplot2::element_blank(),
       legend.position = "top",
       legend.justification = "center",
       legend.key.width = grid::unit(0.5, "cm"),
@@ -7823,11 +7819,11 @@ generate_scenario_summary_comparison_boxplot <- function(
     "total_timeatsea" = "Total time at sea",
     "traveled_dist" = "Distance traveled",
     "total_catch" = "Total catch",
-    "total_explicit_catch" = "Total catch\nfrom DTS",
-    "non_dts_catch" = "Total catch\nfrom non-DTS",
+    "total_explicit_catch" = "Catch of\nDTS species",
+    "non_dts_catch" = "Catch of\nnon-DTS species",
     "total_revenue" = "Total revenue",
-    "total_explicit_revenue" = "Total revenue\nfrom DTS",
-    "non_dts_revenue" = "Total revenue\nfrom non-DTS",
+    "total_explicit_revenue" = "Revenue from\nDTS species",
+    "non_dts_revenue" = "Revenue from\nnon-DTS species",
     "net_profit" = "Net profit"
   )
 
@@ -7837,11 +7833,11 @@ generate_scenario_summary_comparison_boxplot <- function(
     "Total time at sea",
     "Distance traveled",
     "Total catch",
-    "Total catch\nfrom DTS",
-    "Total catch\nfrom non-DTS",
+    "Catch of\nDTS species",
+    "Catch of\nnon-DTS species",
     "Total revenue",
-    "Total revenue\nfrom DTS",
-    "Total revenue\nfrom non-DTS",
+    "Revenue from\nDTS species",
+    "Revenue from\nnon-DTS species",
     "Net profit"
   )
 
@@ -8200,10 +8196,10 @@ generate_scenario_summary_slope_plot <- function(
   # Collapse multi-line metric labels (\n) into single-line versions and reorder
   # so catch / revenue pairs sit next to each other within each grouping.
   label_recode <- c(
-    "Total catch\nfrom DTS" = "Total catch from DTS",
-    "Total revenue\nfrom DTS" = "Total revenue from DTS",
-    "Total catch\nfrom non-DTS" = "Total catch from non-DTS",
-    "Total revenue\nfrom non-DTS" = "Total revenue from non-DTS"
+    "Catch of\nDTS species" = "Catch of DTS species",
+    "Revenue from\nDTS species" = "Revenue from DTS species",
+    "Catch of\nnon-DTS species" = "Catch of non-DTS species",
+    "Revenue from\nnon-DTS species" = "Revenue from non-DTS species"
   )
   custom_metric_order <- c(
     "Fishing effort",
@@ -8212,10 +8208,10 @@ generate_scenario_summary_slope_plot <- function(
     "Distance traveled",
     "Total catch",
     "Total revenue",
-    "Total catch from DTS",
-    "Total revenue from DTS",
-    "Total catch from non-DTS",
-    "Total revenue from non-DTS",
+    "Catch of DTS species",
+    "Revenue from DTS species",
+    "Catch of non-DTS species",
+    "Revenue from non-DTS species",
     "Net profit"
   )
   pct_change_by_sim <- pct_change_by_sim |>
@@ -8291,6 +8287,59 @@ generate_scenario_summary_slope_plot <- function(
       metric_label = factor(.data$metric_label, levels = rev(metric_levels_now))
     )
 
+  # Colour scheme: keep the increase/decrease semantics, define a dark (point)
+  # and light (segment) shade per direction so the line "fades into" the dot.
+  # Dark shades come from the OkabeIto colour-blind-safe palette (matches
+  # generate_change_report_table_disaggregated_boxplot).
+  okabe <- paletteer::paletteer_d("colorblindr::OkabeIto")
+  lighten_hex <- function(hex, amount = 0.65) {
+    rgb_mat <- grDevices::col2rgb(hex) / 255
+    light <- rgb_mat + (1 - rgb_mat) * amount
+    grDevices::rgb(light[1], light[2], light[3])
+  }
+  dir_palette <- list(
+    positive = list(
+      dark = as.character(okabe[[3]]),
+      light = lighten_hex(as.character(okabe[[3]]))
+    ),
+    negative = list(
+      dark = as.character(okabe[[6]]),
+      light = lighten_hex(as.character(okabe[[6]]))
+    )
+  )
+
+  segment_df <- segment_df |>
+    dplyr::mutate(
+      seg_color = dplyr::if_else(
+        .data$gap_direction == "positive",
+        dir_palette$positive$light,
+        dir_palette$negative$light
+      )
+    )
+
+  # Anchor point (first scenario) — filled disc in the light direction shade
+  # (matches the segment). Endpoint point (second scenario) — filled disc in
+  # the dark direction shade.
+  point_df <- point_df |>
+    dplyr::left_join(
+      dplyr::select(segment_df, .data$metric_label, .data$gap_direction),
+      by = "metric_label"
+    ) |>
+    dplyr::mutate(
+      is_endpoint = .data$run_type == run_labels[2],
+      pt_dark = dplyr::if_else(
+        .data$gap_direction == "positive",
+        dir_palette$positive$dark,
+        dir_palette$negative$dark
+      ),
+      pt_light = dplyr::if_else(
+        .data$gap_direction == "positive",
+        dir_palette$positive$light,
+        dir_palette$negative$light
+      ),
+      pt_fill = dplyr::if_else(.data$is_endpoint, .data$pt_dark, .data$pt_light)
+    )
+
   # Single panel — metrics on the y-axis, % change on the x-axis. Net profit
   # shares the same x-scale so the dominant range (~ -20 / +30) sets the
   # extents and the small metrics compress naturally toward zero.
@@ -8298,7 +8347,7 @@ generate_scenario_summary_slope_plot <- function(
     ggplot2::geom_vline(
       xintercept = 0,
       linewidth = 0.3,
-      color = "grey50",
+      color = "grey60",
       linetype = "dashed"
     ) +
     ggplot2::geom_segment(
@@ -8310,20 +8359,28 @@ generate_scenario_summary_slope_plot <- function(
         xend = .data$x_second,
         color = .data$gap_direction
       ),
-      linewidth = 0.9,
+      linewidth = 2.5,
       lineend = "round"
     ) +
     ggplot2::geom_point(
-      data = point_df,
+      data = dplyr::filter(point_df, !.data$is_endpoint),
       ggplot2::aes(
         y = .data$metric_label,
-        x = .data$mean_pct,
-        shape = .data$run_type,
-        fill = .data$run_type
+        x = .data$mean_pct
       ),
-      size = 3,
-      color = "black",
-      stroke = 0.4
+      colour = dplyr::filter(point_df, !.data$is_endpoint)$pt_fill,
+      shape = 19,
+      size = 3.8
+    ) +
+    ggplot2::geom_point(
+      data = dplyr::filter(point_df, .data$is_endpoint),
+      ggplot2::aes(
+        y = .data$metric_label,
+        x = .data$mean_pct
+      ),
+      colour = dplyr::filter(point_df, .data$is_endpoint)$pt_fill,
+      shape = 19,
+      size = 4
     ) +
     ggplot2::geom_text(
       data = dplyr::filter(point_df, .data$significant),
@@ -8332,30 +8389,20 @@ generate_scenario_summary_slope_plot <- function(
         x = .data$mean_pct,
         label = "*"
       ),
-      hjust = -0.6,
-      vjust = 0.3,
+      nudge_x = 0.1,
+      nudge_y = 0.2,
       size = 5,
-      fontface = "bold"
+      fontface = "plain"
     ) +
     ggplot2::scale_color_manual(
-      values = c("positive" = "#4a9e6b", "negative" = "#c0534a"),
-      labels = stats::setNames(
-        c(
-          "Increase",
-          "Decrease"
-        ),
-        c("positive", "negative")
+      values = c(
+        "positive" = dir_palette$positive$light,
+        "negative" = dir_palette$negative$light
       ),
+      labels = c("positive" = "Increase", "negative" = "Decrease"),
       name = "Change direction:"
     ) +
-    ggplot2::scale_shape_manual(
-      values = stats::setNames(c(21, 23), run_labels),
-      name = "Scenario:"
-    ) +
-    ggplot2::scale_fill_manual(
-      values = stats::setNames(c("white", "grey25"), run_labels),
-      name = "Scenario:"
-    ) +
+    ggplot2::scale_fill_identity() +
     ggplot2::scale_x_continuous(
       labels = function(x) {
         ifelse(abs(x) >= 1, sprintf("%.0f", x), sprintf("%.1f", x))
@@ -8363,12 +8410,7 @@ generate_scenario_summary_slope_plot <- function(
       expand = ggplot2::expansion(mult = c(0.05, 0.08))
     ) +
     ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = c(1.5, 1.5))) +
-    ggplot2::labs(x = "Change vs BAU (%)", y = NULL) +
-    ggplot2::guides(
-      shape = ggplot2::guide_legend(order = 1),
-      fill = ggplot2::guide_legend(order = 1),
-      color = ggplot2::guide_legend(order = 2)
-    ) +
+    ggplot2::labs(x = "Mean change relative to BAU (%)", y = NULL) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid.major.y = ggplot2::element_line(
@@ -8378,21 +8420,51 @@ generate_scenario_summary_slope_plot <- function(
       panel.grid.major.x = ggplot2::element_blank(),
       panel.grid.minor = ggplot2::element_blank(),
       axis.text.y = ggplot2::element_text(size = 10),
-      axis.text.x = ggplot2::element_text(
-        size = 10,
-        margin = ggplot2::margin(t = 0)
-      ),
+      axis.text.x = ggplot2::element_text(size = 10),
       axis.ticks.length.x = grid::unit(0, "pt"),
       axis.title.x = ggplot2::element_text(size = 12, face = "bold"),
       legend.position = "top",
-      legend.box = "horizontal",
-      legend.title = ggplot2::element_text(
-        size = 9,
-        margin = ggplot2::margin(r = 2)
-      ),
+      legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 9),
-      legend.box.spacing = grid::unit(2, "pt"),
       plot.margin = ggplot2::margin(4, 8, 4, 4)
+    )
+
+  # Scenario legend — two filled discs distinguished by shade (light = first
+  # run, dark = second run). Drawn off-canvas via a zero-size geom_point and
+  # revived through override.aes so it serves purely as a legend swatch.
+  scenario_legend_df <- data.frame(
+    run_type = factor(run_labels, levels = run_labels)
+  )
+  scenario_swatch <- stats::setNames(c("grey75", "grey25"), run_labels)
+
+  slope_plot <- slope_plot +
+    ggplot2::geom_point(
+      data = scenario_legend_df,
+      ggplot2::aes(x = 0, y = 1, alpha = .data$run_type),
+      size = 0,
+      inherit.aes = FALSE
+    ) +
+    ggplot2::scale_alpha_manual(
+      values = stats::setNames(c(1, 1), run_labels),
+      name = "Scenario:",
+      guide = ggplot2::guide_legend(
+        order = 1,
+        override.aes = list(
+          size = 3.4,
+          shape = 21,
+          color = NA,
+          fill = scenario_swatch
+        )
+      )
+    ) +
+    ggplot2::guides(
+      color = ggplot2::guide_legend(
+        order = 2,
+        override.aes = list(
+          linewidth = 3,
+          lineend = "round"
+        )
+      )
     )
 
   list(
@@ -8582,11 +8654,11 @@ generate_closure_vs_closure_comparison_boxplot <- function(
     "total_timeatsea" = "Total time at sea",
     "traveled_dist" = "Distance traveled",
     "total_catch" = "Total catch",
-    "total_explicit_catch" = "Total catch\nfrom DTS",
-    "non_dts_catch" = "Total catch\nfrom non-DTS",
+    "total_explicit_catch" = "Catch of\nDTS species",
+    "non_dts_catch" = "Catch of\nnon-DTS species",
     "total_revenue" = "Total revenue",
-    "total_explicit_revenue" = "Total revenue\nfrom DTS",
-    "non_dts_revenue" = "Total revenue\nfrom non-DTS",
+    "total_explicit_revenue" = "Revenue from\nDTS species",
+    "non_dts_revenue" = "Revenue from\nnon-DTS species",
     "net_profit" = "Net profit"
   )
 
@@ -8596,11 +8668,11 @@ generate_closure_vs_closure_comparison_boxplot <- function(
     "Total time at sea",
     "Distance traveled",
     "Total catch",
-    "Total catch\nfrom DTS",
-    "Total catch\nfrom non-DTS",
+    "Catch of\nDTS species",
+    "Catch of\nnon-DTS species",
     "Total revenue",
-    "Total revenue\nfrom DTS",
-    "Total revenue\nfrom non-DTS",
+    "Revenue from\nDTS species",
+    "Revenue from\nnon-DTS species",
     "Net profit"
   )
 

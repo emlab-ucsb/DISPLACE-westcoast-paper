@@ -28,9 +28,23 @@ point_df$run_type <- factor(point_df$run_type, levels = run_labels)
 
 # Colours: keep the increase/decrease semantics, define a dark (point) and
 # light (segment) shade per direction so the line "fades into" the dot.
+# Dark shades come from the OkabeIto colour-blind-safe palette
+# (matches generate_change_report_table_disaggregated_boxplot).
+.okabe <- paletteer::paletteer_d("colorblindr::OkabeIto")
+.lighten <- function(hex, amount = 0.65) {
+  rgb_mat <- grDevices::col2rgb(hex) / 255
+  light <- rgb_mat + (1 - rgb_mat) * amount
+  grDevices::rgb(light[1], light[2], light[3])
+}
 dir_palette <- list(
-  positive = list(dark = "#2f7a4f", light = "#bfe0cd"),
-  negative = list(dark = "#a8413a", light = "#e8c4c1")
+  positive = list(
+    dark = as.character(.okabe[[3]]),
+    light = .lighten(as.character(.okabe[[3]]))
+  ),
+  negative = list(
+    dark = as.character(.okabe[[6]]),
+    light = .lighten(as.character(.okabe[[6]]))
+  )
 )
 
 segment_df <- segment_df |>
