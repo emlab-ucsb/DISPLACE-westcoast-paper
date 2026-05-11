@@ -414,6 +414,189 @@ generate_obs_landings_by_species <- function(
     )
 }
 
+# Revenue share of the DTS focal species (sablefish, dover sole, thornyhead)
+# against (a) the full groundfish complex and (b) total fish-ticket revenue,
+# computed from raw fish-ticket records. Species names are matched with
+# order-agnostic word-level lookaheads so e.g. "sole dover" matches "DOVER SOLE".
+generate_groundfish_revenue_shares <- function(
+  raw_tix_data_2011_2023,
+  groundfish_species = c(
+    "leopard shark",
+    "sanddabs",
+    "flounder starry",
+    "flounder unspecified",
+    "turbot",
+    "sole bigmouth",
+    "sole rock",
+    "sole fantail",
+    "sole sand",
+    "sole english",
+    "sole butter",
+    "sole tongue",
+    "halibut california",
+    "cabezon",
+    "scorpionfish",
+    "staghorn sculpin",
+    "yellowchin sculpin",
+    "lingcod",
+    "sole petrale",
+    "halibut pacific",
+    "north pacific hake",
+    "flounder arrowtooth",
+    "rockfish",
+    "sablefish",
+    "spiny dogfish",
+    "sole dover",
+    "sole rex",
+    "thornyhead"
+  ), # Goudnfish list based on Wang et al. (2024) (available in CDFW_process4match.R)
+  focal_species = c("sablefish", "sole dover", "thornyhead")
+) {
+  make_pattern <- function(entries) {
+    parts <- vapply(
+      strsplit(entries, "\\s+"),
+      function(words) {
+        paste0("(?:", paste0("(?=.*", words, ")", collapse = ""), ".+)")
+      },
+      character(1)
+    )
+    paste(parts, collapse = "|")
+  }
+
+  pattern_all <- make_pattern(groundfish_species)
+  pattern_focal <- make_pattern(focal_species)
+
+  matched_groundfish_species <- raw_tix_data_2011_2023 |>
+    dplyr::filter(grepl(
+      pattern_all,
+      SpeciesName,
+      ignore.case = TRUE,
+      perl = TRUE
+    )) |>
+    dplyr::distinct(SpeciesName) |>
+    dplyr::arrange(SpeciesName)
+
+  matched_focal_species <- raw_tix_data_2011_2023 |>
+    dplyr::filter(grepl(
+      pattern_focal,
+      SpeciesName,
+      ignore.case = TRUE,
+      perl = TRUE
+    )) |>
+    dplyr::distinct(SpeciesName) |>
+    dplyr::arrange(SpeciesName)
+
+  summary <- raw_tix_data_2011_2023 |>
+    dplyr::summarise(
+      total_rev = sum(TotalPrice, na.rm = TRUE),
+      groundfish_rev = sum(
+        TotalPrice[grepl(
+          pattern_all,
+          SpeciesName,
+          ignore.case = TRUE,
+          perl = TRUE
+        )],
+        na.rm = TRUE
+      ),
+      focal_rev = sum(
+        TotalPrice[grepl(
+          pattern_focal,
+          SpeciesName,
+          ignore.case = TRUE,
+          perl = TRUE
+        )],
+        na.rm = TRUE
+      ),
+      pct_of_total = 100 * focal_rev / total_rev,
+      pct_of_groundfish = 100 * focal_rev / groundfish_rev
+    )
+
+  list(
+    matched_groundfish_species = matched_groundfish_species,
+    matched_focal_species = matched_focal_species,
+    summary = summary
+  )
+}
+
+# DTS-fishing partitioning numbers cited in the paper:
+#   $main_text   pounds and % of DTS catch in three categories (directed DTS
+#                fishing by DTS vessels, non-directed DTS fishing by DTS
+#                vessels, DTS catch by non-DTS vessels).
+#   $supplement  metier-level stats (n_trips_dts_other, % total catch in
+#                dts_other, % DTS catch in non-DTS trawl, % DTS catch in
+#                other non-DTS metiers).
+compute_dts_paragraph_numbers <- function(
+  dts_other_metier_summary,
+  selection_oi_from_tix_2011_2023,
+  raw_tix_data_2011_2023
+) {
+  dts_species <- c(
+    "Sablefish",
+    "Sole  Dover",
+    "Thornyhead  longspine",
+    "Thornyhead  shortspine",
+    "Thornyheads"
+  )
+
+  s <- dts_other_metier_summary
+  cm <- s$catch_dts_vs_non_dts
+  pm <- s$pct_catch_by_metier
+
+  lbs_directed <- sum(cm$total_lbs[grepl("^dts_", cm$metier)])
+  lbs_non_directed <- sum(cm$total_lbs[grepl("^non_dts_", cm$metier)])
+
+  lbs_non_dts_vsl <- raw_tix_data_2011_2023 |>
+    dplyr::filter(
+      !VesselID %in% selection_oi_from_tix_2011_2023$vessels_oi,
+      SpeciesName %in% dts_species
+    ) |>
+    dplyr::summarise(lbs = sum(Pounds, na.rm = TRUE)) |>
+    dplyr::pull(lbs)
+
+  total_lbs <- lbs_directed + lbs_non_directed + lbs_non_dts_vsl
+
+  main_text_table <- tibble::tibble(
+    category = c(
+      "Directed DTS fishing by DTS vessels",
+      "Non-directed DTS fishing by DTS vessels",
+      "DTS catch by non-DTS vessels"
+    ),
+    total_lbs = c(lbs_directed, lbs_non_directed, lbs_non_dts_vsl),
+    pct_of_dts_catch = 100 * total_lbs / total_lbs |> sum()
+  )
+
+  supp_table <- tibble::tibble(
+    metric = c(
+      "n_trips_dts_other",
+      "pct_total_catch_dts_other",
+      "pct_dts_catch_non_dts_trawl",
+      "pct_dts_catch_other_non_dts_metiers"
+    ),
+    value = c(
+      s$n_trips_dts_other,
+      pm |> dplyr::filter(metier == "dts_other") |> dplyr::pull(pct),
+      cm |> dplyr::filter(metier == "non_dts_trawl") |> dplyr::pull(pct),
+      cm |>
+        dplyr::filter(
+          metier %in%
+            c(
+              "non_dts_longline",
+              "non_dts_trap",
+              "non_dts_other"
+            )
+        ) |>
+        dplyr::summarise(pct = sum(pct)) |>
+        dplyr::pull(pct)
+    ),
+    unit = c("trips", "% of total catch", "% of DTS catch", "% of DTS catch")
+  )
+
+  list(
+    main_text = main_text_table,
+    supplement = supp_table
+  )
+}
+
 ### Validation summary table ----
 generate_validation_summary_table <- function(
   loglike_validation_output,
@@ -1613,7 +1796,7 @@ generate_spatial_fe_validation <- function(
   ymax <- ca_bbox[["ymax"]]
 
   facet_labels <- c(
-    "sim" = "Simulation",
+    "sim" = "Simulated",
     "obs" = "Observed",
     "diff" = "Difference"
   )
@@ -1686,22 +1869,33 @@ generate_spatial_fe_validation <- function(
       alpha = 0.1
     ) +
     ggplot2::geom_sf(data = ports_sf, color = "black", size = 0.9) +
-    ggplot2::geom_sf_text(
+    ggrepel::geom_text_repel(
       data = ports_sf,
-      ggplot2::aes(label = gsub("_", " ", port_name)),
-      nudge_x = 0.35,
-      hjust = 0.1,
-      vjust = -0.3,
+      ggplot2::aes(
+        label = gsub("_", " ", port_name),
+        geometry = geometry
+      ),
+      stat = "sf_coordinates",
+      nudge_x = 0.2,
+      nudge_y = ifelse(ports_sf$port_name == "Crescent_City", -0.1, 0.1),
+      direction = "y",
+      hjust = 0,
+      segment.color = NA,
+      box.padding = 0.2,
+      point.padding = 0.05,
+      force = 1,
+      force_pull = 5,
+      max.iter = 10000,
+      size = 3,
       bg.color = scales::alpha("white", 0.6),
-      bg.r = 0.1,
-      size = 1.9
+      bg.r = 0.1
     ) +
     ggplot2::facet_wrap(
       ~source,
       labeller = ggplot2::as_labeller(facet_labels)
     ) +
     ggplot2::coord_sf(
-      xlim = c(xmin - 1, xmax - 2.2),
+      xlim = c(xmin - 0.2, xmax - 1.8),
       ylim = c(ymin - 0.1, ymax)
     ) +
     ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
@@ -1713,7 +1907,7 @@ generate_spatial_fe_validation <- function(
       axis.text = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
-      strip.text = ggplot2::element_text(hjust = 0.15, vjust = 3),
+      strip.text = ggplot2::element_text(hjust = 0.15, vjust = 0, size = 12),
       panel.spacing = grid::unit(-5, "lines"),
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 8),

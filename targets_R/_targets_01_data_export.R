@@ -316,6 +316,51 @@ list(
     export_pipeline_object("vessels_specifications", "fisheries"),
     format = "file"
   ),
+  # Revenue shares for the DTS focal species (sablefish, dover, thornyhead)
+  # vs. the broader groundfish complex and total fish-ticket revenue.
+  # raw_tix_data_2011_2023 is confidential, so only the aggregated summary
+  # (revenue totals + % shares) and the matched groundfish species list are
+  # published.
+  tar_target(
+    groundfish_revenue_shares_rds,
+    save_rds(
+      generate_groundfish_revenue_shares(
+        targets::tar_read_raw(
+          "raw_tix_data_2011_2023",
+          store = analysis_store("data_processing")
+        )
+      ),
+      "groundfish_revenue_shares",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  # DTS-fishing partitioning numbers cited in the paper (main text + SI).
+  # raw_tix_data_2011_2023 and selection_oi_from_tix_2011_2023 are
+  # confidential; only the aggregated main_text/supplement tables are
+  # published.
+  tar_target(
+    dts_paragraph_numbers_rds,
+    save_rds(
+      compute_dts_paragraph_numbers(
+        targets::tar_read_raw(
+          "dts_other_metier_summary",
+          store = analysis_store("data_processing")
+        ),
+        targets::tar_read_raw(
+          "selection_oi_from_tix_2011_2023",
+          store = analysis_store("data_processing")
+        ),
+        targets::tar_read_raw(
+          "raw_tix_data_2011_2023",
+          store = analysis_store("data_processing")
+        )
+      ),
+      "dts_paragraph_numbers",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
   # Two views of the per-Index observed effort, bundled as a single list:
   #   $spatial    per-Index (Index, geometry, n_ship, fe_len, fe_cumT) masked
   #               to n_ship >= 3. Safe for spatial representations.
