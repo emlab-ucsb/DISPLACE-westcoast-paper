@@ -3325,7 +3325,7 @@ generate_scenario_diff_maps <- function(
     mid = "white",
     high = "red",
     midpoint = 0,
-    name = "Δ Average annual\nfishing effort (h) OSW - BAU",
+    name = "Δ Average annual\nfishing effort (h) OWF - BAU",
     trans = "identity",
     breaks = c(q[[1]], -mid, 0, mid, q[[2]]),
     labels = c("Q1", as.character(-mid), "0", as.character(mid), "Q99"),
@@ -10085,7 +10085,7 @@ generate_fe_comparison_report_maps <- function(
   facet_labels <- c(
     # Scenarios
     "baseline" = "BAU",
-    "closure" = "OSW",
+    "closure" = "OWF",
     "difference" = "Difference",
 
     # Metiers
@@ -10235,7 +10235,7 @@ generate_fe_comparison_report_maps <- function(
         mid = "white",
         high = "red",
         midpoint = 0,
-        name = "Δ Effort (h)\nOSW - BAU",
+        name = "Δ Effort (h)\nOWF - BAU",
         trans = "identity", #pseudo_log
         # breaks = c(-1000, -100, -10, 0, 10, 100, 1000),
         # labels = c("-1000", "-100", "-10", "0", "10", "100", "1000"),

@@ -7,11 +7,11 @@ Number of Trips,"27,401 ± 45","27,396 ± 42",-0.02±0.2%,paired t-test
 Mean Trip Duration (h),33.07 ± 0.13,33.12 ± 0.11,+0.13±0.4%,paired t-test
 Fuel Consumption (l),"40,208,418 ± 109,257","40,218,906 ± 106,851",+0.03±0.4%,paired t-test
 Total Catch (mt),"60,685 ± 203","60,253 ± 245",-0.71±0.6%,paired t-test
-Total Catch from DTS (mt),"34,558 ± 114","34,003 ± 114",-1.61±0.6%***,paired t-test
-Total Catch from non-DTS (mt),"26,127 ± 151","26,250 ± 165",+0.47±0.9%,paired t-test
+Catch of DTS species (mt),"34,558 ± 114","34,003 ± 114",-1.61±0.6%***,paired t-test
+Catch of non-DTS species (mt),"26,127 ± 151","26,250 ± 165",+0.47±0.9%,paired t-test
 Total Revenue (USD),"343,989,440 ± 1,176,509","342,175,113 ± 1,418,617",-0.53±0.6%,paired t-test
-Total Revenue from DTS (USD),"175,952,536 ± 485,633","173,412,150 ± 470,788",-1.44±0.4%***,paired t-test
-Total Revenue from non-DTS (USD),"168,036,904 ± 971,934","168,762,963 ± 1,062,415",+0.43±0.9%,paired t-test
+Revenue from DTS species (USD),"175,952,536 ± 485,633","173,412,150 ± 470,788",-1.44±0.4%***,paired t-test
+Revenue from non-DTS species (USD),"168,036,904 ± 971,934","168,762,963 ± 1,062,415",+0.43±0.9%,paired t-test
 VPUF ($/l),7.31 ± 0.03,7.27 ± 0.02,-0.47±0.5%,paired t-test
 GVA (USD),"81,004,550 ± 1,263,873","78,867,146 ± 1,401,727",-2.64±2.5%,paired t-test
 Net Profit (USD),"15,258,427 ± 433,091","14,552,395 ± 469,565",-4.63±4.6%,paired t-test
