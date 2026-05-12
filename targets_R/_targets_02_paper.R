@@ -189,6 +189,23 @@ list(
   ),
 
   # --------------------------------------------------------------------------
+  # Lease-area adjustments figure (2016-Trident → 2018 → 2021-Final)
+  # --------------------------------------------------------------------------
+  tar_target(
+    lease_area_versions_file,
+    here::here("data", "lease_areas", "lease_area_versions.shp"),
+    format = "file"
+  ),
+  tar_target(
+    lease_area_adjustments_figure,
+    generate_lease_area_adjustments_figure(
+      lease_area_versions_file,
+      general_directories_for_study_area,
+      readRDS(generate_harbors_oi_file)
+    )
+  ),
+
+  # --------------------------------------------------------------------------
   # Validation run
   # --------------------------------------------------------------------------
   tar_target(
@@ -792,6 +809,12 @@ list(
           plot = study_area_figure$displace_study_area_figure,
           w = 12,
           h = 7
+        ),
+        list(
+          file = "figS-lease_area_adjustments.png",
+          plot = lease_area_adjustments_figure,
+          w = 7,
+          h = 7
         )
       ),
       out_dir = here::here("figures")
@@ -804,7 +827,7 @@ list(
         list(
           file = "fig-detail_ncd_spatial_diff_with_gradient_humboldt.png",
           plot = detail_ncd_spatial_diff_with_gradient_humboldt,
-          w = 12,
+          w = 10,
           h = 5
         ),
         list(
