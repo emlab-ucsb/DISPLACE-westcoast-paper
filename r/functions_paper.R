@@ -597,6 +597,220 @@ compute_dts_paragraph_numbers <- function(
   )
 }
 
+# Observed-data fleet and per-port revenue contribution of trips that fished
+# inside the lease areas. Mirrors assess_fishing_within_leases (whole-ticket
+# attribution: a trip's full ex-vessel revenue counts when any VMS fishing
+# ping falls inside the polygon), but reports revenue and adds a port
+# breakdown via the port_grouping crosswalk.
+#
+# Produces the numbers backing the paragraph e.g.
+#   "Only X% / Y% of fleetwide fishing revenues were associated with trips
+#    that fished within the Humboldt and Morro Bay lease areas, respectively.
+#    No individual port relied on trips fishing in the combined lease areas
+#    for more than Z% of its revenues."
+compute_lease_revenue_paragraph_numbers <- function(
+  filtered_vmstix_data_2011_2023,
+  closure_areas_file,
+  port_grouping
+) {
+  vms <- filtered_vmstix_data_2011_2023$filtered_matched_vmstix
+  tix <- filtered_vmstix_data_2011_2023$filtered_tix_data_from_merge
+
+  lease_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+    dplyr::mutate(
+      lease_area = dplyr::if_else(
+        .data$PROTRACT_1 == "Crescent City",
+        "Humboldt",
+        "Morro Bay"
+      )
+    ) |>
+    dplyr::group_by(lease_area) |>
+    dplyr::summarise(.groups = "drop") |>
+    sf::st_transform(crs = 4326)
+
+  # Trip-level revenue summed across species rows, plus the pre-assigned
+  # primary port id (main_portid is portid grouped to the nearest primary).
+  trip_rev <- tix |>
+    dplyr::group_by(.data$landingreceiptnum, .data$main_portid) |>
+    dplyr::summarise(trip_rev = sum(.data$rev, na.rm = TRUE), .groups = "drop")
+
+  # Flag each trip with whether any fishing ping fell inside each lease area.
+  vmstix_sf <- vms |>
+    dplyr::filter(.data$fishingornot == "fish") |>
+    dplyr::distinct(.data$landingreceiptnum, .data$latitude, .data$longitude) |>
+    sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
+
+  trips_in_lease <- vmstix_sf |>
+    sf::st_join(lease_areas_sf, join = sf::st_within, left = FALSE) |>
+    sf::st_drop_geometry() |>
+    dplyr::distinct(.data$landingreceiptnum, .data$lease_area)
+
+  humboldt_trips <- trips_in_lease$landingreceiptnum[
+    trips_in_lease$lease_area == "Humboldt"
+  ]
+  morrobay_trips <- trips_in_lease$landingreceiptnum[
+    trips_in_lease$lease_area == "Morro Bay"
+  ]
+
+  trip_flags <- trip_rev |>
+    dplyr::mutate(
+      in_humboldt = .data$landingreceiptnum %in% humboldt_trips,
+      in_morrobay = .data$landingreceiptnum %in% morrobay_trips,
+      in_any_lease = .data$in_humboldt | .data$in_morrobay
+    )
+
+  total_rev <- sum(trip_flags$trip_rev, na.rm = TRUE)
+
+  fleet_revenue_shares <- tibble::tibble(
+    lease_area = c("Humboldt", "Morro Bay", "Combined"),
+    rev_in_lease = c(
+      sum(trip_flags$trip_rev[trip_flags$in_humboldt], na.rm = TRUE),
+      sum(trip_flags$trip_rev[trip_flags$in_morrobay], na.rm = TRUE),
+      sum(trip_flags$trip_rev[trip_flags$in_any_lease], na.rm = TRUE)
+    ),
+    total_fleet_rev = total_rev
+  ) |>
+    dplyr::mutate(
+      pct_of_fleet_rev = 100 * .data$rev_in_lease / .data$total_fleet_rev
+    )
+
+  # main_portid is the primary port id; resolve its label via the crosswalk.
+  port_primary <- port_grouping$port_xwalk_df |>
+    dplyr::distinct(
+      main_portid = .data$nearest_primary_id,
+      .data$primary_port_name
+    )
+
+  trip_flags_port <- trip_flags |>
+    dplyr::left_join(port_primary, by = "main_portid") |>
+    dplyr::filter(!is.na(.data$primary_port_name))
+
+  port_revenue_shares <- trip_flags_port |>
+    dplyr::group_by(.data$primary_port_name) |>
+    dplyr::summarise(
+      port_total_rev = sum(.data$trip_rev, na.rm = TRUE),
+      rev_in_humboldt = sum(.data$trip_rev[.data$in_humboldt], na.rm = TRUE),
+      rev_in_morrobay = sum(.data$trip_rev[.data$in_morrobay], na.rm = TRUE),
+      rev_in_combined = sum(.data$trip_rev[.data$in_any_lease], na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      pct_of_port_rev_humboldt = 100 *
+        .data$rev_in_humboldt /
+        .data$port_total_rev,
+      pct_of_port_rev_morrobay = 100 *
+        .data$rev_in_morrobay /
+        .data$port_total_rev,
+      pct_of_port_rev_combined = 100 *
+        .data$rev_in_combined /
+        .data$port_total_rev
+    ) |>
+    dplyr::arrange(dplyr::desc(.data$pct_of_port_rev_combined))
+
+  list(
+    fleet_revenue_shares = fleet_revenue_shares,
+    port_revenue_shares = port_revenue_shares
+  )
+}
+
+# Per-lease, per-port, and per-vessel revenue contribution computed from the
+# matched VMS/fish-ticket object (rev_all is a " ::: "-delimited string of
+# species-level revenues). Returns fleet-wide pct of revenue from trips inside
+# each lease area, plus the single top-reliance port and vessel.
+compute_matched_vmstix_lease_port_reliance <- function(
+  matched_vmstix_2011_2023,
+  closure_areas_file,
+  port_grouping
+) {
+  port_lookup <- port_grouping$port_xwalk_df |>
+    dplyr::distinct(.data$portid, .data$portname, .data$primary_port_name)
+
+  lease_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+    dplyr::mutate(
+      lease_area = dplyr::if_else(
+        .data$PROTRACT_1 == "Crescent City",
+        "Humboldt",
+        "Morro Bay"
+      )
+    ) |>
+    dplyr::group_by(.data$lease_area) |>
+    dplyr::summarise(.groups = "drop") |>
+    sf::st_transform(crs = 4326)
+
+  receipt_meta <- matched_vmstix_2011_2023 |>
+    dplyr::distinct(
+      .data$landingreceiptnum,
+      .data$rev_all,
+      .data$portid,
+      .data$vesselid,
+      .data$vessel_name
+    ) |>
+    dplyr::left_join(port_lookup, by = "portid") |>
+    dplyr::mutate(
+      rev = purrr::map_dbl(
+        stringr::str_split(.data$rev_all, " ::: "),
+        \(x) sum(suppressWarnings(as.numeric(x)), na.rm = TRUE)
+      )
+    )
+
+  receipts_in_lease <- matched_vmstix_2011_2023 |>
+    dplyr::filter(.data$fishingornot == "fish") |>
+    dplyr::select("landingreceiptnum", "latitude", "longitude") |>
+    sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
+    sf::st_join(lease_areas_sf, join = sf::st_within, left = FALSE) |>
+    sf::st_drop_geometry() |>
+    dplyr::distinct(.data$landingreceiptnum, .data$lease_area)
+
+  receipt_meta <- receipt_meta |>
+    dplyr::mutate(
+      in_lease = .data$landingreceiptnum %in%
+        receipts_in_lease$landingreceiptnum
+    )
+
+  fleetwide_rev <- sum(receipt_meta$rev, na.rm = TRUE)
+
+  pct_by_lease <- receipts_in_lease |>
+    dplyr::left_join(
+      receipt_meta |> dplyr::select("landingreceiptnum", "rev"),
+      by = "landingreceiptnum"
+    ) |>
+    dplyr::group_by(.data$lease_area) |>
+    dplyr::summarise(
+      rev_in_lease = sum(.data$rev, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct_fleetwide = 100 * .data$rev_in_lease / fleetwide_rev)
+
+  port_reliance <- receipt_meta |>
+    dplyr::group_by(.data$portname, .data$primary_port_name) |>
+    dplyr::summarise(
+      total_rev = sum(.data$rev, na.rm = TRUE),
+      lease_rev = sum(.data$rev[.data$in_lease], na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct = 100 * .data$lease_rev / .data$total_rev) |>
+    dplyr::arrange(dplyr::desc(.data$pct))
+
+  vessel_reliance <- receipt_meta |>
+    dplyr::group_by(.data$vesselid, .data$vessel_name) |>
+    dplyr::summarise(
+      total_rev = sum(.data$rev, na.rm = TRUE),
+      lease_rev = sum(.data$rev[.data$in_lease], na.rm = TRUE),
+      main_port = .data$portname[which.max(
+        tabulate(match(.data$portname, unique(.data$portname)))
+      )],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct = 100 * .data$lease_rev / .data$total_rev) |>
+    dplyr::arrange(dplyr::desc(.data$pct))
+
+  list(
+    pct_by_lease = pct_by_lease,
+    max_port_pct = head(port_reliance, 1),
+    max_vessel_pct = head(vessel_reliance, 1)
+  )
+}
+
 ### Validation summary table ----
 generate_validation_summary_table <- function(
   loglike_validation_output,
@@ -5202,7 +5416,7 @@ generate_gradient_fe_plots <- function(
 
 generate_scenario_summary_table <- function(
   loglike_scenarios_outputs,
-  paired = TRUE,
+  paired = FALSE,
   test_method = "ttest",
   conf_level = 0.95,
   alpha_sig = 0.05,
@@ -5823,7 +6037,7 @@ generate_scenario_summary_table <- function(
 generate_change_report_table_disaggregated <- function(
   loglike_by_metier_scenarios_outputs,
   grouping_by = "metier",
-  paired = TRUE,
+  paired = FALSE,
   test_method = "ttest",
   conf_level = 0.95,
   alpha_sig = 0.05,
@@ -6796,14 +7010,18 @@ generate_change_report_table_disaggregated <- function(
 generate_change_report_table_disaggregated_boxplot <- function(
   loglike_by_metier_scenarios_outputs,
   grouping_by = "metier",
-  paired = TRUE,
+  paired = FALSE,
   test_method = "ttest",
   conf_level = 0.95,
   alpha_sig = 0.05,
   p_adjust_method = "BY",
   B = 1e+05,
   seed = 1,
-  profit_units = "both"
+  profit_units = "both",
+  palette = list(
+    positive = list(color = "#bb4949", alpha = 0.45),
+    negative = list(color = "#2166AC", alpha = 0.20)
+  )
 ) {
   stopifnot(profit_units %in% c("percent", "absolute", "both"))
   test_method <- match.arg(test_method, c("auto", "ttest", "permutation"))
@@ -7832,9 +8050,29 @@ generate_change_report_table_disaggregated_boxplot <- function(
       ggplot2::aes(fill = .data$direction),
       width = 0.7,
       outlier.shape = NA,
-      linewidth = 0.25,
-      alpha = 0.4
+      linewidth = 0.25
     ) +
+    ggplot2::scale_fill_manual(
+      breaks = c("positive", "negative"),
+      values = c(
+        "positive" = scales::alpha(
+          palette$positive$color,
+          palette$positive$alpha
+        ),
+        "negative" = scales::alpha(
+          palette$negative$color,
+          palette$negative$alpha
+        )
+      ),
+      labels = c(
+        "positive" = "Positive change",
+        "negative" = "Negative change"
+      ),
+      name = box_caption,
+      na.value = "grey70",
+      guide = box_legend_guide
+    ) +
+    ggnewscale::new_scale_fill() +
     # Percent change of means - colored circle (defines direction)
     ggplot2::geom_point(
       data = pct_of_means_df,
@@ -7846,6 +8084,14 @@ generate_change_report_table_disaggregated_boxplot <- function(
       inherit.aes = FALSE,
       size = 2.5,
       shape = 21
+    ) +
+    ggplot2::scale_fill_manual(
+      values = c(
+        "positive" = palette$positive$color,
+        "negative" = palette$negative$color
+      ),
+      guide = "none",
+      na.value = "grey70"
     ) +
     # Significance asterisk at top of panel
     ggplot2::geom_text(
@@ -7864,19 +8110,6 @@ generate_change_report_table_disaggregated_boxplot <- function(
       expand = ggplot2::expansion(mult = c(0.1, 0.15))
     ) +
     ggplot2::scale_x_discrete(labels = box_x_labels) +
-    ggplot2::scale_fill_manual(
-      values = c(
-        "positive" = paletteer::paletteer_d("colorblindr::OkabeIto")[[3]],
-        "negative" = paletteer::paletteer_d("colorblindr::OkabeIto")[[6]]
-      ),
-      labels = c(
-        "positive" = "Positive change",
-        "negative" = "Negative change"
-      ),
-      name = box_caption,
-      na.value = "grey70",
-      guide = box_legend_guide
-    ) +
     ggplot2::labs(
       x = x_label,
       y = "Change (closure vs baseline)"
@@ -8459,7 +8692,11 @@ generate_scenario_summary_slope_plot <- function(
   alpha_sig = 0.05,
   p_adjust_method = "BY",
   conf_level = 0.95,
-  profit_units = "percent"
+  profit_units = "percent",
+  palette = list(
+    positive = list(color = "#bb4949", alpha = 0.45),
+    negative = list(color = "#2166AC", alpha = 0.20)
+  )
 ) {
   stopifnot(length(loglike_scenarios_outputs_list) == 2)
   stopifnot(length(run_labels) == 2)
@@ -8574,9 +8811,9 @@ generate_scenario_summary_slope_plot <- function(
 
   # Colour scheme: keep the increase/decrease semantics, define a dark (point)
   # and light (segment) shade per direction so the line "fades into" the dot.
-  # Dark shades come from the OkabeIto colour-blind-safe palette (matches
-  # generate_change_report_table_disaggregated_boxplot).
-  okabe <- paletteer::paletteer_d("colorblindr::OkabeIto")
+  # Dark shades come from the shared `palette` arg (defaults to the same
+  # red/blue used by the boxplots); the light shade for the segment is
+  # derived by lightening the base colour.
   lighten_hex <- function(hex, amount = 0.65) {
     rgb_mat <- grDevices::col2rgb(hex) / 255
     light <- rgb_mat + (1 - rgb_mat) * amount
@@ -8584,12 +8821,12 @@ generate_scenario_summary_slope_plot <- function(
   }
   dir_palette <- list(
     positive = list(
-      dark = as.character(okabe[[3]]),
-      light = lighten_hex(as.character(okabe[[3]]))
+      dark = palette$positive$color,
+      light = lighten_hex(palette$positive$color)
     ),
     negative = list(
-      dark = as.character(okabe[[6]]),
-      light = lighten_hex(as.character(okabe[[6]]))
+      dark = palette$negative$color,
+      light = lighten_hex(palette$negative$color)
     )
   )
 
@@ -9774,8 +10011,8 @@ generate_abundance_change_comparison <- function(
       area = lease_area
     )
 
-  lab_a <- sub("california_(.*)_paper_.*", "\\1", run_version_a)
-  lab_b <- sub("california_(.*)_paper_.*", "\\1", run_version_b)
+  lab_a <- "Closure with exchange"
+  lab_b <- "Closure with no-exchange"
 
   # Closure effect (% change between final absolute abundances) per version
   abs_wide <- df |>
@@ -9786,8 +10023,8 @@ generate_abundance_change_comparison <- function(
       names_sep = "__"
     )
 
-  cl_a_name <- paste0("Closure effect (", lab_a, ")")
-  cl_b_name <- paste0("Closure effect (", lab_b, ")")
+  cl_a_name <- lab_a
+  cl_b_name <- lab_b
 
   pct_diffs <- abs_wide |>
     dplyr::mutate(
@@ -9816,7 +10053,7 @@ generate_abundance_change_comparison <- function(
       comparison = factor(comparison, levels = c(cl_a_name, cl_b_name))
     )
 
-  comp_colors <- setNames(c("#0f172a", "#3b82f6"), c(cl_a_name, cl_b_name))
+  comp_colors <- setNames(c("#3b3b3b", "#3b3b3b"), c(cl_a_name, cl_b_name))
   comp_subtitles <- setNames(
     c(
       paste0("Closure vs. Baseline  |  ", lab_a),
@@ -9830,7 +10067,7 @@ generate_abundance_change_comparison <- function(
   shared_ylim <- c(y_range[1] - y_pad, y_range[2] + y_pad)
 
   val_fmt <- "%+.1f%%"
-  axis_fmt <- function(x) sprintf("%+.0f%%", x)
+  axis_fmt <- function(x) sprintf("%+.0f", x)
 
   make_panel <- function(comp_name) {
     d <- diffs_long |> dplyr::filter(comparison == comp_name)
@@ -9869,9 +10106,8 @@ generate_abundance_change_comparison <- function(
       ) +
       ggplot2::labs(
         title = comp_name,
-        subtitle = comp_subtitles[comp_name],
         x = NULL,
-        y = "% change (absolute)"
+        y = "Abundance change from baseline (%)"
       ) +
       ggplot2::theme_minimal(base_size = 11) +
       ggplot2::theme(
@@ -9896,18 +10132,7 @@ generate_abundance_change_comparison <- function(
 
   combined <- (panel_a | panel_b) +
     patchwork::plot_annotation(
-      title = sprintf(
-        "%s changes between scenarios — All (tstep %s)",
-        quantity_label_cap,
-        target_tstep
-      ),
-      subtitle = sprintf(
-        "%% change between final absolute %s values for each pairwise comparison",
-        quantity_label
-      ),
       theme = ggplot2::theme(
-        plot.title = ggplot2::element_text(face = "bold", size = 14),
-        plot.subtitle = ggplot2::element_text(colour = "grey50", size = 10),
         plot.background = ggplot2::element_rect(fill = "white", colour = NA)
       )
     )
@@ -10673,7 +10898,8 @@ generate_fe_comparison_report_maps <- function(
 generate_lease_area_adjustments_figure <- function(
   lease_area_versions_file,
   general_directories_updated,
-  generate_harbors_oi
+  generate_harbors_oi,
+  dis_graph_area_sf
 ) {
   land <- rnaturalearth::ne_states(
     country = c("United States of America", "Mexico"),
@@ -10857,13 +11083,20 @@ generate_lease_area_adjustments_figure <- function(
       lwd = 0.2,
       inherit.aes = FALSE
     ) +
-    ggplot2::geom_sf(data = segments_sf, color = "blue", lwd = 0.005) +
+    # Study-area outer boundary (contour only) — draw first so the graph
+    # segments overlay on top.
+    ggplot2::geom_sf(
+      data = sf::st_cast(sf::st_geometry(dis_graph_area_sf), "MULTILINESTRING"),
+      color = "blue",
+      lwd = 0.05
+    ) +
+    ggplot2::geom_sf(data = segments_sf, color = "blue", lwd = 0.007) +
     ggplot2::geom_sf(
       data = final_leases_labelled,
-      fill = "grey",
-      color = "blue",
-      alpha = 0.9,
-      lwd = 0.1
+      fill = version_palette[["2021-Final"]],
+      color = NA,
+      alpha = 0.5,
+      lwd = 0
     ) +
     ggplot2::geom_sf_text(
       data = final_leases_labelled,
@@ -11057,4 +11290,896 @@ generate_lease_area_adjustments_figure <- function(
       clip = TRUE,
       align_to = "panel"
     )
+}
+
+
+# ----------------------------------------------------------------------------
+# Per-simulation leaseblock fishing-effort aggregation, filtered to one
+# metier. Mirrors calculate_leaseblock_vmslike_fe_by_grouping but keeps the
+# per-simulation cell-level data (no averaging across simulations) so that
+# downstream code can run paired tests on per-sim aggregates. Pre-filtering
+# the metier upstream makes the per-sim aggregation noticeably cheaper.
+# ----------------------------------------------------------------------------
+calculate_leaseblock_vmslike_fe_by_grouping_persim <- function(
+  vmslike_scenarios_outputs,
+  loglike_by_metier_scenarios_outputs,
+  spatial_grid_path,
+  scenario = "baseline",
+  grouping_by = "metier",
+  metier_filter = "dts_trap"
+) {
+  leaseblock <- sf::st_read(spatial_grid_path) |>
+    sf::st_zm() |>
+    suppressWarnings() |>
+    suppressMessages() |>
+    dplyr::mutate(Index = dplyr::row_number()) |>
+    sf::st_transform(crs = "+proj=longlat +datum=WGS84")
+
+  loglike_by_metier_scenarios_outputs <- loglike_by_metier_scenarios_outputs[[
+    scenario
+  ]]
+
+  sims <- unique(vmslike_scenarios_outputs$simulation)
+  sim_outputs <- list()
+
+  for (sim in sims) {
+    vms <- vmslike_scenarios_outputs |>
+      dplyr::filter(simulation == sim) |>
+      dplyr::mutate(tdiff_h = 1)
+
+    vms.fish <- vms |>
+      dplyr::filter(SI_STATE == 1) |>
+      dplyr::mutate(trip_id = paste(VE_REF, tstep_dep, sep = ".")) |>
+      dplyr::rename(longitude = x, latitude = y)
+
+    loglike <- loglike_by_metier_scenarios_outputs |>
+      dplyr::filter(simulation == sim) |>
+      dplyr::mutate(trip_id = paste(VE_REF, tstep_dep, sep = "."))
+
+    multi_metier_ids <- loglike |>
+      dplyr::filter(nb_metier_trip > 1) |>
+      dplyr::pull(trip_id) |>
+      unique()
+
+    max_metier_rows <- loglike |>
+      dplyr::filter(trip_id %in% multi_metier_ids) |>
+      dplyr::group_by(trip_id) |>
+      dplyr::filter(
+        nb_metier_trip > 1,
+        metier_freq == max(metier_freq, na.rm = TRUE)
+      ) |>
+      dplyr::slice(1) |>
+      dplyr::ungroup()
+
+    loglike <- loglike |>
+      dplyr::filter(!trip_id %in% multi_metier_ids) |>
+      dplyr::bind_rows(max_metier_rows)
+
+    # Pre-filter to the metier of interest so the spatial intersect runs on
+    # far fewer VMS points.
+    trip_ids_keep <- loglike |>
+      dplyr::filter(!!sym(grouping_by) == metier_filter) |>
+      dplyr::pull(trip_id) |>
+      unique()
+
+    vms.fish <- vms.fish |>
+      dplyr::filter(trip_id %in% trip_ids_keep) |>
+      dplyr::mutate(!!sym(grouping_by) := metier_filter)
+
+    if (nrow(vms.fish) == 0) {
+      sim_outputs[[sim]] <- tibble::tibble(
+        !!sym(grouping_by) := character(),
+        Index = integer(),
+        tdiff_h = numeric(),
+        n_ship = numeric()
+      )
+      next
+    }
+
+    vms_points <- vms.fish |>
+      sf::st_as_sf(
+        coords = c("longitude", "latitude"),
+        crs = 4326,
+        remove = FALSE
+      )
+
+    int <- sf::st_intersection(vms_points, leaseblock) |>
+      suppressWarnings() |>
+      suppressMessages()
+
+    gridded_fe <- int |>
+      dplyr::group_by(!!sym(grouping_by), Index) |>
+      dplyr::summarise(
+        tdiff_h = sum(tdiff_h),
+        n_ship = dplyr::n_distinct(VE_REF),
+        .groups = "drop"
+      ) |>
+      sf::st_drop_geometry() |>
+      stats::na.omit()
+
+    sim_outputs[[sim]] <- gridded_fe
+  }
+
+  combined <- dplyr::bind_rows(sim_outputs, .id = "simulation")
+
+  # Ensure every (simulation, Index) pair exists, filling zeros for cells the
+  # metier did not visit in that simulation, so paired aggregation across
+  # cells is well-defined.
+  combined_complete <- combined |>
+    tidyr::complete(
+      simulation,
+      !!sym(grouping_by) := metier_filter,
+      Index = unique(leaseblock$Index),
+      fill = list(tdiff_h = 0, n_ship = 0)
+    ) |>
+    dplyr::left_join(
+      leaseblock |>
+        dplyr::select(Index, geometry) |>
+        dplyr::distinct(Index, geometry),
+      by = "Index"
+    ) |>
+    sf::st_as_sf() |>
+    dplyr::mutate(scenario = !!scenario)
+
+  combined_complete
+}
+
+
+# ----------------------------------------------------------------------------
+# Compare fishing effort inside whale Feeding BIA areas (Area_Type ==
+# "Feeding", ImportScor == 3) between baseline and closure for a single
+# metier, using the per-simulation data produced by
+# calculate_leaseblock_vmslike_fe_by_grouping_persim. Per simulation, sum
+# tdiff_h across all cells whose geometry intersects the BIA polygons, then
+# run a paired test on the resulting baseline/closure vectors (test setup
+# mirrors generate_change_report_table_disaggregated_boxplot). Returns side-
+# by-side maps (BAU / OWF / Difference) with the BIA polygons overlaid plus
+# a tibble holding the test result.
+# ----------------------------------------------------------------------------
+generate_fe_significance_bia_maps <- function(
+  leaseblock_vmslike_fe_persim_closure,
+  leaseblock_vmslike_fe_persim_baseline,
+  bia_shapefile,
+  mask_3rule,
+  general_directories,
+  rule_3 = TRUE,
+  grouping_by = "metier",
+  bia_area_type = "Feeding",
+  bia_import_score = 3
+) {
+  # ---- Whale BIA: filters configurable; NULL means "no filter on that field"
+  bia <- sf::st_read(bia_shapefile, quiet = TRUE) |>
+    sf::st_zm() |>
+    sf::st_make_valid()
+  if (!is.null(bia_area_type)) {
+    bia <- bia |> dplyr::filter(Area_Type %in% bia_area_type)
+  }
+  if (!is.null(bia_import_score)) {
+    bia <- bia |> dplyr::filter(ImportScor %in% bia_import_score)
+  }
+  bia <- bia |> sf::st_transform(4326)
+  # Clip to the DISPLACE modelled-area bbox (derived from the graph mesh
+  # GRAPH/coord2.dat under general_directories$main.path.param.gis). This is
+  # the actual modelled extent, so BIAs lying outside are guaranteed to have
+  # no dts_trap activity (would otherwise yield zero-variance test inputs).
+  coord_path <- file.path(
+    general_directories$main.path.param.gis,
+    "GRAPH",
+    "coord2.dat"
+  )
+  coord <- unlist(utils::read.table(coord_path))
+  pl <- length(coord) %/% 3
+  xs <- as.numeric(coord[1:pl])
+  ys <- as.numeric(coord[(pl + 1):(2 * pl)])
+  study_bbox <- sf::st_bbox(
+    c(xmin = min(xs), ymin = min(ys), xmax = max(xs), ymax = max(ys)),
+    crs = 4326
+  )
+  bia <- sf::st_intersection(
+    bia,
+    sf::st_as_sfc(study_bbox)
+  ) |>
+    suppressWarnings() |>
+    suppressMessages()
+  bia_label <- paste0(
+    "Area_Type = ",
+    if (is.null(bia_area_type)) "all" else paste(bia_area_type, collapse = "/"),
+    "; ImportScor = ",
+    if (is.null(bia_import_score)) {
+      "all"
+    } else {
+      paste(bia_import_score, collapse = "/")
+    }
+  )
+
+  # Canonical Index -> geometry lookup for rejoining geometry after aggregation.
+  cells_lookup <- leaseblock_vmslike_fe_persim_baseline |>
+    dplyr::group_by(Index) |>
+    dplyr::slice(1) |>
+    dplyr::ungroup() |>
+    dplyr::select(Index) |>
+    sf::st_as_sf()
+
+  # ---- Difference per cell (only layer needed for the right panel) --------
+  # Drop geometry, aggregate on Index only, rejoin geometry once at the end —
+  # group_by on a list-col is otherwise very slow.
+  mean_per_cell <- function(df) {
+    df |>
+      sf::st_drop_geometry() |>
+      dplyr::group_by(Index, !!sym(grouping_by)) |>
+      dplyr::summarise(
+        tdiff_h = mean(tdiff_h, na.rm = TRUE),
+        .groups = "drop"
+      )
+  }
+  fe_b_tbl <- mean_per_cell(leaseblock_vmslike_fe_persim_baseline)
+  fe_c_tbl <- mean_per_cell(leaseblock_vmslike_fe_persim_closure)
+
+  diff_tbl <- dplyr::full_join(
+    fe_c_tbl |>
+      dplyr::select(Index, !!sym(grouping_by), tdiff_h_closure = tdiff_h),
+    fe_b_tbl |>
+      dplyr::select(Index, !!sym(grouping_by), tdiff_h_baseline = tdiff_h),
+    by = c("Index", grouping_by)
+  ) |>
+    dplyr::mutate(
+      tdiff_h_closure = tidyr::replace_na(tdiff_h_closure, 0),
+      tdiff_h_baseline = tidyr::replace_na(tdiff_h_baseline, 0),
+      tdiff_h = tdiff_h_closure - tdiff_h_baseline
+    ) |>
+    dplyr::select(Index, !!sym(grouping_by), tdiff_h)
+
+  difference_sf <- dplyr::left_join(diff_tbl, cells_lookup, by = "Index") |>
+    sf::st_as_sf()
+
+  if (rule_3) {
+    if (!("Index" %in% names(mask_3rule))) {
+      stop("mask_3rule must contain column 'Index' when rule_3 = TRUE.")
+    }
+    keep_idx <- unique(mask_3rule$Index)
+    difference_sf <- difference_sf |> dplyr::filter(Index %in% keep_idx)
+  }
+
+  q <- stats::quantile(
+    difference_sf$tdiff_h,
+    probs = c(0.01, 0.99),
+    na.rm = TRUE
+  )
+  difference_sf <- difference_sf |>
+    dplyr::mutate(
+      fe_diff = pmin(pmax(tdiff_h, q[[1]]), q[[2]])
+    )
+
+  # ---- Whale palette (Okabe-Ito) -------------------------------------------
+  whales <- sort(unique(as.character(bia$CommonName)))
+  okabe <- paletteer::paletteer_d("colorblindr::OkabeIto")
+  whale_palette <- stats::setNames(
+    rep(as.character(okabe), length.out = length(whales)),
+    whales
+  )
+  bia <- bia |>
+    dplyr::mutate(CommonName = factor(CommonName, levels = whales))
+
+  # ---- Base layers (mirrors generate_scenario_diff_maps full-area panel) --
+  ca_sf <- rnaturalearth::ne_states(
+    country = "United States of America",
+    returnclass = "sf"
+  ) |>
+    dplyr::filter(name == "California") |>
+    sf::st_transform(4326)
+
+  states <- ggplot2::map_data("state", region = "california")
+  states_bbox <- list(
+    xmin = min(states$long, na.rm = TRUE),
+    xmax = max(states$long, na.rm = TRUE),
+    ymin = min(states$lat, na.rm = TRUE),
+    ymax = max(states$lat, na.rm = TRUE)
+  )
+  coord_layer <- ggplot2::coord_sf(
+    xlim = c(states_bbox$xmin, states_bbox$xmax),
+    ylim = c(states_bbox$ymin, states_bbox$ymax),
+    crs = 4326
+  )
+
+  # ---- Shared Δ-effort colour bar (matches scenario-diff style) -----------
+  mid_raw <- min(abs(q[[1]]), q[[2]]) / 2
+  mid_step <- 10^floor(log10(mid_raw))
+  mid <- round(mid_raw / mid_step) * mid_step
+
+  shared_scale <- ggplot2::scale_fill_gradient2(
+    low = "black",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    name = "Δ Average annual DTS trap\nfishing effort (h) OWF - BAU",
+    trans = "identity",
+    breaks = c(q[[1]], -mid, 0, mid, q[[2]]),
+    labels = c("Q1", as.character(-mid), "0", as.character(mid), "Q99"),
+    limits = c(q[[1]], q[[2]]),
+    na.value = "transparent",
+    guide = ggplot2::guide_colourbar(
+      title.position = "top",
+      title.hjust = 0.5,
+      label.position = "bottom",
+      barwidth = grid::unit(12, "lines"),
+      barheight = grid::unit(0.8, "lines"),
+      title.theme = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(b = 4)
+      ),
+      frame.colour = "black",
+      frame.linewidth = 0.1,
+      ticks.colour = "black",
+      ticks.linewidth = 0.1
+    )
+  )
+
+  base_theme <- ggplot2::theme_minimal() +
+    ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.title = ggplot2::element_blank(),
+      axis.text = ggplot2::element_blank(),
+      axis.ticks = ggplot2::element_blank(),
+      plot.title = ggplot2::element_text(size = 12, face = "bold"),
+      legend.title = ggplot2::element_text(size = 9),
+      legend.text = ggplot2::element_text(size = 8),
+      legend.box.margin = ggplot2::margin(b = -5),
+      legend.position = "top",
+      legend.background = ggplot2::element_rect(
+        fill = scales::alpha("white", 0.6),
+        color = NA
+      ),
+      legend.box = "horizontal",
+      plot.caption.position = "panel"
+    )
+
+  # ---- Panel 1: whale BIA polygons, filled by CommonName -------------------
+  panel_whales <- ggplot2::ggplot() +
+    ggplot2::geom_sf(
+      data = ca_sf,
+      fill = "grey90",
+      color = "black",
+      linewidth = 0.1
+    ) +
+    ggplot2::geom_sf(
+      data = bia,
+      ggplot2::aes(fill = CommonName),
+      color = NA,
+      alpha = 0.65
+    ) +
+    ggplot2::scale_fill_manual(
+      values = whale_palette,
+      name = "Biologically Important Areas (BIAs) by whale species",
+      drop = FALSE,
+      guide = ggplot2::guide_legend(
+        title.position = "top",
+        title.hjust = 0.5,
+        nrow = 1
+      )
+    ) +
+    coord_layer +
+    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
+    base_theme
+
+  # ---- Panel 2: Δ effort with whale BIA outlined in matching colors -------
+  fe_diff_fake <- difference_sf |>
+    dplyr::transmute(Index, geometry, fe_diff = .data$fe_diff)
+
+  panel_diff <- ggplot2::ggplot() +
+    ggplot2::geom_sf(
+      data = fe_diff_fake,
+      ggplot2::aes(fill = .data$fe_diff),
+      color = NA
+    ) +
+    ggplot2::geom_sf(
+      data = ca_sf,
+      fill = "grey90",
+      color = "black",
+      linewidth = 0.1
+    ) +
+    shared_scale +
+    ggnewscale::new_scale_color() +
+    ggplot2::geom_sf(
+      data = bia,
+      ggplot2::aes(color = CommonName),
+      fill = NA,
+      linewidth = 0.1
+    ) +
+    ggplot2::scale_color_manual(
+      values = whale_palette,
+      name = "Biologically Important Areas (BIAs) by whale species",
+      drop = FALSE,
+      guide = "none"
+    ) +
+    coord_layer +
+    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
+    base_theme
+
+  plot_obj <- patchwork::wrap_plots(
+    panel_whales,
+    panel_diff,
+    ncol = 2
+  ) +
+    # Force the two panels' plotting regions to match in size regardless of
+    # legend height differences (panel A's whale-species legend is taller
+    # than panel B's colourbar, which otherwise shrinks panel B's map).
+    patchwork::plot_layout(axes = "collect", axis_titles = "collect") &
+    ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
+
+  return(
+    plot_obj
+  )
+}
+
+
+# ----------------------------------------------------------------------------
+# Per-whale boxplot of per-simulation effort change for dts_trap inside the
+# whale Feeding BIA (Area_Type == "Feeding", ImportScor == 3) areas, plus an
+# "All" reference column that uses the union of every Feeding+3 polygon
+# (matches generate_fe_significance_bia_maps). One panel, x-axis = CommonName
+# (starting with "All"), y-axis = % change closure vs baseline per
+# simulation. Styling mirrors generate_change_report_table_disaggregated_
+# boxplot: boxplot fill = direction of mean change, mean-of-means dot
+# overlaid, asterisk above significant whales.
+# ----------------------------------------------------------------------------
+generate_fe_significance_bia_boxplot <- function(
+  leaseblock_vmslike_fe_persim_closure,
+  leaseblock_vmslike_fe_persim_baseline,
+  bia_shapefile,
+  closure_areas_file,
+  general_directories,
+  exclude_closure_areas = TRUE,
+  bia_area_type = "Feeding",
+  bia_import_score = 3,
+  paired = FALSE,
+  test_method = "ttest",
+  conf_level = 0.95,
+  alpha_sig = 0.05,
+  p_adjust_method = "BY",
+  B = 1e+05,
+  seed = 1,
+  palette = list(
+    positive = list(color = "#bb4949", alpha = 0.45),
+    negative = list(color = "#2166AC", alpha = 0.20)
+  )
+) {
+  test_method <- match.arg(test_method, c("auto", "ttest", "permutation"))
+  p_adjust_method <- match.arg(
+    p_adjust_method,
+    c("none", "holm", "BH", "bonferroni", "hochberg", "hommel", "BY", "fdr")
+  )
+
+  # ---- Test helpers (mirroring the boxplot function) -----------------------
+  paired_signflip_test_mean <- function(d, B = 1e+05) {
+    d <- d[is.finite(d)]
+    n <- length(d)
+    if (n < 2) {
+      return(tibble::tibble(
+        n = n,
+        estimate = ifelse(n == 0, NA_real_, mean(d)),
+        p.value = NA_real_,
+        method = "paired sign-flip permutation test (mean diff)"
+      ))
+    }
+    obs <- mean(d)
+    signs <- matrix(sample(c(-1, 1), size = B * n, replace = TRUE), nrow = B)
+    perm <- rowMeans(signs * rep(d, each = B))
+    p <- (sum(abs(perm) >= abs(obs)) + 1) / (B + 1)
+    tibble::tibble(
+      n = n,
+      estimate = obs,
+      p.value = p,
+      method = "paired sign-flip permutation test (mean diff)"
+    )
+  }
+  paired_ttest <- function(d, conf_level = 0.95) {
+    d <- d[is.finite(d)]
+    n <- length(d)
+    if (n < 2) {
+      return(tibble::tibble(
+        n = n,
+        estimate = ifelse(n == 0, NA_real_, mean(d)),
+        p.value = NA_real_,
+        method = "paired t-test"
+      ))
+    }
+    ttest_result <- stats::t.test(d, conf.level = conf_level)
+    tibble::tibble(
+      n = n,
+      estimate = as.numeric(ttest_result$estimate),
+      p.value = ttest_result$p.value,
+      method = "paired t-test"
+    )
+  }
+  shapiro_on_diffs <- function(d) {
+    d <- d[is.finite(d)]
+    n <- length(d)
+    if (n < 3 || n > 5000) {
+      return(tibble::tibble(shapiro_p = NA_real_, normal = NA))
+    }
+    p <- stats::shapiro.test(d)$p.value
+    tibble::tibble(shapiro_p = p, normal = p > 0.05)
+  }
+  whisk_limits <- function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) < 1) {
+      return(tibble::tibble(whisk_low = NA_real_, whisk_high = NA_real_))
+    }
+    qs <- stats::quantile(
+      x,
+      probs = c(0.25, 0.75),
+      na.rm = TRUE,
+      names = FALSE,
+      type = 7
+    )
+    iqr <- qs[2] - qs[1]
+    if (!is.finite(iqr) || iqr == 0) {
+      return(tibble::tibble(whisk_low = min(x), whisk_high = max(x)))
+    }
+    low_fence <- qs[1] - 1.5 * iqr
+    high_fence <- qs[2] + 1.5 * iqr
+    lo <- suppressWarnings(min(x[x >= low_fence], na.rm = TRUE))
+    hi <- suppressWarnings(max(x[x <= high_fence], na.rm = TRUE))
+    if (!is.finite(lo)) {
+      lo <- min(x)
+    }
+    if (!is.finite(hi)) {
+      hi <- max(x)
+    }
+    tibble::tibble(whisk_low = lo, whisk_high = hi)
+  }
+
+  # ---- BIA: per-whale polygons, plus union as "All" ------------------------
+  # Filters are configurable; NULL means "no filter on that field".
+  bia <- sf::st_read(bia_shapefile, quiet = TRUE) |>
+    sf::st_zm() |>
+    sf::st_make_valid()
+  if (!is.null(bia_area_type)) {
+    bia <- bia |> dplyr::filter(Area_Type %in% bia_area_type)
+  }
+  if (!is.null(bia_import_score)) {
+    bia <- bia |> dplyr::filter(ImportScor %in% bia_import_score)
+  }
+  bia <- bia |> sf::st_transform(4326)
+  # Clip to the DISPLACE modelled-area bbox (graph mesh GRAPH/coord2.dat
+  # under general_directories$main.path.param.gis). BIAs outside this extent
+  # cannot have any dts_trap activity, so dropping them avoids zero-variance
+  # test inputs.
+  coord_path <- file.path(
+    general_directories$main.path.param.gis,
+    "GRAPH",
+    "coord2.dat"
+  )
+  coord <- unlist(utils::read.table(coord_path))
+  pl <- length(coord) %/% 3
+  xs <- as.numeric(coord[1:pl])
+  ys <- as.numeric(coord[(pl + 1):(2 * pl)])
+  study_bbox <- sf::st_bbox(
+    c(xmin = min(xs), ymin = min(ys), xmax = max(xs), ymax = max(ys)),
+    crs = 4326
+  )
+  bia <- sf::st_intersection(
+    bia,
+    sf::st_as_sfc(study_bbox)
+  ) |>
+    suppressWarnings() |>
+    suppressMessages()
+  bia_label <- paste0(
+    "Area_Type = ",
+    if (is.null(bia_area_type)) "all" else paste(bia_area_type, collapse = "/"),
+    "; ImportScor = ",
+    if (is.null(bia_import_score)) {
+      "all"
+    } else {
+      paste(bia_import_score, collapse = "/")
+    }
+  )
+
+  whales <- sort(unique(as.character(bia$CommonName)))
+  bia_by_whale <- lapply(whales, function(w) {
+    sf::st_union(bia |> dplyr::filter(CommonName == w))
+  })
+  names(bia_by_whale) <- whales
+  bia_all_union <- sf::st_union(bia)
+
+  # Whale → Area_Type table (reflects rows kept after the filter + bbox clip).
+  whale_area_types <- bia |>
+    sf::st_drop_geometry() |>
+    dplyr::distinct(CommonName, Area_Type) |>
+    dplyr::group_by(CommonName) |>
+    dplyr::summarise(
+      area_types = paste(sort(unique(Area_Type)), collapse = ", "),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(CommonName)
+
+  # ---- Canonical cell template (Index -> geometry) -------------------------
+  cells <- leaseblock_vmslike_fe_persim_baseline |>
+    dplyr::group_by(Index) |>
+    dplyr::slice(1) |>
+    dplyr::ungroup() |>
+    dplyr::select(Index) |>
+    sf::st_as_sf()
+
+  group_cells <- function(geom_union) {
+    hits <- lengths(sf::st_intersects(cells, geom_union)) > 0
+    cells$Index[hits]
+  }
+  cells_by_group <- c(
+    list(All = group_cells(bia_all_union)),
+    lapply(bia_by_whale, group_cells)
+  )
+
+  # Optionally drop cells intersecting the closure (OWF) areas so the test
+  # reflects only the displaced-effort signal in the rest of each BIA.
+  if (exclude_closure_areas) {
+    closure_union <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+      sf::st_zm() |>
+      sf::st_make_valid() |>
+      sf::st_transform(4326) |>
+      sf::st_union()
+    closure_idx <- group_cells(closure_union)
+    cells_by_group <- lapply(cells_by_group, function(idx) {
+      setdiff(idx, closure_idx)
+    })
+  }
+
+  # ---- Per-simulation aggregates per group ---------------------------------
+  agg_persim <- function(df, idx) {
+    df |>
+      sf::st_drop_geometry() |>
+      dplyr::filter(Index %in% idx) |>
+      dplyr::group_by(simulation) |>
+      dplyr::summarise(
+        tdiff_h = sum(tdiff_h, na.rm = TRUE),
+        .groups = "drop"
+      )
+  }
+
+  build_wide <- function(idx, group_label) {
+    if (length(idx) == 0) {
+      return(tibble::tibble(
+        group = group_label,
+        simulation = character(),
+        baseline = numeric(),
+        closure = numeric(),
+        d = numeric()
+      ))
+    }
+    b <- agg_persim(leaseblock_vmslike_fe_persim_baseline, idx) |>
+      dplyr::rename(baseline = tdiff_h)
+    c_ <- agg_persim(leaseblock_vmslike_fe_persim_closure, idx) |>
+      dplyr::rename(closure = tdiff_h)
+    dplyr::full_join(b, c_, by = "simulation") |>
+      dplyr::mutate(
+        baseline = tidyr::replace_na(baseline, 0),
+        closure = tidyr::replace_na(closure, 0),
+        d = closure - baseline,
+        group = group_label
+      )
+  }
+
+  per_sim <- dplyr::bind_rows(
+    lapply(names(cells_by_group), function(g) {
+      build_wide(cells_by_group[[g]], g)
+    })
+  )
+
+  # ---- Tests per group ------------------------------------------------------
+  set.seed(seed)
+  test_results <- per_sim |>
+    dplyr::group_by(group) |>
+    dplyr::group_modify(
+      ~ {
+        d <- .x$d
+        nor <- shapiro_on_diffs(d)
+        use_ttest <- switch(
+          test_method,
+          "ttest" = TRUE,
+          "permutation" = FALSE,
+          "auto" = isTRUE(nor$normal)
+        )
+        tst <- if (use_ttest) {
+          paired_ttest(d, conf_level = conf_level)
+        } else {
+          paired_signflip_test_mean(d, B = B)
+        }
+        dplyr::bind_cols(tst, nor)
+      }
+    ) |>
+    dplyr::ungroup()
+
+  if (p_adjust_method != "none") {
+    test_results <- test_results |>
+      dplyr::mutate(
+        p.value.raw = .data$p.value,
+        p.value = stats::p.adjust(.data$p.value, method = p_adjust_method)
+      )
+  }
+
+  test_results <- test_results |>
+    dplyr::mutate(
+      n_cells = vapply(
+        group,
+        function(g) length(cells_by_group[[g]]),
+        integer(1)
+      ),
+      significant = !is.na(.data$p.value) & .data$p.value < alpha_sig
+    )
+
+  # ---- Per-simulation % change for plotting --------------------------------
+  pct_change_by_sim <- per_sim |>
+    dplyr::mutate(
+      pct_change = dplyr::case_when(
+        is.finite(.data$baseline) & .data$baseline != 0 ~
+          100 * (.data$closure - .data$baseline) / abs(.data$baseline),
+        is.finite(.data$baseline) & .data$baseline == 0 & .data$closure != 0 ~
+          NA_real_,
+        TRUE ~ 0
+      )
+    ) |>
+    dplyr::left_join(
+      test_results |> dplyr::select(group, p.value, significant),
+      by = "group"
+    )
+
+  # Direction from mean-of-means (matches the existing boxplot function)
+  pct_of_means_df <- per_sim |>
+    dplyr::group_by(group) |>
+    dplyr::summarise(
+      mean_baseline = mean(.data$baseline, na.rm = TRUE),
+      mean_closure = mean(.data$closure, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      pct_of_means = dplyr::case_when(
+        is.finite(mean_baseline) & mean_baseline != 0 ~
+          100 * (mean_closure - mean_baseline) / abs(mean_baseline),
+        TRUE ~ NA_real_
+      ),
+      direction = dplyr::if_else(
+        is.finite(.data$pct_of_means) & .data$pct_of_means >= 0,
+        "positive",
+        "negative"
+      )
+    )
+
+  pct_change_by_sim <- pct_change_by_sim |>
+    dplyr::left_join(
+      pct_of_means_df |> dplyr::select(group, direction),
+      by = "group"
+    )
+
+  # ---- Whisker clipping ----------------------------------------------------
+  whisk_df <- pct_change_by_sim |>
+    dplyr::group_by(group) |>
+    dplyr::group_modify(~ whisk_limits(.x$pct_change)) |>
+    dplyr::ungroup()
+
+  pct_change_by_sim <- pct_change_by_sim |>
+    dplyr::left_join(whisk_df, by = "group") |>
+    dplyr::mutate(
+      pct_change_plot = dplyr::if_else(
+        is.finite(.data$pct_change) &
+          is.finite(.data$whisk_low) &
+          is.finite(.data$whisk_high),
+        pmin(pmax(.data$pct_change, .data$whisk_low), .data$whisk_high),
+        .data$pct_change
+      )
+    )
+
+  sig_box_annotations <- whisk_df |>
+    dplyr::left_join(
+      test_results |> dplyr::select(group, significant),
+      by = "group"
+    ) |>
+    dplyr::filter(.data$significant == TRUE)
+
+  # ---- Factor order: All first, then whales alphabetically -----------------
+  group_levels <- c("All", whales)
+  pct_change_by_sim <- pct_change_by_sim |>
+    dplyr::mutate(group = factor(group, levels = group_levels))
+  pct_of_means_df <- pct_of_means_df |>
+    dplyr::mutate(group = factor(group, levels = group_levels))
+  sig_box_annotations <- sig_box_annotations |>
+    dplyr::mutate(group = factor(group, levels = group_levels))
+
+  # ---- Plot ----------------------------------------------------------------
+  diff_plot <- ggplot2::ggplot(
+    pct_change_by_sim,
+    ggplot2::aes(x = group, y = .data$pct_change_plot)
+  ) +
+    ggplot2::geom_hline(yintercept = 0, linewidth = 0.2) +
+    ggplot2::geom_boxplot(
+      ggplot2::aes(fill = .data$direction),
+      width = 0.7,
+      outlier.shape = NA,
+      linewidth = 0.25
+    ) +
+    ggplot2::scale_fill_manual(
+      breaks = c("positive", "negative"),
+      values = c(
+        "positive" = scales::alpha(
+          palette$positive$color,
+          palette$positive$alpha
+        ),
+        "negative" = scales::alpha(
+          palette$negative$color,
+          palette$negative$alpha
+        )
+      ),
+      labels = c(
+        "positive" = "Positive change",
+        "negative" = "Negative change"
+      ),
+      name = "✱ Significant differences",
+      na.value = "grey70",
+      guide = ggplot2::guide_legend(nrow = 1)
+    ) +
+    ggnewscale::new_scale_fill() +
+    ggplot2::geom_point(
+      data = pct_of_means_df,
+      ggplot2::aes(x = group, y = .data$pct_of_means, fill = .data$direction),
+      inherit.aes = FALSE,
+      size = 2.5,
+      shape = 21
+    ) +
+    ggplot2::scale_fill_manual(
+      values = c(
+        "positive" = palette$positive$color,
+        "negative" = palette$negative$color
+      ),
+      guide = "none",
+      na.value = "grey70"
+    ) +
+    ggplot2::geom_text(
+      data = sig_box_annotations,
+      ggplot2::aes(x = group, label = "*"),
+      y = Inf,
+      inherit.aes = FALSE,
+      vjust = 1.5,
+      size = 7,
+      fontface = "plain"
+    ) +
+    ggplot2::scale_y_continuous(
+      labels = function(x) {
+        ifelse(abs(x) >= 1, sprintf("%.0f", x), sprintf("%.1f", x))
+      },
+      expand = ggplot2::expansion(mult = c(0.1, 0.15))
+    ) +
+    ggplot2::scale_x_discrete(
+      # Break label after the first word so "Blue Whale" -> "Blue\nWhale".
+      labels = function(x) sub(" ", "\n", x)
+    ) +
+    ggplot2::labs(
+      x = "Biologically Important Areas (BIAs) by specie",
+      y = "DTS trap effort change\n(closure vs baseline, %)"
+    ) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
+      axis.text.x = ggplot2::element_text(
+        angle = 0,
+        hjust = 0.5,
+        size = 11
+      ),
+      axis.title.x = ggplot2::element_text(
+        size = 12,
+        face = "bold",
+        margin = ggplot2::margin(t = 10)
+      ),
+      axis.title.y = ggplot2::element_text(size = 12, face = "bold"),
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.minor.x = ggplot2::element_blank(),
+      panel.grid.minor.y = ggplot2::element_blank(),
+      legend.position = "top",
+      legend.text = ggplot2::element_text(size = 9),
+      legend.title = ggplot2::element_text(size = 9)
+    )
+
+  list(
+    plot = diff_plot,
+    test_results = test_results,
+    whale_area_types = whale_area_types
+  )
 }

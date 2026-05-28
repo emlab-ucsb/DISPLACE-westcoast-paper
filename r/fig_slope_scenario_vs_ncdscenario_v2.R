@@ -13,6 +13,11 @@ slope_data <- targets::tar_read(
   scenario_summary_slope_plot,
   store = here::here("_targets", "02_paper")
 )
+# Centralised direction colours/alphas (defined in _targets_02_paper.R).
+direction_palette <- targets::tar_read(
+  direction_palette,
+  store = here::here("_targets", "02_paper")
+)
 
 point_df <- slope_data$point_df
 segment_df <- slope_data$segment_df
@@ -28,9 +33,9 @@ point_df$run_type <- factor(point_df$run_type, levels = run_labels)
 
 # Colours: keep the increase/decrease semantics, define a dark (point) and
 # light (segment) shade per direction so the line "fades into" the dot.
-# Dark shades come from the OkabeIto colour-blind-safe palette
-# (matches generate_change_report_table_disaggregated_boxplot).
-.okabe <- paletteer::paletteer_d("colorblindr::OkabeIto")
+# Base colours come from the `direction_palette` target (shared with the
+# boxplots); the light shade for the segment is derived here by lightening
+# the base colour. Edit the palette in _targets_02_paper.R to restyle.
 .lighten <- function(hex, amount = 0.65) {
   rgb_mat <- grDevices::col2rgb(hex) / 255
   light <- rgb_mat + (1 - rgb_mat) * amount
@@ -38,12 +43,12 @@ point_df$run_type <- factor(point_df$run_type, levels = run_labels)
 }
 dir_palette <- list(
   positive = list(
-    dark = as.character(.okabe[[3]]),
-    light = .lighten(as.character(.okabe[[3]]))
+    dark = direction_palette$positive$color,
+    light = .lighten(direction_palette$positive$color)
   ),
   negative = list(
-    dark = as.character(.okabe[[6]]),
-    light = .lighten(as.character(.okabe[[6]]))
+    dark = direction_palette$negative$color,
+    light = .lighten(direction_palette$negative$color)
   )
 )
 

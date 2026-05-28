@@ -361,6 +361,50 @@ list(
     ),
     format = "file"
   ),
+  # Observed fleet & per-port revenue contribution of trips that fished inside
+  # the lease areas. filtered_vmstix_data_2011_2023 is confidential; only the
+  # aggregated fleet/port shares are published.
+  tar_target(
+    lease_revenue_paragraph_numbers_rds,
+    save_rds(
+      compute_lease_revenue_paragraph_numbers(
+        targets::tar_read_raw(
+          "filtered_vmstix_data_2011_2023",
+          store = analysis_store("data_processing")
+        ),
+        closure_areas_shp,
+        targets::tar_read_raw(
+          "port_grouping",
+          store = analysis_store("data_processing")
+        )
+      ),
+      "lease_revenue_paragraph_numbers",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
+  # Per-lease / per-port / per-vessel revenue reliance computed from the
+  # matched VMS/fish-ticket object. filtered_vmstix_data_2011_2023 is
+  # confidential; only the aggregated fleet/port/vessel shares are published.
+  tar_target(
+    matched_vmstix_lease_port_reliance_rds,
+    save_rds(
+      compute_matched_vmstix_lease_port_reliance(
+        targets::tar_read_raw(
+          "filtered_vmstix_data_2011_2023",
+          store = analysis_store("data_processing")
+        )$filtered_matched_vmstix,
+        closure_areas_shp,
+        targets::tar_read_raw(
+          "port_grouping",
+          store = analysis_store("data_processing")
+        )
+      ),
+      "matched_vmstix_lease_port_reliance",
+      out_dir = pipeline_objs_dir
+    ),
+    format = "file"
+  ),
   # Two views of the per-Index observed effort, bundled as a single list:
   #   $spatial    per-Index (Index, geometry, n_ship, fe_len, fe_cumT) masked
   #               to n_ship >= 3. Safe for spatial representations.

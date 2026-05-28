@@ -24,6 +24,22 @@ tar_source("r/config.R")
 
 list(
   # --------------------------------------------------------------------------
+  # Shared figure styling
+  # --------------------------------------------------------------------------
+  # Centralised palette for +/- direction encoding used by the boxplots
+  # (generate_change_report_table_disaggregated_boxplot,
+  # generate_fe_significance_bia_boxplot) and the slope-comparison figure
+  # (r/fig_slope_scenario_vs_ncdscenario_v2.R). Edit here to restyle all of
+  # them at once.
+  tar_target(
+    direction_palette,
+    list(
+      positive = list(color = "#bb4949", alpha = 0.45),
+      negative = list(color = "#2166AC", alpha = 0.20)
+    )
+  ),
+
+  # --------------------------------------------------------------------------
   # Static paths / file targets
   # --------------------------------------------------------------------------
   tar_target(
@@ -178,15 +194,6 @@ list(
       gd
     }
   ),
-  tar_target(
-    study_area_figure,
-    create_study_area_figure(
-      general_directories_for_study_area,
-      closure_areas_file,
-      readRDS(generate_harbors_oi_file),
-      readRDS(dis_grap_shp_file)$dis_graph_area_sf
-    )
-  ),
 
   # --------------------------------------------------------------------------
   # Lease-area adjustments figure (2016-Trident → 2018 → 2021-Final)
@@ -201,7 +208,8 @@ list(
     generate_lease_area_adjustments_figure(
       lease_area_versions_file,
       general_directories_for_study_area,
-      readRDS(generate_harbors_oi_file)
+      readRDS(generate_harbors_oi_file),
+      readRDS(dis_grap_shp_file)$dis_graph_area_sf
     )
   ),
 
@@ -451,7 +459,8 @@ list(
     metier_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_scenarios_outputs,
-      grouping_by = "metier"
+      grouping_by = "metier",
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -465,7 +474,8 @@ list(
     harbour_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_scenarios_outputs,
-      grouping_by = "harbour"
+      grouping_by = "harbour",
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -479,7 +489,8 @@ list(
     lease_vessel_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_scenarios_outputs,
-      grouping_by = "lease_vessel"
+      grouping_by = "lease_vessel",
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -493,7 +504,8 @@ list(
     which_lease_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_scenarios_outputs,
-      grouping_by = "which_lease"
+      grouping_by = "which_lease",
+      palette = direction_palette
     )
   ),
 
@@ -604,7 +616,7 @@ list(
         baseline = readRDS(loglike_baseline_file),
         closure = readRDS(loglike_ncd_closure_file)
       ),
-      paired = TRUE
+      paired = FALSE
     )
   ),
   tar_target(
@@ -612,7 +624,8 @@ list(
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_ncdscenarios_outputs,
       grouping_by = "metier",
-      paired = TRUE
+      paired = FALSE,
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -620,7 +633,8 @@ list(
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_ncdscenarios_outputs,
       grouping_by = "harbour",
-      paired = TRUE
+      paired = FALSE,
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -628,7 +642,8 @@ list(
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_ncdscenarios_outputs,
       grouping_by = "which_lease",
-      paired = TRUE
+      paired = FALSE,
+      palette = direction_palette
     )
   ),
 
@@ -664,7 +679,8 @@ list(
           closure = readRDS(loglike_ncd_closure_file)
         )
       ),
-      run_labels = c("Closure with\nexchange", "Closure with\nno-exchange")
+      run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
+      palette = direction_palette
     )
   ),
   tar_target(
@@ -805,10 +821,10 @@ list(
           h = 12
         ),
         list(
-          file = "figS-study_area.png",
-          plot = study_area_figure$displace_study_area_figure,
-          w = 12,
-          h = 7
+          file = "fig-fe_dts_trap_bia_significance_combined.png",
+          plot = fe_dts_trap_bia_significance_combined,
+          w = 10,
+          h = 12
         ),
         list(
           file = "figS-lease_area_adjustments.png",
@@ -1007,5 +1023,113 @@ list(
       break_type = "quantile",
       grouping_by = "harbour"
     )
+  ),
+
+  ## Metier entanglement analysis
+
+  tar_target(
+    leaseblock_vmslike_fe_by_metier_baseline,
+    calculate_leaseblock_vmslike_fe_by_grouping(
+      readRDS(vmslike_baseline_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "baseline",
+      grouping_by = "metier" # Options: metier, harbour, lease_vessel
+    )
+  ),
+
+  tar_target(
+    leaseblock_vmslike_fe_by_metier_closure,
+    calculate_leaseblock_vmslike_fe_by_grouping(
+      readRDS(vmslike_closure_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "closure",
+      grouping_by = "metier" # Options: metier, harbour, lease_vessel
+    )
+  ),
+
+  ## Whale Feeding BIA (Area_Type == "Feeding", ImportScor == 3) significance
+  ## analysis for dts_trap
+
+  tar_target(
+    bia_shapefile,
+    here::here("data", "BIA_II_WC", "WC_WGS84.shp"),
+    format = "file"
+  ),
+
+  tar_target(
+    leaseblock_vmslike_fe_dts_trap_persim_baseline,
+    calculate_leaseblock_vmslike_fe_by_grouping_persim(
+      readRDS(vmslike_baseline_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "baseline",
+      grouping_by = "metier",
+      metier_filter = "dts_trap"
+    )
+  ),
+
+  tar_target(
+    leaseblock_vmslike_fe_dts_trap_persim_closure,
+    calculate_leaseblock_vmslike_fe_by_grouping_persim(
+      readRDS(vmslike_closure_file),
+      loglike_by_metier_scenarios_outputs,
+      spatial_grid_path,
+      scenario = "closure",
+      grouping_by = "metier",
+      metier_filter = "dts_trap"
+    )
+  ),
+
+  tar_target(
+    fe_dts_trap_bia_significance_maps,
+    generate_fe_significance_bia_maps(
+      leaseblock_vmslike_fe_dts_trap_persim_closure,
+      leaseblock_vmslike_fe_dts_trap_persim_baseline,
+      bia_shapefile,
+      readRDS(mask_3rule_file),
+      general_directories_for_study_area,
+      rule_3 = TRUE,
+      grouping_by = "metier",
+      # Set bia_area_type / bia_import_score to NULL to drop that filter.
+      bia_area_type = NULL,
+      bia_import_score = 3
+    )
+  ),
+  tar_target(
+    fe_dts_trap_bia_significance_boxplot,
+    generate_fe_significance_bia_boxplot(
+      leaseblock_vmslike_fe_dts_trap_persim_closure,
+      leaseblock_vmslike_fe_dts_trap_persim_baseline,
+      bia_shapefile,
+      closure_areas_file,
+      general_directories_for_study_area,
+      exclude_closure_areas = FALSE,
+      # Set bia_area_type / bia_import_score to NULL to drop that filter.
+      bia_area_type = NULL,
+      bia_import_score = 3,
+      paired = FALSE,
+      test_method = "ttest",
+      palette = direction_palette
+    )
+  ),
+
+  # Combined figure: BIA significance maps (A) stacked over the per-whale
+  # boxplot (B). Inline assembly using patchwork.
+  tar_target(
+    fe_dts_trap_bia_significance_combined,
+    patchwork::wrap_plots(
+      fe_dts_trap_bia_significance_maps,
+      fe_dts_trap_bia_significance_boxplot$plot,
+      ncol = 1,
+      heights = c(1.4, 1)
+    ) +
+      patchwork::plot_annotation(
+        tag_levels = "A",
+        theme = ggplot2::theme(
+          plot.tag = ggplot2::element_text(size = 14, face = "bold")
+        )
+      )
   )
 )
