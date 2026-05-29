@@ -5563,14 +5563,14 @@ generate_scenario_summary_table <- function(
         p.value = NA_real_,
         conf.low = NA_real_,
         conf.high = NA_real_,
-        method = "unpaired two-sample t-test"
+        method = "Welch's unpaired two-sample t-test"
       ))
     }
 
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = TRUE,
+      var.equal = FALSE,
       conf.level = conf_level
     )
 
@@ -5582,7 +5582,7 @@ generate_scenario_summary_table <- function(
       p.value = ttest_result$p.value,
       conf.low = ttest_result$conf.int[1],
       conf.high = ttest_result$conf.int[2],
-      method = "unpaired two-sample t-test"
+      method = "Welch's unpaired two-sample t-test"
     )
   }
 
@@ -5735,12 +5735,22 @@ generate_scenario_summary_table <- function(
 
   df <- dplyr::bind_rows(loglike_list)
 
+  # Metrics excluded from the summary table and its multiple-testing family.
+  excluded_metrics <- c(
+    "numTrips",
+    "mean_trip_duration",
+    "total_fuel_consumption",
+    "vpuf",
+    "gva"
+  )
+
   df_long <- df |>
     tidyr::pivot_longer(
       cols = c(-simulation, -scenario),
       names_to = "metric",
       values_to = "value"
-    )
+    ) |>
+    dplyr::filter(!.data$metric %in% excluded_metrics)
 
   # -------------------------
   # 2) Prepare data for testing & 3) Check normality & 4) Run test
@@ -5986,22 +5996,17 @@ generate_scenario_summary_table <- function(
     )
 
   metric_labels <- c(
-    "gva" = "GVA (USD)",
     "net_profit" = "Net Profit (USD)",
-    "mean_trip_duration" = "Mean Trip Duration (h)",
-    "numTrips" = "Number of Trips",
     "steaming_effort" = "Steaming Effort (h)",
     "total_timeatsea" = "Total Time at Sea (h)",
     "total_catch" = "Total Catch (mt)",
     "total_explicit_catch" = "Catch of DTS species (mt)",
     "non_dts_catch" = "Catch of non-DTS species (mt)",
     "total_fishing_effort" = "Fishing Effort (h)",
-    "total_fuel_consumption" = "Fuel Consumption (l)",
     "total_revenue" = "Total Revenue (USD)",
     "total_explicit_revenue" = "Revenue from DTS species (USD)",
     "non_dts_revenue" = "Revenue from non-DTS species (USD)",
-    "traveled_dist" = "Distance Traveled (km)",
-    "vpuf" = "VPUF ($/l)"
+    "traveled_dist" = "Distance Traveled (km)"
   )
 
   custom_order <- c(
@@ -6009,17 +6014,12 @@ generate_scenario_summary_table <- function(
     "Steaming Effort (h)",
     "Total Time at Sea (h)",
     "Distance Traveled (km)",
-    "Number of Trips",
-    "Mean Trip Duration (h)",
-    "Fuel Consumption (l)",
     "Total Catch (mt)",
     "Catch of DTS species (mt)",
     "Catch of non-DTS species (mt)",
     "Total Revenue (USD)",
     "Revenue from DTS species (USD)",
     "Revenue from non-DTS species (USD)",
-    "VPUF ($/l)",
-    "GVA (USD)",
     "Net Profit (USD)"
   )
 
@@ -6203,13 +6203,13 @@ generate_change_report_table_disaggregated <- function(
         n = n_b + n_c,
         estimate = mean(x_closure) - mean(x_baseline),
         p.value = NA_real_,
-        method = "unpaired two-sample t-test"
+        method = "Welch's unpaired two-sample t-test"
       ))
     }
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = TRUE,
+      var.equal = FALSE,
       conf.level = conf_level
     )
     tibble::tibble(
@@ -6218,7 +6218,7 @@ generate_change_report_table_disaggregated <- function(
         ttest_result$estimate[1] - ttest_result$estimate[2]
       ),
       p.value = ttest_result$p.value,
-      method = "unpaired two-sample t-test"
+      method = "Welch's unpaired two-sample t-test"
     )
   }
 
@@ -6346,12 +6346,22 @@ generate_change_report_table_disaggregated <- function(
 
   df <- dplyr::bind_rows(loglike_list)
 
+  # Metrics excluded from this output and its multiple-testing family.
+  excluded_metrics <- c(
+    "numTrips",
+    "mean_trip_duration",
+    "total_fuel_consumption",
+    "vpuf",
+    "gva"
+  )
+
   df_long <- df |>
     tidyr::pivot_longer(
       cols = -c(simulation, scenario, !!rlang::sym(grouping_by)),
       names_to = "metric",
       values_to = "value"
-    )
+    ) |>
+    dplyr::filter(!.data$metric %in% excluded_metrics)
 
   # -------------------------
   # 2) Paired differences (always needed for pct_change_by_sim plotting)
@@ -7173,13 +7183,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
         n = n_b + n_c,
         estimate = mean(x_closure) - mean(x_baseline),
         p.value = NA_real_,
-        method = "unpaired two-sample t-test"
+        method = "Welch's unpaired two-sample t-test"
       ))
     }
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = TRUE,
+      var.equal = FALSE,
       conf.level = conf_level
     )
     tibble::tibble(
@@ -7188,7 +7198,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
         ttest_result$estimate[1] - ttest_result$estimate[2]
       ),
       p.value = ttest_result$p.value,
-      method = "unpaired two-sample t-test"
+      method = "Welch's unpaired two-sample t-test"
     )
   }
 
@@ -7353,12 +7363,22 @@ generate_change_report_table_disaggregated_boxplot <- function(
 
   df <- dplyr::bind_rows(loglike_list)
 
+  # Metrics excluded from this output and its multiple-testing family.
+  excluded_metrics <- c(
+    "numTrips",
+    "mean_trip_duration",
+    "total_fuel_consumption",
+    "vpuf",
+    "gva"
+  )
+
   df_long <- df |>
     tidyr::pivot_longer(
       cols = -c(simulation, scenario, !!rlang::sym(grouping_by)),
       names_to = "metric",
       values_to = "value"
-    )
+    ) |>
+    dplyr::filter(!.data$metric %in% excluded_metrics)
 
   # -------------------------
   # 2) Paired differences (always needed for pct_change_by_sim plotting)
@@ -8164,7 +8184,9 @@ generate_scenario_summary_comparison_boxplot <- function(
   alpha_sig = 0.05,
   p_adjust_method = "BY",
   conf_level = 0.95,
-  profit_units = "percent"
+  profit_units = "percent",
+  paired = TRUE,
+  test_method = "ttest"
 ) {
   stopifnot(length(run_labels) == length(loglike_scenarios_outputs_list))
   stopifnot(profit_units %in% c("percent", "absolute"))
@@ -8172,6 +8194,7 @@ generate_scenario_summary_comparison_boxplot <- function(
     p_adjust_method,
     c("none", "holm", "BH", "bonferroni", "hochberg", "hommel", "BY", "fdr")
   )
+  test_method <- match.arg(test_method, c("ttest", "permutation"))
 
   # Per-simulation aggregation (mirrors generate_scenario_summary_table)
   aggregate_sims <- function(loglike) {
@@ -8300,21 +8323,61 @@ generate_scenario_summary_comparison_boxplot <- function(
 
   pct_change_by_sim <- dplyr::bind_rows(pct_change_list)
 
-  # Paired t-test per (run_type, metric)
+  # Per-metric, per-run test. Honours `paired` (one-sample on diffs vs
+  # two-sample unpaired) and `test_method` (t-test vs sign-flip / label-shuffle
+  # permutation on the mean / mean diff).
+  B_perm <- 1e+05
+  run_test <- function(baseline, closure) {
+    baseline <- baseline[is.finite(baseline)]
+    closure <- closure[is.finite(closure)]
+    if (paired) {
+      d <- closure - baseline
+      d <- d[is.finite(d)]
+      if (length(d) < 2) return(NA_real_)
+      if (test_method == "ttest") {
+        return(stats::t.test(d, conf.level = conf_level)$p.value)
+      }
+      # Sign-flip permutation on the mean of paired differences
+      obs <- mean(d)
+      n <- length(d)
+      signs <- matrix(
+        sample(c(-1, 1), size = B_perm * n, replace = TRUE),
+        nrow = B_perm
+      )
+      perm <- rowMeans(signs * rep(d, each = B_perm))
+      return((sum(abs(perm) >= abs(obs)) + 1) / (B_perm + 1))
+    }
+    # Unpaired
+    if (length(baseline) < 2 || length(closure) < 2) return(NA_real_)
+    if (test_method == "ttest") {
+      # Welch's two-sample t-test (var.equal = FALSE) — does not assume
+      # equal variances between baseline and closure simulations.
+      return(
+        stats::t.test(
+          closure,
+          baseline,
+          var.equal = FALSE,
+          conf.level = conf_level
+        )$p.value
+      )
+    }
+    # Label-shuffle permutation on the difference of means
+    obs <- mean(closure) - mean(baseline)
+    combined <- c(baseline, closure)
+    n_b <- length(baseline)
+    n_total <- length(combined)
+    perm <- replicate(B_perm, {
+      idx <- sample.int(n_total)
+      mean(combined[idx[(n_b + 1):n_total]]) -
+        mean(combined[idx[1:n_b]])
+    })
+    (sum(abs(perm) >= abs(obs)) + 1) / (B_perm + 1)
+  }
+
   test_results <- pct_change_by_sim |>
     dplyr::group_by(run_type, metric) |>
     dplyr::group_modify(
-      ~ {
-        d <- .x$closure - .x$baseline
-        d <- d[is.finite(d)]
-        if (length(d) < 2) {
-          tibble::tibble(p.value = NA_real_)
-        } else {
-          tibble::tibble(
-            p.value = stats::t.test(d, conf.level = conf_level)$p.value
-          )
-        }
-      }
+      ~ tibble::tibble(p.value = run_test(.x$baseline, .x$closure))
     ) |>
     dplyr::ungroup()
 
@@ -8693,6 +8756,8 @@ generate_scenario_summary_slope_plot <- function(
   p_adjust_method = "BY",
   conf_level = 0.95,
   profit_units = "percent",
+  paired = TRUE,
+  test_method = "ttest",
   palette = list(
     positive = list(color = "#bb4949", alpha = 0.45),
     negative = list(color = "#2166AC", alpha = 0.20)
@@ -8702,14 +8767,18 @@ generate_scenario_summary_slope_plot <- function(
   stopifnot(length(run_labels) == 2)
 
   # Delegate to the existing function for all the data work (aggregation,
-  # paired t-tests with the same multiple-testing correction, metric labels).
+  # significance machinery, metric labels). `paired`, `test_method`, and
+  # `p_adjust_method` are forwarded so the slope figure uses the same test
+  # the caller wants.
   base <- generate_scenario_summary_comparison_boxplot(
     loglike_scenarios_outputs_list = loglike_scenarios_outputs_list,
     run_labels = run_labels,
     alpha_sig = alpha_sig,
     p_adjust_method = p_adjust_method,
     conf_level = conf_level,
-    profit_units = profit_units
+    profit_units = profit_units,
+    paired = paired,
+    test_method = test_method
   )
 
   pct_change_by_sim <- base$pct_change_by_sim
@@ -12182,4 +12251,92 @@ generate_fe_significance_bia_boxplot <- function(
     test_results = test_results,
     whale_area_types = whale_area_types
   )
+}
+
+
+# ----------------------------------------------------------------------------
+# Combined change-report table for the Humboldt lease-area vessel group.
+#
+# Pulls the Humboldt row of `which_lease_change_report_table$all_table`
+# (movement closure) and `ncd_which_lease_change_report_table_boxplot$all_table`
+# (no-closure-diffusion closure) and lines them up side-by-side so each
+# metric is shown with both closure values and their % differences vs BAU.
+# ----------------------------------------------------------------------------
+generate_humboldt_combined_change_table <- function(
+  which_lease_change_report_table,
+  ncd_which_lease_change_report_table_boxplot,
+  lease_area = "Humboldt"
+) {
+  # Strip the trailing " (anything)" so the two source tables (one uses
+  # "(%)", the other uses unit suffixes like "(h)", "(km)", "(USD)") can be
+  # joined on a canonical metric key.
+  strip_suffix <- function(x) {
+    sub("\\s*\\([^)]*\\)\\s*$", "", as.character(x))
+  }
+
+  pick_humboldt <- function(tbl) {
+    tbl$all_table |>
+      dplyr::filter(.data$which_lease == lease_area) |>
+      dplyr::select(
+        metric_label = .data$metric,
+        .data$baseline_ci,
+        .data$closure_ci,
+        .data$percent_diff_pm
+      ) |>
+      dplyr::mutate(metric_key = strip_suffix(.data$metric_label))
+  }
+
+  closure <- pick_humboldt(which_lease_change_report_table)
+  ncd <- pick_humboldt(ncd_which_lease_change_report_table_boxplot)
+
+  # Display labels (with units) — order is the requested layout.
+  display_order <- c(
+    "Fishing effort (h)",
+    "Steaming effort (h)",
+    "Total time at sea (h)",
+    "Distance traveled (km)",
+    "Total catch (mt)",
+    "Catch of DTS species (mt)",
+    "Catch of non-DTS species (mt)",
+    "Total revenue (USD)",
+    "Revenue from DTS species (USD)",
+    "Revenue from non-DTS species (USD)",
+    "Net profit (M USD)"
+  )
+  display_lookup <- stats::setNames(display_order, strip_suffix(display_order))
+
+  combined <- dplyr::full_join(
+    closure |>
+      dplyr::select(
+        .data$metric_key,
+        Baseline = .data$baseline_ci,
+        Closure = .data$closure_ci,
+        `Closure difference (%)` = .data$percent_diff_pm
+      ),
+    ncd |>
+      dplyr::select(
+        .data$metric_key,
+        `No closure diffusion` = .data$closure_ci,
+        `No closure diffusion difference (%)` = .data$percent_diff_pm
+      ),
+    by = "metric_key"
+  ) |>
+    dplyr::mutate(
+      Metric = display_lookup[.data$metric_key]
+    ) |>
+    dplyr::filter(!is.na(.data$Metric)) |>
+    dplyr::mutate(
+      Metric = factor(.data$Metric, levels = display_order)
+    ) |>
+    dplyr::arrange(.data$Metric) |>
+    dplyr::select(
+      .data$Metric,
+      .data$Baseline,
+      .data$Closure,
+      `Closure difference (%)`,
+      `No closure diffusion`,
+      `No closure diffusion difference (%)`
+    )
+
+  combined
 }

@@ -647,6 +647,18 @@ list(
     )
   ),
 
+  # Combined change-report table for the Humboldt vessel group: BAU vs the
+  # movement closure and the no-closure-diffusion closure side-by-side.
+  # Exported as CSV inside export_ncdscenario_tables_csv below.
+  tar_target(
+    humboldt_combined_change_table,
+    generate_humboldt_combined_change_table(
+      which_lease_change_report_table,
+      ncd_which_lease_change_report_table_boxplot,
+      lease_area = "Humboldt"
+    )
+  ),
+
   # --------------------------------------------------------------------------
   # Cross-scenario comparisons
   # --------------------------------------------------------------------------
@@ -680,6 +692,9 @@ list(
         )
       ),
       run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
+      paired = FALSE,
+      test_method = "ttest",
+      p_adjust_method = "BY",
       palette = direction_palette
     )
   ),
@@ -972,7 +987,8 @@ list(
             method = ncd_which_lease_change_report_table_boxplot$test_results$method[
               1
             ]
-          )
+          ),
+        "humboldt_combined_change_table" = humboldt_combined_change_table
       ),
       out_dir = here::here("tables", "movement_scenarios")
     )
