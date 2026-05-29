@@ -398,7 +398,8 @@ list(
         targets::tar_read_raw(
           "port_grouping",
           store = analysis_store("data_processing")
-        )
+        ),
+        proportional_effort = TRUE
       ),
       "matched_vmstix_lease_port_reliance",
       out_dir = pipeline_objs_dir

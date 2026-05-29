@@ -717,10 +717,17 @@ compute_lease_revenue_paragraph_numbers <- function(
 # matched VMS/fish-ticket object (rev_all is a " ::: "-delimited string of
 # species-level revenues). Returns fleet-wide pct of revenue from trips inside
 # each lease area, plus the single top-reliance port and vessel.
+#
+# proportional_effort = FALSE (default): a ticket counts its FULL revenue toward
+#   a lease if any fishing ping for that trip falls inside the lease polygon.
+# proportional_effort = TRUE: per ticket × lease, revenue is allocated by the
+#   share of fishing TIME inside that lease (sum of tmdiff_hr for fishing pings
+#   inside the lease / sum of tmdiff_hr for all fishing pings on the trip).
 compute_matched_vmstix_lease_port_reliance <- function(
   matched_vmstix_2011_2023,
   closure_areas_file,
-  port_grouping
+  port_grouping,
+  proportional_effort = FALSE
 ) {
   port_lookup <- port_grouping$port_xwalk_df |>
     dplyr::distinct(.data$portid, .data$portname, .data$primary_port_name)
@@ -753,39 +760,89 @@ compute_matched_vmstix_lease_port_reliance <- function(
       )
     )
 
-  receipts_in_lease <- matched_vmstix_2011_2023 |>
+  fishing_pings <- matched_vmstix_2011_2023 |>
     dplyr::filter(.data$fishingornot == "fish") |>
-    dplyr::select("landingreceiptnum", "latitude", "longitude") |>
+    dplyr::select(
+      "landingreceiptnum",
+      "latitude",
+      "longitude",
+      "tmdiff_hr"
+    )
+
+  fishtime_total <- fishing_pings |>
+    dplyr::group_by(.data$landingreceiptnum) |>
+    dplyr::summarise(
+      fishtime_total = sum(.data$tmdiff_hr, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  pings_in_lease <- fishing_pings |>
     sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
     sf::st_join(lease_areas_sf, join = sf::st_within, left = FALSE) |>
-    sf::st_drop_geometry() |>
-    dplyr::distinct(.data$landingreceiptnum, .data$lease_area)
+    sf::st_drop_geometry()
+
+  # Per-ticket × lease share of fishing TIME inside that lease.
+  ticket_lease_share <- pings_in_lease |>
+    dplyr::group_by(.data$landingreceiptnum, .data$lease_area) |>
+    dplyr::summarise(
+      fishtime_in_lease = sum(.data$tmdiff_hr, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(fishtime_total, by = "landingreceiptnum") |>
+    dplyr::mutate(share = .data$fishtime_in_lease / .data$fishtime_total)
+
+  # Weight applied to each ticket × lease pair when attributing revenue to a
+  # lease: the effort share when proportional_effort = TRUE, else 1 (i.e. the
+  # full ticket revenue counts as long as any ping is inside).
+  ticket_lease_weight <- ticket_lease_share |>
+    dplyr::mutate(
+      weight = if (proportional_effort) .data$share else 1
+    ) |>
+    dplyr::select("landingreceiptnum", "lease_area", "weight")
 
   receipt_meta <- receipt_meta |>
     dplyr::mutate(
       in_lease = .data$landingreceiptnum %in%
-        receipts_in_lease$landingreceiptnum
+        ticket_lease_weight$landingreceiptnum
     )
 
   fleetwide_rev <- sum(receipt_meta$rev, na.rm = TRUE)
 
-  pct_by_lease <- receipts_in_lease |>
+  pct_by_lease <- ticket_lease_weight |>
     dplyr::left_join(
       receipt_meta |> dplyr::select("landingreceiptnum", "rev"),
       by = "landingreceiptnum"
     ) |>
     dplyr::group_by(.data$lease_area) |>
     dplyr::summarise(
-      rev_in_lease = sum(.data$rev, na.rm = TRUE),
+      rev_in_lease = sum(.data$rev * .data$weight, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(pct_fleetwide = 100 * .data$rev_in_lease / fleetwide_rev)
+
+  # Per-ticket attributed revenue across all leases (a ticket with effort in
+  # both leases contributes from both). Used as the "lease_rev" numerator for
+  # port- and vessel-level reliance.
+  ticket_attributed <- ticket_lease_weight |>
+    dplyr::left_join(
+      receipt_meta |> dplyr::select("landingreceiptnum", "rev"),
+      by = "landingreceiptnum"
+    ) |>
+    dplyr::group_by(.data$landingreceiptnum) |>
+    dplyr::summarise(
+      lease_rev = sum(.data$rev * .data$weight, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  receipt_meta <- receipt_meta |>
+    dplyr::left_join(ticket_attributed, by = "landingreceiptnum") |>
+    dplyr::mutate(lease_rev = tidyr::replace_na(.data$lease_rev, 0))
 
   port_reliance <- receipt_meta |>
     dplyr::group_by(.data$portname, .data$primary_port_name) |>
     dplyr::summarise(
       total_rev = sum(.data$rev, na.rm = TRUE),
-      lease_rev = sum(.data$rev[.data$in_lease], na.rm = TRUE),
+      lease_rev = sum(.data$lease_rev, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(pct = 100 * .data$lease_rev / .data$total_rev) |>
@@ -795,7 +852,7 @@ compute_matched_vmstix_lease_port_reliance <- function(
     dplyr::group_by(.data$vesselid, .data$vessel_name) |>
     dplyr::summarise(
       total_rev = sum(.data$rev, na.rm = TRUE),
-      lease_rev = sum(.data$rev[.data$in_lease], na.rm = TRUE),
+      lease_rev = sum(.data$lease_rev, na.rm = TRUE),
       main_port = .data$portname[which.max(
         tabulate(match(.data$portname, unique(.data$portname)))
       )],
