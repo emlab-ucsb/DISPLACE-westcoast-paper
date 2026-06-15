@@ -27,9 +27,9 @@ tar_option_set(
 )
 
 # Parsers that turn raw DISPLACE .dat files into analysis-ready dataframes.
-# Pipeline 01 invokes generate_*_outputs() from functions_paper.R to
+# Pipeline 01 invokes generate_*_outputs() from functions_data_export.R to
 # preprocess loglike/vmslike/popstats outputs once.
-tar_source("r/functions_paper.R")
+tar_source("r/functions_data_export.R")
 
 # ---- Paths into the private analysis project --------------------------------
 
@@ -67,11 +67,16 @@ ncdscenario_run_version <- "california_ncdscenario_paper_2.0"
 # {displace_outputs_main_path}/{run_version}/{scenario} — e.g.
 # generate_abundance_change_comparison — work unchanged.
 data_dir <- here::here("data")
-pipeline_objs_dir <- file.path(data_dir, "pipeline_objects")
-displace_out_dir <- file.path(data_dir, "displace_outputs")
-raw_inputs_dir <- file.path(data_dir, "displace_raw_inputs")
-assessment_dir <- file.path(data_dir, "stock_assessment")
-shp_dir <- file.path(data_dir, "shp")
+# Everything pipeline 01 produces is data derived from the private
+# DISPLACE-california-analysis project, so it is grouped under data/from_analysis/.
+# (data/repo_native/ holds the public assets shipped with the repo —
+# BIA_II_WC/, NE_10m_Land/ — and is not written by this pipeline.)
+from_analysis_dir <- file.path(data_dir, "from_analysis")
+pipeline_objs_dir <- file.path(from_analysis_dir, "pipeline_objects")
+displace_out_dir <- file.path(from_analysis_dir, "displace_outputs")
+raw_inputs_dir <- file.path(from_analysis_dir, "displace_raw_inputs")
+assessment_dir <- file.path(from_analysis_dir, "stock_assessment")
+shp_dir <- file.path(from_analysis_dir, "shp")
 
 for (d in c(
   pipeline_objs_dir,

@@ -14,27 +14,32 @@ DISPLACE-california-paper/
 │   ├── _targets_01_data_export.R    # Pipeline 1: extract data from private project
 │   └── _targets_02_paper.R          # Pipeline 2: produce figures and tables
 ├── r/
-│   ├── functions_paper.R            # All paper figure/table functions (verbatim from source)
+│   ├── functions_paper.R            # Pipeline 2 figure/table functions
+│   ├── functions_data_export.R      # Pipeline 1 raw-input parsers / exporters
 │   └── config.R                     # Package loading and global options
-├── data/
-│   ├── pipeline_objects/            # .rds files exported from other analysis pipelines
-│   ├── displace_outputs/            # DISPLACE simulation outputs (one .rds per run/scenario)
-│   │   ├── loglike_validation.rds            # generate_loglike_validation_output()
-│   │   ├── vmslike_validation.rds            # generate_vmslike_validation_output()
-│   │   ├── popstats_validation.rds           # agg_pop_stats_year_sim only
-│   │   ├── loglike_baseline.rds              # movement run, baseline scenario
-│   │   ├── loglike_closure.rds               # movement run, closure scenario
-│   │   ├── loglike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
-│   │   ├── vmslike_baseline.rds              # movement run, baseline scenario
-│   │   ├── vmslike_closure.rds               # movement run, closure scenario
-│   │   ├── vmslike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
-│   │   ├── popnodes_baseline.rds             # parsed popnodes_inc_simu*.dat (baseline)
-│   │   ├── popnodes_closure.rds              # parsed popnodes_inc_simu*.dat (closure)
-│   │   └── popnodes_ncd_closure.rds          # parsed popnodes_inc_simu*.dat (NCD closure)
-│   ├── displace_raw_inputs/         # Harbour, metier, graph, and population CSVs
-│   ├── stock_assessment/            # Processed stock assessment .Rds files
-│   ├── shp/                         # Lease areas and spatial grid shapefiles
-│   └── NE_10m_Land/                 # Natural Earth land shapefile
+├── data/                            # Two provenance buckets — see "Data policy"
+│   ├── from_analysis/               # Data derived from the private DISPLACE-california-analysis project
+│   │   ├── pipeline_objects/            # .rds files exported from other analysis pipelines
+│   │   ├── displace_outputs/            # DISPLACE simulation outputs (one .rds per run/scenario)
+│   │   │   ├── loglike_validation.rds            # generate_loglike_validation_output()
+│   │   │   ├── vmslike_validation.rds            # generate_vmslike_validation_output()
+│   │   │   ├── popstats_validation.rds           # agg_pop_stats_year_sim only
+│   │   │   ├── loglike_baseline.rds              # movement run, baseline scenario
+│   │   │   ├── loglike_closure.rds               # movement run, closure scenario
+│   │   │   ├── loglike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
+│   │   │   ├── vmslike_baseline.rds              # movement run, baseline scenario
+│   │   │   ├── vmslike_closure.rds               # movement run, closure scenario
+│   │   │   ├── vmslike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
+│   │   │   ├── popnodes_baseline.rds             # parsed popnodes_inc_simu*.dat (baseline)
+│   │   │   ├── popnodes_closure.rds              # parsed popnodes_inc_simu*.dat (closure)
+│   │   │   └── popnodes_ncd_closure.rds          # parsed popnodes_inc_simu*.dat (NCD closure)
+│   │   ├── displace_raw_inputs/         # Harbour, metier, graph, and population CSVs
+│   │   ├── stock_assessment/            # Processed stock assessment .Rds files
+│   │   └── shp/                         # Spatial grid (blocks_shore_eez) + lease shapefiles
+│   └── repo_native/                 # Assets shipped with the repo, not produced by pipeline 01
+│       ├── BIA_II_WC/                   # NOAA Biologically Important Areas (public download)
+│       ├── NE_10m_Land/                 # Natural Earth land shapefile (public download)
+│       └── lease_areas/                 # Lease-area version shapefiles (adjustments figure; placed manually)
 ├── figures/                         # Generated PNGs
 └── tables/                          # Generated CSVs
 ```
@@ -53,7 +58,7 @@ reads from:
   data_processing) — exported as `.rds` files under `data/pipeline_objects/`.
 - The DISPLACE run outputs on shared storage — **parsed** (not copied) by
   `generate_loglike_validation_output()`, `generate_vmslike_scenarios_outputs()`,
-  `read_popnodes_outputs()`, etc. from `r/functions_paper.R`. One `.rds`
+  `read_popnodes_outputs()`, etc. from `r/functions_data_export.R`. One `.rds`
   file is written per (run, scenario) under `data/displace_outputs/`. No
   raw `.dat` files are kept in this repo.
 - Harbour, metier, graph, and population raw input files — copied to
@@ -62,14 +67,64 @@ reads from:
 - Lease area and fishing block shapefiles — copied to `data/shp/`.
 
 **This pipeline cannot be run by external readers** — it depends on the
-private analysis project and shared storage paths. `data/` is gitignored;
-the `.rds` files it produces are distributed to external reviewers
-out-of-band so pipeline 02 can run independently.
+private analysis project and shared storage paths. Everything it produces
+lands in `data/`; see "Data policy" below for what travels with the repo.
 
 ### Pipeline 2 — `02_paper` (public)
 
 Reads every input from `data/` and produces the paper's figures and tables.
 This is the pipeline an external reader runs to reproduce the paper.
+
+## Data policy
+
+Nothing in `data/` is *generated by this repo at run time* — pipeline 02 only
+**reads** from `data/` (it writes to `figures/` and `tables/`). `data/` is
+organised into two buckets by **provenance**:
+
+- **`data/from_analysis/`** — data **produced by pipeline 01** from the private
+  `DISPLACE-california-analysis` project: serialized from that project's targets
+  stores and the confidential DISPLACE inputs/outputs on shared storage. Wiping
+  this directory and rerunning pipeline 01 regenerates all of it.
+- **`data/repo_native/`** — assets that ship with the repo and are **not**
+  produced by pipeline 01: the public basemaps (`NE_10m_Land/`, `BIA_II_WC/`,
+  downloaded from public sources) and the hand-assembled lease-area versions
+  (`lease_areas/`). These must be kept under version control — a pipeline 01
+  rerun will not recreate them.
+
+A second, orthogonal concern is **what can travel in git**: GitHub rejects
+files > 100 MB, which only affects `from_analysis/displace_outputs/`.
+
+| Path | Size | Origin | In git? |
+|---|---|---|---|
+| `from_analysis/pipeline_objects/` | ~40 MB | Pipeline 01 export (analysis stores) | ✅ commit |
+| `from_analysis/shp/` | ~36 MB | Pipeline 01 (lease + grid shapefiles) | ✅ commit |
+| `from_analysis/stock_assessment/` | ~20 MB | Pipeline 01 (processed `.Rds`) | ✅ commit |
+| `from_analysis/displace_raw_inputs/` | ~1 MB | Pipeline 01 (`.dat` graph/metier/harbour) | ✅ commit |
+| `repo_native/BIA_II_WC/` | ~8 MB | Public — NOAA Biologically Important Areas | ✅ commit |
+| `repo_native/NE_10m_Land/` | ~7 MB | Public — Natural Earth | ✅ commit |
+| `repo_native/lease_areas/` | ~32 KB | Lease-area versions (hand-assembled, not from pipeline 01) | ✅ commit |
+| `from_analysis/displace_outputs/` | **~2.1 GB** | Pipeline 01 (`loglike_*`, `vmslike_*`, `popnodes_*`) | ❌ **not in git** |
+
+**Committed (~110 MB total).** The seven small/medium directories are safe to
+track and make pipeline 02 runnable from a clone for everything except the
+heavy simulation outputs.
+
+**Not committed — `data/from_analysis/displace_outputs/` (~2.1 GB).** Eight of
+its twelve `.rds` files exceed GitHub's 100 MB hard limit (the four `vmslike_*`
+files are ~400 MB each), so this directory stays out of git. It is obtained
+separately: contact the authors / download from the project's data archive and
+place the twelve `.rds` files directly under
+`data/from_analysis/displace_outputs/`. The expected file names are listed in
+the repository-structure tree above.
+
+> Note: everything in `repo_native/` (the public basemaps and the
+> hand-assembled `lease_areas/`) is **not** recreated by pipeline 01, so keep it
+> under version control rather than relying on a re-run to regenerate it.
+
+> The current `.gitignore` excludes the **entire** `data/` directory. To adopt
+> this policy, narrow that rule so only `data/from_analysis/displace_outputs/`
+> is ignored, then track the seven committed directories. This README documents
+> the intent; no git changes have been made.
 
 ## Reproducing the paper
 

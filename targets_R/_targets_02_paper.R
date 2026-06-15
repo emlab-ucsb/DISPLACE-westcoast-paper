@@ -44,30 +44,26 @@ list(
   # --------------------------------------------------------------------------
   tar_target(
     name = closure_areas_file,
-    command = here::here("data", "shp", "ca_lease_areas_2024.shp"),
+    command = here::here("data", "from_analysis", "shp", "ca_lease_areas_2024.shp"),
     format = "file"
   ),
   tar_target(
     name = spatial_grid_path,
-    command = here::here("data", "shp", "blocks_shore_eez.shp"),
+    command = here::here("data", "from_analysis", "shp", "blocks_shore_eez.shp"),
     format = "file"
   ),
   tar_target(
     name = land_map_file,
-    command = here::here("data", "NE_10m_Land", "ne_10m_land.shp"),
+    command = here::here("data", "repo_native", "NE_10m_Land", "ne_10m_land.shp"),
     format = "file"
   ),
   tar_target(
-    name = displace_outputs_main_path,
-    command = here::here("data", "displace_outputs")
-  ),
-  tar_target(
     name = displace_raw_inputs_path,
-    command = here::here("data", "displace_raw_inputs"),
+    command = here::here("data", "from_analysis", "displace_raw_inputs"),
   ),
   tar_target(
     name = stock_assessment_data_folder,
-    command = here::here("data", "stock_assessment"),
+    command = here::here("data", "from_analysis", "stock_assessment"),
   ),
 
   # --------------------------------------------------------------------------
@@ -80,96 +76,72 @@ list(
   # --------------------------------------------------------------------------
   tar_target(
     general_directories_file,
-    here::here("data", "pipeline_objects", "general_directories.rds"),
-    format = "file"
-  ),
-  tar_target(
-    updated_implicit_sp_inputs_file,
-    here::here("data", "pipeline_objects", "updated_implicit_sp_inputs.rds"),
-    format = "file"
-  ),
-  tar_target(
-    pop_names_file,
-    here::here("data", "pipeline_objects", "pop_names.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "general_directories.rds"),
     format = "file"
   ),
   tar_target(
     pop_prop_ca_file,
-    here::here("data", "pipeline_objects", "pop_prop_ca.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "pop_prop_ca.rds"),
     format = "file"
   ),
   tar_target(
     species_distribution_file,
-    here::here("data", "pipeline_objects", "species_distribution.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "species_distribution.rds"),
     format = "file"
   ),
   # filtered_vmstix_data is confidential and is NOT bundled. Pipeline 01
   # exports the small aggregated summaries below (obs_*) which are what the
   # validation figures/tables actually consume.
   tar_target(
-    vessels_id_mapping_file,
-    here::here("data", "pipeline_objects", "vessels_id_mapping.rds"),
-    format = "file"
-  ),
-  tar_target(
     obs_validation_metrics_file,
-    here::here("data", "pipeline_objects", "obs_validation_metrics.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "obs_validation_metrics.rds"),
     format = "file"
   ),
   tar_target(
     obs_lease_fe_file,
-    here::here("data", "pipeline_objects", "obs_lease_fe.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "obs_lease_fe.rds"),
     format = "file"
   ),
   tar_target(
     obs_effort_by_VesselId_file,
-    here::here("data", "pipeline_objects", "obs_effort_by_VesselId.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "obs_effort_by_VesselId.rds"),
     format = "file"
   ),
   tar_target(
     obs_landings_by_VesselId_file,
-    here::here("data", "pipeline_objects", "obs_landings_by_VesselId.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "obs_landings_by_VesselId.rds"),
     format = "file"
   ),
   tar_target(
     obs_landings_by_species_file,
-    here::here("data", "pipeline_objects", "obs_landings_by_species.rds"),
-    format = "file"
-  ),
-  tar_target(
-    vessels_specifications_file,
-    here::here("data", "pipeline_objects", "vessels_specifications.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "obs_landings_by_species.rds"),
     format = "file"
   ),
   tar_target(
     vms_cumtime_leaseblock_vessel_file,
-    here::here("data", "pipeline_objects", "vms_cumtime_leaseblock_vessel.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "vms_cumtime_leaseblock_vessel.rds"),
     format = "file"
   ),
   tar_target(
     mask_3rule_file,
-    here::here("data", "pipeline_objects", "mask_3rule.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "mask_3rule.rds"),
     format = "file"
   ),
   tar_target(
     generate_harbors_oi_file,
-    here::here("data", "pipeline_objects", "generate_harbors_oi.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "generate_harbors_oi.rds"),
     format = "file"
   ),
   tar_target(
     dis_grap_shp_file,
-    here::here("data", "pipeline_objects", "dis_grap_shp.rds"),
-    format = "file"
-  ),
-  tar_target(
-    analysis_time_range_file,
-    here::here("data", "pipeline_objects", "analysis_time_range.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "dis_grap_shp.rds"),
     format = "file"
   ),
   tar_target(
     fishing_within_leases_assessment_file,
     here::here(
       "data",
+      "from_analysis",
       "pipeline_objects",
       "fishing_within_leases_assessment.rds"
     ),
@@ -177,7 +149,7 @@ list(
   ),
   tar_target(
     port_grouping_file,
-    here::here("data", "pipeline_objects", "port_grouping.rds"),
+    here::here("data", "from_analysis", "pipeline_objects", "port_grouping.rds"),
     format = "file"
   ),
 
@@ -190,7 +162,7 @@ list(
       # create_study_area_figure reads GRAPH/{coord2,graph2}.dat from
       # main.path.param.gis. Point that at our local data/displace_raw_inputs/.
       gd <- readRDS(general_directories_file)
-      gd$main.path.param.gis <- here::here("data", "displace_raw_inputs")
+      gd$main.path.param.gis <- here::here("data", "from_analysis", "displace_raw_inputs")
       gd
     }
   ),
@@ -200,7 +172,7 @@ list(
   # --------------------------------------------------------------------------
   tar_target(
     lease_area_versions_file,
-    here::here("data", "lease_areas", "lease_area_versions.shp"),
+    here::here("data", "repo_native", "lease_areas", "lease_area_versions.shp"),
     format = "file"
   ),
   tar_target(
@@ -216,26 +188,17 @@ list(
   # --------------------------------------------------------------------------
   # Validation run
   # --------------------------------------------------------------------------
-  tar_target(
-    general_directories_validation,
-    {
-      gd <- readRDS(general_directories_file)
-      gd$application <- "california_validation_paper_2.38"
-      gd$main.path.ibm <- here::here("data", "displace_raw_inputs")
-      gd
-    }
-  ),
   # Preprocessed validation outputs (produced by pipeline 01).
   # Each consumer reads the .rds at its call site so the targets store
   # never holds a duplicate copy of the dataframe.
   tar_target(
     loglike_validation_output_file,
-    here::here("data", "displace_outputs", "loglike_validation.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "loglike_validation.rds"),
     format = "file"
   ),
   tar_target(
     vmslike_validation_output_file,
-    here::here("data", "displace_outputs", "vmslike_validation.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "vmslike_validation.rds"),
     format = "file"
   ),
 
@@ -313,7 +276,7 @@ list(
   # downstream use), so no element accessor is needed.
   tar_target(
     popstats_validation_file,
-    here::here("data", "displace_outputs", "popstats_validation.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "popstats_validation.rds"),
     format = "file"
   ),
   tar_target(
@@ -328,44 +291,39 @@ list(
   # --------------------------------------------------------------------------
   # Scenarios (movement diffusion)
   # --------------------------------------------------------------------------
-  tar_target(scenarios, c("baseline", "closure")),
-  tar_target(
-    scenario_run_version,
-    "california_scenario_paper_2.0"
-  ),
   # Preprocessed scenario outputs (produced by pipeline 01). Each .rds holds
   # a single dataframe — one per (run, scenario). The movement-diffusion and
   # no-closure-diffusion runs share a baseline, so vmslike_baseline /
   # loglike_baseline are reused across both scenario blocks below.
   tar_target(
     vmslike_baseline_file,
-    here::here("data", "displace_outputs", "vmslike_baseline.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "vmslike_baseline.rds"),
     format = "file"
   ),
   tar_target(
     vmslike_closure_file,
-    here::here("data", "displace_outputs", "vmslike_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "vmslike_closure.rds"),
     format = "file"
   ),
   tar_target(
     loglike_baseline_file,
-    here::here("data", "displace_outputs", "loglike_baseline.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "loglike_baseline.rds"),
     format = "file"
   ),
   tar_target(
     loglike_closure_file,
-    here::here("data", "displace_outputs", "loglike_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "loglike_closure.rds"),
     format = "file"
   ),
   tar_target(
     names_harbours_file,
-    here::here("data", "displace_raw_inputs", "names_harbours.dat"),
+    here::here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names,
     read.table(
-      here::here("data", "displace_raw_inputs", "metier_names.dat"),
+      here::here("data", "from_analysis", "displace_raw_inputs", "metier_names.dat"),
       header = TRUE
     )
   ),
@@ -512,32 +470,29 @@ list(
   # --------------------------------------------------------------------------
   # No-closure-diffusion (NCD) scenarios
   # --------------------------------------------------------------------------
-  tar_target(ncdscenarios, c("baseline", "closure")),
-  tar_target(ncdscenario_run_version, "california_ncdscenario_paper_2.0"),
-
   # Preprocessed NCD scenario outputs (produced by pipeline 01). The
   # baseline run is shared with the movement-diffusion scenarios, so we
   # reuse vmslike_baseline_file / loglike_baseline_file from above and only
   # need new file targets for the NCD closure.
   tar_target(
     vmslike_ncd_closure_file,
-    here::here("data", "displace_outputs", "vmslike_ncd_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "vmslike_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
     loglike_ncd_closure_file,
-    here::here("data", "displace_outputs", "loglike_ncd_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "loglike_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
     names_harbours_file_ncdscenario,
-    here::here("data", "displace_raw_inputs", "names_harbours.dat"),
+    here::here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names_ncdscenario,
     read.table(
-      here::here("data", "displace_raw_inputs", "metier_names.dat"),
+      here::here("data", "from_analysis", "displace_raw_inputs", "metier_names.dat"),
       header = TRUE
     )
   ),
@@ -663,22 +618,6 @@ list(
   # Cross-scenario comparisons
   # --------------------------------------------------------------------------
   tar_target(
-    scenario_summary_comparison_boxplot,
-    generate_scenario_summary_comparison_boxplot(
-      list(
-        list(
-          baseline = readRDS(loglike_baseline_file),
-          closure = readRDS(loglike_closure_file)
-        ),
-        list(
-          baseline = readRDS(loglike_baseline_file),
-          closure = readRDS(loglike_ncd_closure_file)
-        )
-      ),
-      run_labels = c("Movement", "No-closure-difussion")
-    )
-  ),
-  tar_target(
     scenario_summary_slope_plot,
     generate_scenario_summary_slope_plot(
       list(
@@ -708,36 +647,22 @@ list(
     )
   ),
 
-  tar_target(
-    closure_vs_closure_comparison_boxplot,
-    generate_closure_vs_closure_comparison_boxplot(
-      loglike_reference_closure = list(
-        closure = readRDS(loglike_closure_file)
-      ),
-      loglike_contrast_closure = list(
-        closure = readRDS(loglike_ncd_closure_file)
-      ),
-      reference_label = "Movement closure",
-      contrast_label = "No-closure-difussion closure"
-    )
-  ),
-
   # Popnodes — pre-parsed by pipeline 01 into one .rds per (run, scenario).
   # The movement and no-closure-diffusion runs share a baseline, so we
   # only have three files (baseline + two closures).
   tar_target(
     popnodes_baseline_file,
-    here::here("data", "displace_outputs", "popnodes_baseline.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "popnodes_baseline.rds"),
     format = "file"
   ),
   tar_target(
     popnodes_closure_file,
-    here::here("data", "displace_outputs", "popnodes_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "popnodes_closure.rds"),
     format = "file"
   ),
   tar_target(
     popnodes_ncd_closure_file,
-    here::here("data", "displace_outputs", "popnodes_ncd_closure.rds"),
+    here::here("data", "from_analysis", "displace_outputs", "popnodes_ncd_closure.rds"),
     format = "file"
   ),
   tar_target(
@@ -880,18 +805,6 @@ list(
           h = 12
         ),
         list(
-          file = "fig-comparison_boxplot_scenario_vs_ncdscenario.png",
-          plot = scenario_summary_comparison_boxplot$change_plot,
-          w = 10,
-          h = 6
-        ),
-        list(
-          file = "fig-comparison_boxplot_closure_vs_ncdclosure.png",
-          plot = closure_vs_closure_comparison_boxplot$change_plot,
-          w = 10,
-          h = 4
-        ),
-        list(
           file = "fig-comparison_slope_scenario_vs_ncdscenario.png",
           plot = scenario_summary_slope_plot$slope_plot,
           w = 8,
@@ -1004,73 +917,12 @@ list(
     )
   ),
 
-  ## Testing diagregated data
-
-  tar_target(
-    leaseblock_vmslike_fe_by_harbour_baseline,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_baseline_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "harbour" # Options: metier, harbour, lease_vessel
-    )
-  ),
-
-  tar_target(
-    leaseblock_vmslike_fe_by_harbour_closure,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_closure_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "harbour" # Options: metier, harbour, lease_vessel
-    )
-  ),
-
-  tar_target(
-    fe_harbour_comparison_report_maps,
-    generate_fe_comparison_report_maps(
-      leaseblock_vmslike_fe_by_harbour_closure,
-      leaseblock_vmslike_fe_by_harbour_baseline,
-      closure_areas_file,
-      readRDS(mask_3rule_file),
-      rule_3 = TRUE,
-      break_type = "quantile",
-      grouping_by = "harbour"
-    )
-  ),
-
-  ## Metier entanglement analysis
-
-  tar_target(
-    leaseblock_vmslike_fe_by_metier_baseline,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_baseline_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "baseline",
-      grouping_by = "metier" # Options: metier, harbour, lease_vessel
-    )
-  ),
-
-  tar_target(
-    leaseblock_vmslike_fe_by_metier_closure,
-    calculate_leaseblock_vmslike_fe_by_grouping(
-      readRDS(vmslike_closure_file),
-      loglike_by_metier_scenarios_outputs,
-      spatial_grid_path,
-      scenario = "closure",
-      grouping_by = "metier" # Options: metier, harbour, lease_vessel
-    )
-  ),
-
   ## Whale Feeding BIA (Area_Type == "Feeding", ImportScor == 3) significance
   ## analysis for dts_trap
 
   tar_target(
     bia_shapefile,
-    here::here("data", "BIA_II_WC", "WC_WGS84.shp"),
+    here::here("data", "repo_native", "BIA_II_WC", "WC_WGS84.shp"),
     format = "file"
   ),
 

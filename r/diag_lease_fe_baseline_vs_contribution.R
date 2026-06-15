@@ -11,15 +11,15 @@ library(dplyr)
 library(sf)
 library(here)
 
-vmslike_baseline <- readRDS(here("data", "displace_outputs", "vmslike_baseline.rds"))
-loglike_baseline <- readRDS(here("data", "displace_outputs", "loglike_baseline.rds"))
+vmslike_baseline <- readRDS(here("data", "from_analysis", "displace_outputs", "vmslike_baseline.rds"))
+loglike_baseline <- readRDS(here("data", "from_analysis", "displace_outputs", "loglike_baseline.rds"))
 
 names_harbours <- read.table(
-  here("data", "displace_raw_inputs", "names_harbours.dat"), header = TRUE
+  here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"), header = TRUE
 ) |> dplyr::rename(idx_node = node, harbour = name)
 
 closure_areas_sf <- sf::st_read(
-  here("data", "shp", "ca_lease_areas_2024.shp"), quiet = TRUE
+  here("data", "from_analysis", "shp", "ca_lease_areas_2024.shp"), quiet = TRUE
 ) |>
   dplyr::mutate(
     lease_area = dplyr::if_else(PROTRACT_1 == "Crescent City", "Humboldt", "Morro Bay")

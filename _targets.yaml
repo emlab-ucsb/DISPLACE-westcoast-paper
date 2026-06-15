@@ -5,4 +5,4 @@
   script: targets_R/_targets_02_paper.R
   store: _targets/02_paper
 main:
-  inherits: 01_data_export
+  inherits: 02_paper
