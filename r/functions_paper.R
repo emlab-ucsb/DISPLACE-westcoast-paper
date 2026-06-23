@@ -2494,7 +2494,7 @@ generate_scenario_diff_maps <- function(
       dplyr::summarise(tdiff_h = mean(fe, na.rm = TRUE), .groups = "drop") |>
       dplyr::filter(tdiff_h > 0) |>
       dplyr::mutate(
-        tdiff_h = tdiff_h / 13,
+        tdiff_h = tdiff_h / 10,
         scenario = scenario_label
       )
     dplyr::left_join(vals, geom_lookup, by = "Index") |>
