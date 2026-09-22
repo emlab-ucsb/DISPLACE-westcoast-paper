@@ -1,0 +1,61 @@
+metier,metric,mean_baseline,mean_closure,pct_of_means,direction
+DTS trawl,Fishing effort (%),70956.3679,71079.5282,0.17357187754251327,positive
+DTS trawl,Steaming effort (%),25032.8,24445.52,-2.346041992905304,negative
+DTS trawl,Total time at sea (%),95989.1679,95525.0482,-0.4835125776728352,negative
+DTS trawl,Distance traveled (%),334236.3004,326386.2151,-2.3486632931867013,negative
+DTS trawl,Total catch (%),25447.48612208,24900.66542528,-2.1488201002516387,negative
+DTS trawl,Total revenue (%),126962643.944,124539456.2202,-1.9085832245812477,negative
+DTS trawl,Catch of DTS species (%),13293.24564976,12792.55384083,-3.766512875198687,negative
+DTS trawl,Revenue from DTS species (%),50051649.251099996,47903003.431,-4.292857183028336,negative
+DTS trawl,Catch of non-DTS species (%),12154.24047232,12108.11158445,-0.37952916905876116,negative
+DTS trawl,Revenue from non-DTS species (%),76910994.6929,76636452.7892,-0.3569605422426726,negative
+DTS trawl,Net profit (%),60071751.8283,59601317.3969,-0.7831208797516337,negative
+DTS trawl,Net profit (M USD),60071751.8283,59601317.3969,-0.4704344314000011,negative
+Non-DTS trawl,Fishing effort (%),42934.2351,43882.8736,2.2095153152035563,positive
+Non-DTS trawl,Steaming effort (%),18633.58,18871.02,1.274258623409987,positive
+Non-DTS trawl,Total time at sea (%),61567.8151,62753.8936,1.9264586506335244,positive
+Non-DTS trawl,Distance traveled (%),257778.5497,261232.5369,1.3399048152065862,positive
+Non-DTS trawl,Total catch (%),14137.68844866,14286.28566996,1.0510715513333073,positive
+Non-DTS trawl,Total revenue (%),74426708.1171,75120647.4696,0.9323794778188902,positive
+Non-DTS trawl,Catch of DTS species (%),6619.2993992,6627.64219378,0.12603742597000164,positive
+Non-DTS trawl,Revenue from DTS species (%),25901590.5583,25778930.3984,-0.47356226878774743,negative
+Non-DTS trawl,Catch of non-DTS species (%),7518.38904946,7658.64347618,1.8654850899219388,positive
+Non-DTS trawl,Revenue from non-DTS species (%),48525117.5588,49341717.0712,1.6828388131373244,positive
+Non-DTS trawl,Net profit (%),57519758.3348,57158709.1352,-0.6276959605749213,negative
+Non-DTS trawl,Net profit (M USD),57519758.3348,57158709.1352,-0.3610491995999962,negative
+DTS trap,Fishing effort (%),30833.2806,30542.772,-0.94219166545644,negative
+DTS trap,Steaming effort (%),34927.78,34577.06,-1.0041290915139787,negative
+DTS trap,Total time at sea (%),65761.0606,65119.832,-0.9750885921690791,negative
+DTS trap,Distance traveled (%),433087.0303,428304.09010000003,-1.1043831528934969,negative
+DTS trap,Total catch (%),2598.31509266,2557.37693,-1.5755657493445172,negative
+DTS trap,Total revenue (%),19801572.0571,19485410.403500002,-1.5966492594038144,negative
+DTS trap,Catch of DTS species (%),2232.09539417,2195.32088043,-1.6475332477299554,negative
+DTS trap,Revenue from DTS species (%),17193384.2883,16907128.5757,-1.6649177834918492,negative
+DTS trap,Catch of non-DTS species (%),366.21969849000004,362.0560495699999,-1.1369265326708853,negative
+DTS trap,Revenue from non-DTS species (%),2608187.7688,2578281.8278,-1.1466176384133386,negative
+DTS trap,Net profit (%),-16703900.6342,-16906422.5553,-1.2124229276445355,negative
+DTS trap,Net profit (M USD),-16703900.6342,-16906422.5553,-0.20252192110000178,negative
+DTS longline,Fishing effort (%),165984.0122,165983.1288,-5.322199338856113e-4,negative
+DTS longline,Steaming effort (%),208426.58,207607.9,-0.39279059321512305,negative
+DTS longline,Total time at sea (%),374410.5922,373591.0288,-0.2188942880019415,negative
+DTS longline,Distance traveled (%),3646108.3804,3632390.8851,-0.3762229168430582,negative
+DTS longline,Total catch (%),8316.963589910001,8311.17923835,-0.06954883831665529,negative
+DTS longline,Total revenue (%),65669251.536299996,65604950.8491,-0.09791597390820181,negative
+DTS longline,Catch of DTS species (%),6618.491361310001,6609.36220471,-0.13793410161970748,negative
+DTS longline,Revenue from DTS species (%),53775176.8399,53689159.9512,-0.1599564962028694,negative
+DTS longline,Catch of non-DTS species (%),1698.4722285999999,1701.81703364,0.1969302166781516,positive
+DTS longline,Revenue from non-DTS species (%),11894074.6964,11915790.897899998,0.18257999932160718,positive
+DTS longline,Net profit (%),-35623116.0899,-35714347.7538,-0.25610242425103774,negative
+DTS longline,Net profit (M USD),-35623116.0899,-35714347.7538,-0.09123166389999539,negative
+Non-DTS other,Fishing effort (%),82326.746,82855.5744,0.6423530938536044,positive
+Non-DTS other,Steaming effort (%),77677.56,78280.58,0.7763117173093543,positive
+Non-DTS other,Total time at sea (%),160004.306,161136.1544,0.7073862124685494,positive
+Non-DTS other,Distance traveled (%),1125262.2446,1134648.7508,0.8341616583196205,positive
+Non-DTS other,Total catch (%),10184.66852237,10198.18489143,0.13271290106607142,positive
+Non-DTS other,Total revenue (%),57130867.0483,57426235.0906,0.517002554941602,positive
+Non-DTS other,Catch of DTS species (%),5795.3258894400005,5778.17810815,-0.29588985360161035,negative
+Non-DTS other,Revenue from DTS species (%),29031455.5538,29134606.3607,0.3553070451767158,positive
+Non-DTS other,Catch of non-DTS species (%),4389.34263293,4420.00678328,0.6986046183760877,positive
+Non-DTS other,Revenue from non-DTS species (%),28099411.4945,28291628.7299,0.6840614275413637,positive
+Non-DTS other,Net profit (%),3598570.7283,3800618.4392999997,5.614665550715713,positive
+Non-DTS other,Net profit (M USD),3598570.7283,3800618.4392999997,0.20204771099999966,positive

@@ -1,0 +1,6 @@
+grouping,axis_order
+metier,DTS trawl
+metier,Non-DTS trawl
+metier,DTS trap
+metier,DTS longline
+metier,Non-DTS other
