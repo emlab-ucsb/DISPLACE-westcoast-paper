@@ -56,3 +56,7 @@ _targets/
 # Additional ignores
 data/
 *.zip
+
+# Link to this machine's copy of the Nextcloud DISPLACE_owf_westcoast folder
+# (r/config.R)
+/shared

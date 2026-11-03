@@ -20,6 +20,39 @@ tar_option_set(
 tar_source("r/functions_paper.R")
 tar_source("r/config.R")
 
+# ---- DISPLACE outputs --------------------------------------------------------
+# Parsed by the analysis repo (DISPLACE-westcoast-analysis, model-outputs
+# pipeline: targets_R/_targets_model_outputs.R) into Nextcloud
+# displace_processed_outputs/<app>/<scenario>/, one folder per run and
+# scenario, each with <type>_<suffix>.rds and manifest_<suffix>.csv. Every
+# replicate was checked complete before parsing, so nothing is dropped here.
+# displace_processed_outputs_dir (r/config.R) reaches it through the "shared"
+# link; relative, so the store is valid on every machine.
+processed_output <- function(app, scenario, file) {
+  file.path(displace_processed_outputs_dir, app, scenario, file)
+}
+
+# Check the manifests of the exported runs: each listed file is there with
+# the recorded size, every run has the same replicates and DISPLACE build.
+# Returns the manifests, stacked.
+check_processed_outputs <- function(manifest_files) {
+  m <- do.call(rbind, lapply(manifest_files, function(f) {
+    x <- utils::read.csv(f, stringsAsFactors = FALSE)
+    x$path <- file.path(dirname(f), x$file)
+    x
+  }))
+  size <- file.size(m$path)
+  bad <- m$file[is.na(size) | size != m$bytes]
+  if (length(bad)) {
+    stop("Processed outputs missing or not as in their manifest: ",
+         paste(bad, collapse = ", "), call. = FALSE)
+  }
+  if (length(unique(m$replicates)) != 1 || length(unique(m$displace_sha)) != 1) {
+    stop("The runs differ in replicates or DISPLACE build", call. = FALSE)
+  }
+  m
+}
+
 # ---- Pipeline --------------------------------------------------------------
 
 list(
@@ -188,17 +221,50 @@ list(
   # --------------------------------------------------------------------------
   # Validation run
   # --------------------------------------------------------------------------
-  # Preprocessed validation outputs (produced by pipeline 01).
-  # Each consumer reads the .rds at its call site so the targets store
-  # never holds a duplicate copy of the dataframe.
+  # Manifests of the processed outputs (see processed_output() above), and
+  # their check. The .rds file targets below track the files themselves.
+  tar_target(
+    manifest_validation_file,
+    processed_output("westcoast_validation", "baseline", "manifest_validation.csv"),
+    format = "file"
+  ),
+  tar_target(
+    manifest_baseline_file,
+    processed_output("westcoast_scenario", "baseline", "manifest_baseline.csv"),
+    format = "file"
+  ),
+  tar_target(
+    manifest_closure_file,
+    processed_output("westcoast_scenario", "closure", "manifest_closure.csv"),
+    format = "file"
+  ),
+  tar_target(
+    manifest_nodiff_closure_file,
+    processed_output(
+      "westcoast_scenario_nodiff", "closure", "manifest_nodiff_closure.csv"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    processed_outputs_manifest,
+    check_processed_outputs(c(
+      manifest_validation_file,
+      manifest_baseline_file,
+      manifest_closure_file,
+      manifest_nodiff_closure_file
+    ))
+  ),
+
+  # Validation outputs. Each consumer reads the .rds at its call site so the
+  # targets store never holds a duplicate copy of the dataframe.
   tar_target(
     loglike_validation_output_file,
-    here::here("data", "from_analysis", "displace_outputs", "loglike_validation.rds"),
+    processed_output("westcoast_validation", "baseline", "loglike_validation.rds"),
     format = "file"
   ),
   tar_target(
     vmslike_validation_output_file,
-    here::here("data", "from_analysis", "displace_outputs", "vmslike_validation.rds"),
+    processed_output("westcoast_validation", "baseline", "vmslike_validation.rds"),
     format = "file"
   ),
 
@@ -272,11 +338,11 @@ list(
   ),
 
   ## SSB fit ----
-  # popstats_validation.rds holds only agg_pop_stats_year_sim (the sole
-  # downstream use), so no element accessor is needed.
+  # popstats_validation.rds: SSB (t) by year and species, mean of the
+  # replicates.
   tar_target(
     popstats_validation_file,
-    here::here("data", "from_analysis", "displace_outputs", "popstats_validation.rds"),
+    processed_output("westcoast_validation", "baseline", "popstats_validation.rds"),
     format = "file"
   ),
   tar_target(
@@ -291,28 +357,28 @@ list(
   # --------------------------------------------------------------------------
   # Scenarios (movement diffusion)
   # --------------------------------------------------------------------------
-  # Preprocessed scenario outputs (produced by pipeline 01). Each .rds holds
-  # a single dataframe — one per (run, scenario). The movement-diffusion and
-  # no-closure-diffusion runs share a baseline, so vmslike_baseline /
+  # Scenario outputs: one dataframe per .rds, one .rds per (run, scenario).
+  # The no-closure-diffusion run has no baseline of its own: its closure is
+  # compared with the scenario run's baseline, so vmslike_baseline /
   # loglike_baseline are reused across both scenario blocks below.
   tar_target(
     vmslike_baseline_file,
-    here::here("data", "from_analysis", "displace_outputs", "vmslike_baseline.rds"),
+    processed_output("westcoast_scenario", "baseline", "vmslike_baseline.rds"),
     format = "file"
   ),
   tar_target(
     vmslike_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "vmslike_closure.rds"),
+    processed_output("westcoast_scenario", "closure", "vmslike_closure.rds"),
     format = "file"
   ),
   tar_target(
     loglike_baseline_file,
-    here::here("data", "from_analysis", "displace_outputs", "loglike_baseline.rds"),
+    processed_output("westcoast_scenario", "baseline", "loglike_baseline.rds"),
     format = "file"
   ),
   tar_target(
     loglike_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "loglike_closure.rds"),
+    processed_output("westcoast_scenario", "closure", "loglike_closure.rds"),
     format = "file"
   ),
   tar_target(
@@ -468,29 +534,32 @@ list(
   ),
 
   # --------------------------------------------------------------------------
-  # No-closure-diffusion (NCD) scenarios
+  # No-closure-diffusion (nodiff) scenarios
   # --------------------------------------------------------------------------
-  # Preprocessed NCD scenario outputs (produced by pipeline 01). The
-  # baseline run is shared with the movement-diffusion scenarios, so we
-  # reuse vmslike_baseline_file / loglike_baseline_file from above and only
-  # need new file targets for the NCD closure.
+  # The no-closure-diffusion run has no baseline of its own: we reuse
+  # vmslike_baseline_file / loglike_baseline_file from above and only need
+  # file targets for its closure.
   tar_target(
-    vmslike_ncd_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "vmslike_ncd_closure.rds"),
+    vmslike_nodiff_closure_file,
+    processed_output(
+      "westcoast_scenario_nodiff", "closure", "vmslike_nodiff_closure.rds"
+    ),
     format = "file"
   ),
   tar_target(
-    loglike_ncd_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "loglike_ncd_closure.rds"),
+    loglike_nodiff_closure_file,
+    processed_output(
+      "westcoast_scenario_nodiff", "closure", "loglike_nodiff_closure.rds"
+    ),
     format = "file"
   ),
   tar_target(
-    names_harbours_file_ncdscenario,
+    names_harbours_file_nodiff_scenario,
     here::here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
-    metiers_names_ncdscenario,
+    metiers_names_nodiff_scenario,
     read.table(
       here::here("data", "from_analysis", "displace_raw_inputs", "metier_names.dat"),
       header = TRUE
@@ -498,48 +567,48 @@ list(
   ),
 
   tar_target(
-    vessels_fishing_in_closures_ncdscenario,
+    vessels_fishing_in_closures_nodiff_scenario,
     select_vessels_fishing_in_closures(
       list(
         baseline = readRDS(vmslike_baseline_file),
-        closure = readRDS(vmslike_ncd_closure_file)
+        closure = readRDS(vmslike_nodiff_closure_file)
       ),
       closure_areas_file
     )
   ),
   tar_target(
-    loglike_by_metier_ncdscenarios_outputs,
+    loglike_by_metier_nodiff_scenarios_outputs,
     generate_metier_disagregated_loglike_scenarios_outputs(
       list(
         baseline = readRDS(loglike_baseline_file),
-        closure = readRDS(loglike_ncd_closure_file)
+        closure = readRDS(loglike_nodiff_closure_file)
       ),
-      metiers_names_ncdscenario,
-      names_harbours_file_ncdscenario,
-      vessels_fishing_in_closures_ncdscenario
+      metiers_names_nodiff_scenario,
+      names_harbours_file_nodiff_scenario,
+      vessels_fishing_in_closures_nodiff_scenario
     )
   ),
 
   tar_target(
-    vmslike_ncdscenario_baseline_sf,
+    vmslike_nodiff_scenario_baseline_sf,
     generate_vmslike_sf(
       readRDS(vmslike_baseline_file),
       spatial_grid_path
     )
   ),
   tar_target(
-    vmslike_ncdscenario_closure_sf,
+    vmslike_nodiff_scenario_closure_sf,
     generate_vmslike_sf(
-      readRDS(vmslike_ncd_closure_file),
+      readRDS(vmslike_nodiff_closure_file),
       spatial_grid_path
     )
   ),
 
   tar_target(
-    ncdscenario_diff_maps,
+    nodiff_scenario_diff_maps,
     generate_scenario_diff_maps(
-      vmslike_ncdscenario_closure_sf,
-      vmslike_ncdscenario_baseline_sf,
+      vmslike_nodiff_scenario_closure_sf,
+      vmslike_nodiff_scenario_baseline_sf,
       closure_areas_file,
       readRDS(mask_3rule_file),
       land_map_file,
@@ -548,54 +617,54 @@ list(
     )
   ),
   tar_target(
-    ncd_gradient_fe_plots,
+    nodiff_gradient_fe_plots,
     generate_gradient_fe_plots(
-      vmslike_ncdscenario_baseline_sf,
-      vmslike_ncdscenario_closure_sf,
+      vmslike_nodiff_scenario_baseline_sf,
+      vmslike_nodiff_scenario_closure_sf,
       closure_areas_file,
       land_map_file
     )
   ),
   tar_target(
-    detail_ncd_spatial_diff_with_gradient_humboldt,
+    detail_nodiff_spatial_diff_with_gradient_humboldt,
     generate_detail_spatial_diff_with_gradient_humboldt(
-      ncdscenario_diff_maps,
-      ncd_gradient_fe_plots,
+      nodiff_scenario_diff_maps,
+      nodiff_gradient_fe_plots,
       gradient_fe_plots
     )
   ),
   tar_target(
-    ncdscenario_summary_table,
+    nodiff_scenario_summary_table,
     generate_scenario_summary_table(
       list(
         baseline = readRDS(loglike_baseline_file),
-        closure = readRDS(loglike_ncd_closure_file)
+        closure = readRDS(loglike_nodiff_closure_file)
       ),
       paired = FALSE
     )
   ),
   tar_target(
-    ncd_metier_change_report_table_boxplot,
+    nodiff_metier_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
-      loglike_by_metier_ncdscenarios_outputs,
+      loglike_by_metier_nodiff_scenarios_outputs,
       grouping_by = "metier",
       paired = FALSE,
       palette = direction_palette
     )
   ),
   tar_target(
-    ncd_harbour_change_report_table_boxplot,
+    nodiff_harbour_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
-      loglike_by_metier_ncdscenarios_outputs,
+      loglike_by_metier_nodiff_scenarios_outputs,
       grouping_by = "harbour",
       paired = FALSE,
       palette = direction_palette
     )
   ),
   tar_target(
-    ncd_which_lease_change_report_table_boxplot,
+    nodiff_which_lease_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
-      loglike_by_metier_ncdscenarios_outputs,
+      loglike_by_metier_nodiff_scenarios_outputs,
       grouping_by = "which_lease",
       paired = FALSE,
       palette = direction_palette
@@ -604,12 +673,12 @@ list(
 
   # Combined change-report table for the Humboldt vessel group: BAU vs the
   # movement closure and the no-closure-diffusion closure side-by-side.
-  # Exported as CSV inside export_ncdscenario_tables_csv below.
+  # Exported as CSV inside export_nodiff_scenario_tables_csv below.
   tar_target(
     humboldt_combined_change_table,
     generate_humboldt_combined_change_table(
       which_lease_change_report_table,
-      ncd_which_lease_change_report_table_boxplot,
+      nodiff_which_lease_change_report_table_boxplot,
       lease_area = "Humboldt"
     )
   ),
@@ -627,7 +696,7 @@ list(
         ),
         list(
           baseline = readRDS(loglike_baseline_file),
-          closure = readRDS(loglike_ncd_closure_file)
+          closure = readRDS(loglike_nodiff_closure_file)
         )
       ),
       run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
@@ -647,22 +716,24 @@ list(
     )
   ),
 
-  # Popnodes — pre-parsed by pipeline 01 into one .rds per (run, scenario).
-  # The movement and no-closure-diffusion runs share a baseline, so we
-  # only have three files (baseline + two closures).
+  # Popnodes (popnodes_inc, written at steps 26281 and 70129): one
+  # data.table per (run, scenario). The two runs share a baseline, so there
+  # are three files (baseline + two closures).
   tar_target(
     popnodes_baseline_file,
-    here::here("data", "from_analysis", "displace_outputs", "popnodes_baseline.rds"),
+    processed_output("westcoast_scenario", "baseline", "popnodes_baseline.rds"),
     format = "file"
   ),
   tar_target(
     popnodes_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "popnodes_closure.rds"),
+    processed_output("westcoast_scenario", "closure", "popnodes_closure.rds"),
     format = "file"
   ),
   tar_target(
-    popnodes_ncd_closure_file,
-    here::here("data", "from_analysis", "displace_outputs", "popnodes_ncd_closure.rds"),
+    popnodes_nodiff_closure_file,
+    processed_output(
+      "westcoast_scenario_nodiff", "closure", "popnodes_nodiff_closure.rds"
+    ),
     format = "file"
   ),
   tar_target(
@@ -671,14 +742,14 @@ list(
       # Build the keyed list expected by generate_abundance_change_comparison
       # ("<run_version>|<scenario>"). The shared baseline .rds is reused
       # under both run-version keys.
-      run_a <- "california_scenario_paper_2.0"
-      run_b <- "california_ncdscenario_paper_2.0"
+      run_a <- "westcoast_scenario"
+      run_b <- "westcoast_scenario_nodiff"
       baseline_dt <- readRDS(popnodes_baseline_file)
       popnodes_outputs <- list(
         baseline_dt,
         readRDS(popnodes_closure_file),
         baseline_dt,
-        readRDS(popnodes_ncd_closure_file)
+        readRDS(popnodes_nodiff_closure_file)
       )
       names(popnodes_outputs) <- c(
         paste(run_a, "baseline", sep = "|"),
@@ -777,41 +848,41 @@ list(
     )
   ),
   tar_target(
-    export_ncdscenario_figures,
+    export_nodiff_scenario_figures,
     export_plots(
       specs = list(
         list(
-          file = "fig-detail_ncd_spatial_diff_with_gradient_humboldt.png",
-          plot = detail_ncd_spatial_diff_with_gradient_humboldt,
+          file = "fig-detail_nodiff_spatial_diff_with_gradient_humboldt.png",
+          plot = detail_nodiff_spatial_diff_with_gradient_humboldt,
           w = 10,
           h = 5
         ),
         list(
-          file = "fig-ncd_metier_change_report_table_boxplot.png",
-          plot = ncd_metier_change_report_table_boxplot$change_plot,
+          file = "fig-nodiff_metier_change_report_table_boxplot.png",
+          plot = nodiff_metier_change_report_table_boxplot$change_plot,
           w = 8,
           h = 12
         ),
         list(
-          file = "fig-ncd_harbour_change_report_table_boxplot.png",
-          plot = ncd_harbour_change_report_table_boxplot$change_plot,
+          file = "fig-nodiff_harbour_change_report_table_boxplot.png",
+          plot = nodiff_harbour_change_report_table_boxplot$change_plot,
           w = 8,
           h = 12
         ),
         list(
-          file = "fig-ncd_which_lease_change_report_table_boxplot.png",
-          plot = ncd_which_lease_change_report_table_boxplot$change_plot,
+          file = "fig-nodiff_which_lease_change_report_table_boxplot.png",
+          plot = nodiff_which_lease_change_report_table_boxplot$change_plot,
           w = 8,
           h = 12
         ),
         list(
-          file = "fig-comparison_slope_scenario_vs_ncdscenario.png",
+          file = "fig-comparison_slope_scenario_vs_nodiff_scenario.png",
           plot = scenario_summary_slope_plot$slope_plot,
           w = 8,
           h = 5
         ),
         list(
-          file = "fig-abundance_closure_effect_scenario_vs_ncdscenario.png",
+          file = "fig-abundance_closure_effect_scenario_vs_nodiff_scenario.png",
           plot = abundance_change_comparison_plots$combined,
           w = 10,
           h = 4
@@ -872,10 +943,10 @@ list(
     }
   ),
   tar_target(
-    export_ncdscenario_tables_csv,
+    export_nodiff_scenario_tables_csv,
     export_tables_to_csv(
       named_tables = list(
-        "ncdscenario_summary_table" = ncdscenario_summary_table |>
+        "nodiff_scenario_summary_table" = nodiff_scenario_summary_table |>
           dplyr::select(
             metric,
             mean_baseline,
@@ -883,21 +954,21 @@ list(
             percent_diff_pm,
             method
           ),
-        "ncd_metier_change_report_table" = ncd_metier_change_report_table_boxplot$all_table |>
+        "nodiff_metier_change_report_table" = nodiff_metier_change_report_table_boxplot$all_table |>
           dplyr::mutate(
-            method = ncd_metier_change_report_table_boxplot$test_results$method[
+            method = nodiff_metier_change_report_table_boxplot$test_results$method[
               1
             ]
           ),
-        "ncd_harbour_change_report_table" = ncd_harbour_change_report_table_boxplot$all_table |>
+        "nodiff_harbour_change_report_table" = nodiff_harbour_change_report_table_boxplot$all_table |>
           dplyr::mutate(
-            method = ncd_harbour_change_report_table_boxplot$test_results$method[
+            method = nodiff_harbour_change_report_table_boxplot$test_results$method[
               1
             ]
           ),
-        "ncd_which_lease_change_report_table" = ncd_which_lease_change_report_table_boxplot$all_table |>
+        "nodiff_which_lease_change_report_table" = nodiff_which_lease_change_report_table_boxplot$all_table |>
           dplyr::mutate(
-            method = ncd_which_lease_change_report_table_boxplot$test_results$method[
+            method = nodiff_which_lease_change_report_table_boxplot$test_results$method[
               1
             ]
           ),

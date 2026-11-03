@@ -3299,10 +3299,10 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
   )
 
   if (!is.null(ref_df)) {
-    ncd_df <- gradient_fe_plots$response_humboldt$data |>
+    nodiff_df <- gradient_fe_plots$response_humboldt$data |>
       dplyr::arrange(distance) |>
       dplyr::mutate(
-        .ncd_y = exp(.diff) / exp(.baseline),
+        .nodiff_y = exp(.diff) / exp(.baseline),
         .scenario = "Closure with no-exchange"
       )
     ref_df <- ref_df |>
@@ -3311,8 +3311,8 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
     base_humboldt$layers <- c(
       list(
         ggplot2::geom_line(
-          data = ncd_df,
-          mapping = ggplot2::aes(x = distance, y = .ncd_y),
+          data = nodiff_df,
+          mapping = ggplot2::aes(x = distance, y = .nodiff_y),
           colour = "white",
           linewidth = 2.2,
           lineend = "round",
@@ -3343,7 +3343,7 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
       ) +
       ggplot2::geom_line(
         data = dplyr::bind_rows(
-          ncd_df |> dplyr::transmute(distance, .y = .ncd_y, .scenario),
+          nodiff_df |> dplyr::transmute(distance, .y = .nodiff_y, .scenario),
           ref_df |> dplyr::transmute(distance, .y = .ref_y, .scenario)
         ),
         mapping = ggplot2::aes(x = distance, y = .y, colour = .scenario),
@@ -8031,8 +8031,8 @@ generate_abundance_change_comparison <- function(
   closure_areas_file,
   popnodes_outputs,
   displace_raw_inputs_path,
-  run_version_a = "california_scenario_paper_2.0",
-  run_version_b = "california_ncdscenario_paper_2.0",
+  run_version_a = "westcoast_scenario",
+  run_version_b = "westcoast_scenario_nodiff",
   scenarios = c("baseline", "closure"),
   paired_simus = NULL,
   target_tstep = 70129,
@@ -8190,7 +8190,7 @@ generate_abundance_change_comparison <- function(
 
   # t=0 abundances from species_distribution + Stock_abundances_at_szgroup.
   # A single flat copy is stored under displace_raw_inputs_path (the scenario
-  # and ncdscenario runs ship byte-identical files), so we read it once and
+  # and no-closure-diffusion runs ship byte-identical files), so we read it once and
   # reuse the totals for every run_version below.
   abund_file <- file.path(
     displace_raw_inputs_path,
@@ -9842,13 +9842,13 @@ generate_fe_significance_bia_boxplot <- function(
 # Combined change-report table for the Humboldt lease-area vessel group.
 #
 # Pulls the Humboldt row of `which_lease_change_report_table$all_table`
-# (movement closure) and `ncd_which_lease_change_report_table_boxplot$all_table`
+# (movement closure) and `nodiff_which_lease_change_report_table_boxplot$all_table`
 # (no-closure-diffusion closure) and lines them up side-by-side so each
 # metric is shown with both closure values and their % differences vs BAU.
 # ----------------------------------------------------------------------------
 generate_humboldt_combined_change_table <- function(
   which_lease_change_report_table,
-  ncd_which_lease_change_report_table_boxplot,
+  nodiff_which_lease_change_report_table_boxplot,
   lease_area = "Humboldt"
 ) {
   # Strip the trailing " (anything)" so the two source tables (one uses
@@ -9871,7 +9871,7 @@ generate_humboldt_combined_change_table <- function(
   }
 
   closure <- pick_humboldt(which_lease_change_report_table)
-  ncd <- pick_humboldt(ncd_which_lease_change_report_table_boxplot)
+  nodiff <- pick_humboldt(nodiff_which_lease_change_report_table_boxplot)
 
   # Display labels (with units) — order is the requested layout.
   display_order <- c(
@@ -9897,7 +9897,7 @@ generate_humboldt_combined_change_table <- function(
         Closure = .data$closure_ci,
         `Closure difference (%)` = .data$percent_diff_pm
       ),
-    ncd |>
+    nodiff |>
       dplyr::select(
         .data$metric_key,
         `No closure diffusion` = .data$closure_ci,
