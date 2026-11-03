@@ -130,22 +130,18 @@ the repository-structure tree above.
 
 ### Prerequisites
 
-- R ≥ 4.4.3
+- R ≥ 4.6.1
 - [Positron](https://positron.posit.co/) or RStudio (recommended)
 
 ### First-time setup
 
-Package versions are pinned in `renv.lock`. Restore them with:
+Package versions are pinned in `renv.lock` (R 4.6.1), including the two
+packages not on CRAN: `colorblindr` (GitHub, for the `"colorblindr::OkabeIto"`
+palette resolved by `paletteer`) and `rnaturalearthhires` (rOpenSci
+r-universe, for `rnaturalearth::ne_states()`). Restore them with:
 
 ```r
 renv::restore()
-```
-
-One package is GitHub-only (needed for the `"colorblindr::OkabeIto"`
-palette resolved by `paletteer`):
-
-```r
-renv::install("clauswilke/colorblindr")
 ```
 
 ### Run

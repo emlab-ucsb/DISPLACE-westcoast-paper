@@ -5,7 +5,7 @@
 # Loads every package the pipeline-02 code path needs. Installation is
 # managed by renv — see renv.lock. Run renv::restore() on a new machine.
 
-required_version <- "4.4.3"
+required_version <- "4.6.1"
 if (getRversion() < required_version) {
   stop(sprintf(
     "This project requires R %s or higher. You have %s.",
