@@ -2370,6 +2370,38 @@ generate_metier_disagregated_loglike_scenarios_outputs <- function(
     parsed_metiers <- loglike[[scenario]] |>
       left_join(names_harbours, by = "idx_node") |>
       mutate(
+        # State (WA / OR / CA) of each harbour (GRAPH/harbours.dat)
+        state = case_when(
+          harbour %in%
+            c("BELLINGHAM_BAY", "LAPUSH", "WESTPORT", "ILWACO") ~
+            "WA",
+          harbour %in%
+            c(
+              "ASTORIA",
+              "NEWPORT",
+              "WINCHESTER_BAY",
+              "CHARLESTON_(COOS_BAY)",
+              "PORT_ORFORD",
+              "BROOKINGS"
+            ) ~
+            "OR",
+          harbour %in%
+            c(
+              "CRESCENT_CITY",
+              "EUREKA",
+              "FORT_BRAGG",
+              "BODEGA_BAY",
+              "SAN_FRANCISCO",
+              "MOSS_LANDING",
+              "MONTEREY",
+              "MORRO_BAY",
+              "SANTA_BARBARA",
+              "NEWPORT_BEACH",
+              "OCEANSIDE"
+            ) ~
+            "CA",
+          TRUE ~ NA_character_
+        ),
         lease_vessel = ifelse(
           VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_closures,
           TRUE,
@@ -2442,7 +2474,6 @@ generate_metier_disagregated_loglike_scenarios_outputs <- function(
           "pop.2",
           "pop.3",
           "pop.4",
-          "pop.5",
           "timeatsea",
           "fuelcons",
           "traveled_dist",
@@ -2581,48 +2612,71 @@ generate_scenario_diff_maps <- function(
     dplyr::mutate(fe_diff = pmax(q[[1]], pmin(q[[2]], .data$fe_diff)))
 
   # -----------------------
-  # 3) Closure areas + states bbox (full CA extent like your original)
+  # 3) Closure areas + west-coast states and plotting extent
   # -----------------------
   closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
     sf::st_zm() |>
     sf::st_transform(4326) |>
     sf::st_union()
 
-  states <- ggplot2::map_data("state", region = "california")
+  # The westcoast model spans CA, OR and WA
+  states_sf <- rnaturalearth::ne_states(
+    country = "United States of America",
+    returnclass = "sf"
+  ) |>
+    dplyr::filter(name %in% c("California", "Oregon", "Washington")) |>
+    sf::st_transform(4326)
+  # Frame tight to the plotted cells on the west, with the eastern edge at the
+  # states' inland extent (the coast-hugging data sit toward the left), and
+  # headroom at the top for the northernmost port label (Bellingham Bay)
+  data_bbox <- sf::st_bbox(diff_sf_q)
+  state_bbox <- sf::st_bbox(states_sf)
+  x_margin <- 0.3
+  y_margin <- 0.2
+  y_margin_top <- 0.6
   states_bbox <- list(
-    xmin = min(states$long, na.rm = TRUE),
-    xmax = max(states$long, na.rm = TRUE),
-    ymin = min(states$lat, na.rm = TRUE),
-    ymax = max(states$lat, na.rm = TRUE)
+    xmin = as.numeric(data_bbox[["xmin"]]) - x_margin,
+    xmax = as.numeric(state_bbox[["xmax"]]),
+    ymin = as.numeric(data_bbox[["ymin"]]) - y_margin,
+    ymax = as.numeric(data_bbox[["ymax"]]) + y_margin_top
   )
 
   # NE 10m Land layer used for the zoomed (panel A) maps
   land_sf <- sf::read_sf(land_map_file) |>
     sf::st_transform(4326)
 
-  # Ports for the zoomed (panel A) maps
+  # Ports for the maps: the westcoast harbours (GRAPH/harbours.dat)
   primary_port_names <- c(
-    "Crescent_City",
-    "Eureka",
-    "Fort_Bragg",
-    "Bodega_Bay",
-    "San_Francisco",
-    "Moss_Landing",
-    "Monterey",
-    "Morro_Bay",
-    "Santa_Barbara",
-    "Oxnard",
-    "Newport_Beach",
-    "Oceanside"
+    "BELLINGHAM_BAY",
+    "LAPUSH",
+    "WESTPORT",
+    "ILWACO",
+    "ASTORIA",
+    "NEWPORT",
+    "WINCHESTER_BAY",
+    "CHARLESTON_(COOS_BAY)",
+    "PORT_ORFORD",
+    "BROOKINGS",
+    "CRESCENT_CITY",
+    "EUREKA",
+    "FORT_BRAGG",
+    "BODEGA_BAY",
+    "SAN_FRANCISCO",
+    "MOSS_LANDING",
+    "MONTEREY",
+    "MORRO_BAY",
+    "SANTA_BARBARA",
+    "NEWPORT_BEACH",
+    "OCEANSIDE"
   )
 
   port_offsets <- data.frame(
     port_name = c(
-      "Crescent_City",
-      "Eureka",
-      "Moss_Landing",
-      "Monterey",
-      "Morro_Bay"
+      "CRESCENT_CITY",
+      "EUREKA",
+      "MOSS_LANDING",
+      "MONTEREY",
+      "MORRO_BAY"
     ),
     lon_adj = c(0.05, 0, 0.03, 0.01, 0.02),
     lat_adj = c(0, 0, 0, 0, 0)
@@ -2638,7 +2692,7 @@ generate_scenario_diff_maps <- function(
       lat_adj = ifelse(is.na(lat_adj), 0, lat_adj),
       lon = lon + lon_adj,
       lat = lat + lat_adj,
-      label = gsub("_", " ", port_name)
+      label = stringr::str_to_title(gsub("_", " ", port_name))
     ) |>
     sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
 
@@ -2745,13 +2799,8 @@ generate_scenario_diff_maps <- function(
   fe_diff_fake <- diff_sf_q |>
     dplyr::transmute(Index, geometry, fe_diff = .data$fe_diff)
 
-  # California polygon from Natural Earth (includes Channel Islands)
-  ca_sf <- rnaturalearth::ne_states(
-    country = "United States of America",
-    returnclass = "sf"
-  ) |>
-    dplyr::filter(name == "California") |>
-    sf::st_transform(4326)
+  # West-coast states polygon from Natural Earth (section 3)
+  ca_sf <- states_sf
 
   fe_map_full <- ggplot2::ggplot() +
     ggplot2::geom_sf(
@@ -2771,16 +2820,25 @@ generate_scenario_diff_maps <- function(
       color = "blue",
       alpha = 0.1
     ) +
-    ggplot2::geom_sf(data = all_ports, color = "black", size = 1.5) +
-    ggplot2::geom_sf_text(
+    ggplot2::geom_sf(data = all_ports, color = "black", size = 0.9) +
+    # Labels repelled along the coast so the 21 ports don't overlap
+    ggrepel::geom_text_repel(
       data = all_ports,
-      ggplot2::aes(label = label),
-      nudge_x = 0.35,
-      hjust = 0.1,
-      vjust = -0.3,
+      ggplot2::aes(label = label, geometry = geometry),
+      stat = "sf_coordinates",
+      nudge_x = 0.2,
+      nudge_y = ifelse(all_ports$port_name == "CRESCENT_CITY", -0.1, 0.1),
+      direction = "y",
+      hjust = 0,
+      segment.color = NA,
+      box.padding = 0.2,
+      point.padding = 0.05,
+      force = 1,
+      force_pull = 5,
+      max.iter = 10000,
+      size = 2.4,
       bg.color = scales::alpha("white", 0.6),
-      bg.r = 0.1,
-      size = 2.2
+      bg.r = 0.1
     ) +
     shared_scale +
     ggplot2::coord_sf(
@@ -2788,7 +2846,6 @@ generate_scenario_diff_maps <- function(
       ylim = c(states_bbox$ymin, states_bbox$ymax),
       crs = 4326
     ) +
-    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid.major = ggplot2::element_blank(),
@@ -2874,13 +2931,14 @@ generate_scenario_diff_maps <- function(
       )
     )
 
+  # Distribution inset at the top right, over the empty inland area
   full_area_plot <- cowplot::ggdraw(fe_map_full) +
     cowplot::draw_plot(
       diff_distribution,
-      x = 0.35,
-      y = 0.60,
-      width = 0.40,
-      height = 0.17
+      x = 0.4,
+      y = 0.68,
+      width = 0.5,
+      height = 0.14
     )
 
   # -----------------------
@@ -5825,24 +5883,40 @@ generate_change_report_table_disaggregated <- function(
   } else {
     "net_profit"
   }
+  # Westcoast harbours, north to south (GRAPH/harbours.dat), and states
   port_order_ns <- c(
-    "Crescent_City",
-    "Eureka",
-    "Fort_Bragg",
-    "Bodega_Bay",
-    "San_Francisco",
-    "Moss_Landing",
-    "Monterey",
-    "Morro_Bay",
-    "Santa_Barbara",
-    "Oxnard",
-    "Newport_Beach",
-    "Oceanside"
+    "BELLINGHAM_BAY",
+    "LAPUSH",
+    "WESTPORT",
+    "ILWACO",
+    "ASTORIA",
+    "NEWPORT",
+    "WINCHESTER_BAY",
+    "CHARLESTON_(COOS_BAY)",
+    "PORT_ORFORD",
+    "BROOKINGS",
+    "CRESCENT_CITY",
+    "EUREKA",
+    "FORT_BRAGG",
+    "BODEGA_BAY",
+    "SAN_FRANCISCO",
+    "MOSS_LANDING",
+    "MONTEREY",
+    "MORRO_BAY",
+    "SANTA_BARBARA",
+    "NEWPORT_BEACH",
+    "OCEANSIDE"
   )
+  state_order_ns <- c("WA", "OR", "CA")
   if (grouping_by == "harbour") {
     all_harbours <- unique(as.character(pct_change_summary_plot[[grouping_by]]))
     sorted_levels <- port_order_ns[port_order_ns %in% all_harbours]
     remaining <- setdiff(all_harbours, sorted_levels)
+    if (length(remaining) > 0) sorted_levels <- c(sorted_levels, remaining)
+  } else if (grouping_by == "state") {
+    all_states <- unique(as.character(pct_change_summary_plot[[grouping_by]]))
+    sorted_levels <- state_order_ns[state_order_ns %in% all_states]
+    remaining <- setdiff(all_states, sorted_levels)
     if (length(remaining) > 0) sorted_levels <- c(sorted_levels, remaining)
   } else {
     sorted_levels <- pct_change_summary_plot |>
@@ -5866,7 +5940,7 @@ generate_change_report_table_disaggregated <- function(
   if (grouping_by == "metier") {
     metier_labels <- c(
       "DTS trawl" = "dts_trawl",
-      "DTS longline" = "dts_longline",
+      "DTS longline" = "dts_line",
       "DTS trap" = "dts_trap",
       "Non-DTS other" = "non_dts_other",
       "Non-DTS trawl" = "non_dts_trawl"
@@ -5878,6 +5952,8 @@ generate_change_report_table_disaggregated <- function(
     x_label <- "Métier"
   } else if (grouping_by == "harbour") {
     x_label <- "Ports"
+  } else if (grouping_by == "state") {
+    x_label <- "State"
   } else {
     x_label <- stringr::str_to_title(gsub("_", " ", grouping_by))
   }
@@ -5895,7 +5971,7 @@ generate_change_report_table_disaggregated <- function(
 
   bar_x_labels <- if (grouping_by == "harbour") {
     function(x) {
-      x <- gsub("_", " ", x)
+      x <- stringr::str_to_title(gsub("_", " ", x))
       dplyr::case_when(
         x == "Eureka" ~ "Eureka\u00b9",
         x == "Morro Bay" ~ "Morro Bay\u00b2",
@@ -6871,24 +6947,40 @@ generate_change_report_table_disaggregated_boxplot <- function(
   } else {
     "net_profit"
   }
+  # Westcoast harbours, north to south (GRAPH/harbours.dat), and states
   port_order_ns <- c(
-    "Crescent_City",
-    "Eureka",
-    "Fort_Bragg",
-    "Bodega_Bay",
-    "San_Francisco",
-    "Moss_Landing",
-    "Monterey",
-    "Morro_Bay",
-    "Santa_Barbara",
-    "Oxnard",
-    "Newport_Beach",
-    "Oceanside"
+    "BELLINGHAM_BAY",
+    "LAPUSH",
+    "WESTPORT",
+    "ILWACO",
+    "ASTORIA",
+    "NEWPORT",
+    "WINCHESTER_BAY",
+    "CHARLESTON_(COOS_BAY)",
+    "PORT_ORFORD",
+    "BROOKINGS",
+    "CRESCENT_CITY",
+    "EUREKA",
+    "FORT_BRAGG",
+    "BODEGA_BAY",
+    "SAN_FRANCISCO",
+    "MOSS_LANDING",
+    "MONTEREY",
+    "MORRO_BAY",
+    "SANTA_BARBARA",
+    "NEWPORT_BEACH",
+    "OCEANSIDE"
   )
+  state_order_ns <- c("WA", "OR", "CA")
   if (grouping_by == "harbour") {
     all_harbours <- unique(as.character(pct_change_sims[[grouping_by]]))
     sorted_levels <- port_order_ns[port_order_ns %in% all_harbours]
     remaining <- setdiff(all_harbours, sorted_levels)
+    if (length(remaining) > 0) sorted_levels <- c(sorted_levels, remaining)
+  } else if (grouping_by == "state") {
+    all_states <- unique(as.character(pct_change_sims[[grouping_by]]))
+    sorted_levels <- state_order_ns[state_order_ns %in% all_states]
+    remaining <- setdiff(all_states, sorted_levels)
     if (length(remaining) > 0) sorted_levels <- c(sorted_levels, remaining)
   } else {
     sorted_levels <- pct_change_sims |>
@@ -6918,7 +7010,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
   if (grouping_by == "metier") {
     metier_labels <- c(
       "DTS trawl" = "dts_trawl",
-      "DTS longline" = "dts_longline",
+      "DTS longline" = "dts_line",
       "DTS trap" = "dts_trap",
       "Non-DTS other" = "non_dts_other",
       "Non-DTS trawl" = "non_dts_trawl"
@@ -6930,6 +7022,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
     x_label <- "Métier"
   } else if (grouping_by == "harbour") {
     x_label <- "Ports"
+  } else if (grouping_by == "state") {
+    x_label <- "State"
   } else {
     x_label <- stringr::str_to_title(gsub("_", " ", grouping_by))
   }
@@ -7003,7 +7097,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
 
   box_x_labels <- if (grouping_by == "harbour") {
     function(x) {
-      x <- gsub("_", " ", x)
+      x <- stringr::str_to_title(gsub("_", " ", x))
       dplyr::case_when(
         x == "Eureka" ~ "Eureka\u00b9",
         x == "Morro Bay" ~ "Morro Bay\u00b2",
@@ -7032,7 +7126,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
   x_axis_text <- if (grouping_by == "harbour") {
     x_levels <- levels(pct_change_sims[[grouping_by]])
     x_face <- ifelse(
-      x_levels %in% c("Eureka", "Morro_Bay"),
+      x_levels %in% c("EUREKA", "MORRO_BAY"),
       "bold",
       "plain"
     )
@@ -8479,7 +8573,7 @@ generate_lease_contribution_table <- function(
       dplyr::filter(simulation == sim, SI_STATE == 1) |>
       dplyr::mutate(
         trip_id = paste(VE_REF, tstep_dep, sep = "."),
-        tdiff_h = 1
+        tdiff_h = hours # hours of each row (part of an hourly step)
       ) |>
       dplyr::left_join(loglike_harbour, by = c("simulation", "trip_id")) |>
       dplyr::filter(!is.na(harbour)) |>
@@ -8498,7 +8592,7 @@ generate_lease_contribution_table <- function(
       dplyr::group_by(harbour) |>
       dplyr::summarise(
         tdiff_h = sum(tdiff_h, na.rm = TRUE),
-        tdiff_h_closure = sum(in_closure_pt, na.rm = TRUE),
+        tdiff_h_closure = sum(tdiff_h[in_closure_pt], na.rm = TRUE),
         .groups = "drop"
       )
   })
@@ -8511,50 +8605,42 @@ generate_lease_contribution_table <- function(
       .groups = "drop"
     )
 
-  facet_labels <- c(
-    "Crescent_City" = "Crescent City",
-    "Eureka" = "Eureka",
-    "Fort_Bragg" = "Fort Bragg",
-    "Bodega_Bay" = "Bodega Bay",
-    "San_Francisco" = "San Francisco",
-    "Moss_Landing" = "Moss Landing",
-    "Monterey" = "Monterey",
-    "Morro_Bay" = "Morro Bay",
-    "Santa_Barbara" = "Santa Barbara",
-    "Oxnard" = "Oxnard",
-    "Newport_Beach" = "Newport Beach",
-    "Oceanside" = "Oceanside"
-  )
-
   combined |>
     dplyr::rename(
       total_effort_h = tdiff_h,
       closure_effort_h = tdiff_h_closure
     ) |>
     dplyr::mutate(
-      group_label = dplyr::coalesce(
-        unname(facet_labels[harbour]),
-        gsub("_", " ", harbour)
-      ),
+      group_label = stringr::str_to_title(gsub("_", " ", harbour)),
       closure_share = 100 * (closure_effort_h / total_effort_h)
     ) |>
     dplyr::filter(closure_effort_h > 0) |>
     dplyr::mutate(
       harbour = factor(
         harbour,
+        # Westcoast harbours, north to south (GRAPH/harbours.dat)
         levels = c(
-          "Crescent_City",
-          "Eureka",
-          "Fort_Bragg",
-          "Bodega_Bay",
-          "San_Francisco",
-          "Moss_Landing",
-          "Monterey",
-          "Morro_Bay",
-          "Santa_Barbara",
-          "Oxnard",
-          "Newport_Beach",
-          "Oceanside"
+          "BELLINGHAM_BAY",
+          "LAPUSH",
+          "WESTPORT",
+          "ILWACO",
+          "ASTORIA",
+          "NEWPORT",
+          "WINCHESTER_BAY",
+          "CHARLESTON_(COOS_BAY)",
+          "PORT_ORFORD",
+          "BROOKINGS",
+          "CRESCENT_CITY",
+          "EUREKA",
+          "FORT_BRAGG",
+          "BODEGA_BAY",
+          "SAN_FRANCISCO",
+          "MOSS_LANDING",
+          "MONTEREY",
+          "MORRO_BAY",
+          "SANTA_BARBARA",
+          "NEWPORT_BEACH",
+          "OCEANSIDE"
         )
       )
     ) |>
@@ -8577,7 +8663,7 @@ generate_lease_area_adjustments_figure <- function(
   dis_graph_area_sf
 ) {
   land <- rnaturalearth::ne_states(
-    country = c("United States of America", "Mexico"),
+    country = c("United States of America", "Mexico", "Canada"),
     returnclass = "sf"
   )
 
@@ -8681,23 +8767,21 @@ generate_lease_area_adjustments_figure <- function(
     )
   )
 
-  # Panel A extent: tight to graph mesh on the west, tight to coast on the
-  # east, with a small vertical margin so the lease-area labels fit.
+  # Panel A extent: frame on the DISPLACE graph mesh, which spans the whole
+  # west coast (CA, OR, WA), with the eastern edge at the states' inland
+  # extent and a small vertical margin so the lease-area labels fit.
   segments_bbox <- sf::st_bbox(segments_sf)
-  california <- ggplot2::map_data("state", region = c("california"))
-  california_bbox <- sf::st_bbox(sf::st_as_sf(
-    california,
-    coords = c("long", "lat"),
-    crs = 4326
-  ))
+  states_sf <- land |>
+    dplyr::filter(name %in% c("California", "Oregon", "Washington"))
+  states_bbox <- sf::st_bbox(states_sf)
   panel_a_xlim <- c(
-    as.numeric(segments_bbox["xmin"]) - 1.0,
-    as.numeric(california_bbox["xmax"])
+    as.numeric(segments_bbox["xmin"]) - 2.0,
+    as.numeric(states_bbox["xmax"])
   )
   panel_a_ymargin <- 0.4
   panel_a_ylim <- c(
-    as.numeric(california_bbox["ymin"]) - panel_a_ymargin,
-    as.numeric(california_bbox["ymax"]) + panel_a_ymargin
+    as.numeric(segments_bbox["ymin"]) - panel_a_ymargin,
+    as.numeric(segments_bbox["ymax"]) + panel_a_ymargin
   )
 
   final_leases_labelled <- data22b |>
@@ -8784,12 +8868,12 @@ generate_lease_area_adjustments_figure <- function(
     ggrepel::geom_text_repel(
       data = ports_sf,
       mapping = ggplot2::aes(
-        label = gsub("_", " ", port_name),
+        label = stringr::str_to_title(gsub("_", " ", port_name)),
         geometry = geometry
       ),
       stat = "sf_coordinates",
       nudge_x = 0.2,
-      nudge_y = ifelse(ports_sf$port_name == "Crescent_City", -0.1, 0.1),
+      nudge_y = ifelse(ports_sf$port_name == "CRESCENT_CITY", -0.1, 0.1),
       direction = "y",
       hjust = 0,
       segment.color = NA,
@@ -9000,7 +9084,7 @@ calculate_leaseblock_vmslike_fe_by_grouping_persim <- function(
   for (sim in sims) {
     vms <- vmslike_scenarios_outputs |>
       dplyr::filter(simulation == sim) |>
-      dplyr::mutate(tdiff_h = 1)
+      dplyr::mutate(tdiff_h = hours) # hours of each row (part of an hourly step)
 
     vms.fish <- vms |>
       dplyr::filter(SI_STATE == 1) |>
@@ -9236,19 +9320,26 @@ generate_fe_significance_bia_maps <- function(
     dplyr::mutate(CommonName = factor(CommonName, levels = whales))
 
   # ---- Base layers (mirrors generate_scenario_diff_maps full-area panel) --
+  # West-coast states (CA + OR + WA)
   ca_sf <- rnaturalearth::ne_states(
     country = "United States of America",
     returnclass = "sf"
   ) |>
-    dplyr::filter(name == "California") |>
+    dplyr::filter(name %in% c("California", "Oregon", "Washington")) |>
     sf::st_transform(4326)
 
-  states <- ggplot2::map_data("state", region = "california")
+  # Frame on the plotted cells and BIAs (inside the model area) with a small
+  # margin, with the eastern edge at the states' inland extent
+  data_bbox <- sf::st_bbox(c(
+    sf::st_as_sfc(sf::st_bbox(sf::st_transform(difference_sf, 4326))),
+    sf::st_as_sfc(sf::st_bbox(bia))
+  ))
+  state_bbox <- sf::st_bbox(ca_sf)
   states_bbox <- list(
-    xmin = min(states$long, na.rm = TRUE),
-    xmax = max(states$long, na.rm = TRUE),
-    ymin = min(states$lat, na.rm = TRUE),
-    ymax = max(states$lat, na.rm = TRUE)
+    xmin = as.numeric(data_bbox[["xmin"]]) - 0.3,
+    xmax = as.numeric(state_bbox[["xmax"]]),
+    ymin = as.numeric(data_bbox[["ymin"]]) - 0.2,
+    ymax = as.numeric(data_bbox[["ymax"]]) + 0.2
   )
   coord_layer <- ggplot2::coord_sf(
     xlim = c(states_bbox$xmin, states_bbox$xmax),
@@ -9334,7 +9425,6 @@ generate_fe_significance_bia_maps <- function(
       )
     ) +
     coord_layer +
-    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     base_theme
 
   # ---- Panel 2: Δ effort with whale BIA outlined in matching colors -------
@@ -9368,7 +9458,6 @@ generate_fe_significance_bia_maps <- function(
       guide = "none"
     ) +
     coord_layer +
-    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     base_theme
 
   plot_obj <- patchwork::wrap_plots(

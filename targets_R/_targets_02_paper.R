@@ -607,6 +607,22 @@ list(
       palette = direction_palette
     )
   ),
+  # By state of the harbour (WA / OR / CA)
+  tar_target(
+    state_change_report_table,
+    generate_change_report_table_disaggregated(
+      loglike_by_metier_scenarios_outputs,
+      grouping_by = "state"
+    )
+  ),
+  tar_target(
+    state_change_report_table_boxplot,
+    generate_change_report_table_disaggregated_boxplot(
+      loglike_by_metier_scenarios_outputs,
+      grouping_by = "state",
+      palette = direction_palette
+    )
+  ),
   tar_target(
     lease_vessel_change_report_table,
     generate_change_report_table_disaggregated(
@@ -767,6 +783,15 @@ list(
     )
   ),
   tar_target(
+    nodiff_state_change_report_table_boxplot,
+    generate_change_report_table_disaggregated_boxplot(
+      loglike_by_metier_nodiff_scenarios_outputs,
+      grouping_by = "state",
+      paired = FALSE,
+      palette = direction_palette
+    )
+  ),
+  tar_target(
     nodiff_which_lease_change_report_table_boxplot,
     generate_change_report_table_disaggregated_boxplot(
       loglike_by_metier_nodiff_scenarios_outputs,
@@ -918,12 +943,18 @@ list(
         list(
           file = "fig-scenario_diff_map.png",
           plot = scenario_diff_maps$full_spatial_diff_figure,
-          w = 6,
-          h = 6
+          w = 5,
+          h = 8
         ),
         list(
           file = "fig-harbour_change_report_table_boxplot.png",
           plot = harbour_change_report_table_boxplot$change_plot,
+          w = 8,
+          h = 12
+        ),
+        list(
+          file = "fig-state_change_report_table_boxplot.png",
+          plot = state_change_report_table_boxplot$change_plot,
           w = 8,
           h = 12
         ),
@@ -984,6 +1015,12 @@ list(
           h = 12
         ),
         list(
+          file = "fig-nodiff_state_change_report_table_boxplot.png",
+          plot = nodiff_state_change_report_table_boxplot$change_plot,
+          w = 8,
+          h = 12
+        ),
+        list(
           file = "fig-nodiff_which_lease_change_report_table_boxplot.png",
           plot = nodiff_which_lease_change_report_table_boxplot$change_plot,
           w = 8,
@@ -1028,6 +1065,10 @@ list(
           "harbour_change_report_table" = harbour_change_report_table$all_table |>
             dplyr::mutate(
               method = harbour_change_report_table$test_results$method[1]
+            ),
+          "state_change_report_table" = state_change_report_table$all_table |>
+            dplyr::mutate(
+              method = state_change_report_table$test_results$method[1]
             ),
           "lease_vessel_change_report_table" = lease_vessel_change_report_table$all_table |>
             dplyr::mutate(
@@ -1077,6 +1118,12 @@ list(
         "nodiff_harbour_change_report_table" = nodiff_harbour_change_report_table_boxplot$all_table |>
           dplyr::mutate(
             method = nodiff_harbour_change_report_table_boxplot$test_results$method[
+              1
+            ]
+          ),
+        "nodiff_state_change_report_table" = nodiff_state_change_report_table_boxplot$all_table |>
+          dplyr::mutate(
+            method = nodiff_state_change_report_table_boxplot$test_results$method[
               1
             ]
           ),
