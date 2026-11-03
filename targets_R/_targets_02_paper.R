@@ -905,8 +905,8 @@ list(
         list(
           file = "fig-spatial_diff_validation.png",
           plot = figS1_spatial_diff_validation,
-          w = 6,
-          h = 6
+          w = 5,
+          h = 8
         ),
         list(file = "fig-ssb_fit_plot.png", plot = ssb_fit_plot, w = 6, h = 5),
         list(

@@ -141,7 +141,7 @@ generate_validation_summary_table <- function(
 
   # vmslike: one value per simulation replicate
   vmslike_by_sim <- vmslike |>
-    dplyr::mutate(tdiff_h = 1) |>
+    dplyr::mutate(tdiff_h = hours) |> # hours of each row (part of an hourly step)
     dplyr::group_by(simulation) |>
     dplyr::summarise(
       fishingtimevms = sum(
@@ -373,16 +373,17 @@ assess_fe_within_closures <- function(
   # DISPLACE simulation FE (from vmslike output)
   # ----------------------------
 
-  # Filter to fishing points and convert to sf (each row = 1h effort)
+  # Filter to fishing points and convert to sf (each row = `hours` of effort)
   vmslike_fishing <- vmslike_validation_output |>
     filter(SI_STATE == 1) |>
+    mutate(tdiff_h = hours) |>
     st_as_sf(coords = c("x", "y"), crs = 4326)
 
-  # Total FE per simulation (number of fishing rows = total hours)
+  # Total FE per simulation (hours)
   total_fe_df <- vmslike_fishing |>
     st_drop_geometry() |>
     group_by(simulation) |>
-    summarise(total_fe = n(), .groups = "drop")
+    summarise(total_fe = sum(tdiff_h), .groups = "drop")
 
   # Intersect fishing points with lease areas
   lease_fe_by_sim <- st_intersection(vmslike_fishing, closure_areas_sf) |>
@@ -390,7 +391,7 @@ assess_fe_within_closures <- function(
     suppressMessages() |>
     st_drop_geometry() |>
     group_by(simulation, lease_area) |>
-    summarise(fe_leases = n(), .groups = "drop") |>
+    summarise(fe_leases = sum(tdiff_h), .groups = "drop") |>
     left_join(total_fe_df, by = "simulation") |>
     mutate(fe_pct = fe_leases / total_fe * 100)
 
@@ -602,7 +603,7 @@ generate_validation_fit_plots <- function(
   # =========================
   sim_effort_vessel <- vmslike |>
     dplyr::filter(SI_STATE == 1) |>
-    dplyr::mutate(tdiff_h = 1) |> # Each row represents a tstep which is equivalent to 1 hour
+    dplyr::mutate(tdiff_h = hours) |> # hours of each row (part of an hourly step)
     dplyr::group_by(VE_REF, simulation) |>
     dplyr::summarise(fishingtime = sum(tdiff_h), .groups = "drop") |>
     dplyr::group_by(VE_REF) |>
@@ -720,13 +721,15 @@ generate_validation_fit_plots <- function(
   }
 
   # --- Simulated landings (totals) ---
+  # Westcoast populations: pop.0 SAB, pop.1 MIP, pop.2 SJZ, pop.3 SJU and the
+  # implicit pop.4 OTH; no petrale. The values are the join keys against
+  # obs_landings_by_species$species (the lowercased fish-ticket names).
   sim_species_map <- c(
     "pop.0" = "sablefish",
-    "pop.1" = "sole  dover",
-    "pop.2" = "thornyhead  longspine",
-    "pop.3" = "thornyhead  shortspine",
-    "pop.4" = "sole  petrale",
-    "pop.5" = "other"
+    "pop.1" = "dover sole",
+    "pop.2" = "longspine thornyhead",
+    "pop.3" = "shortspine thornyhead",
+    "pop.4" = "other"
   )
 
   sim_landings <- loglike |>
@@ -821,10 +824,9 @@ generate_validation_fit_plots <- function(
   # --- Pretty labels/order ---
   species_labels <- c(
     "sablefish" = "Sablefish",
-    "sole  dover" = "Dover sole",
-    "thornyhead  longspine" = "Longspine thornyhead",
-    "thornyhead  shortspine" = "Shortspine thornyhead",
-    "sole  petrale" = "Petrale sole",
+    "dover sole" = "Dover sole",
+    "longspine thornyhead" = "Longspine thornyhead",
+    "shortspine thornyhead" = "Shortspine thornyhead",
     "other" = "Other"
   )
 
@@ -833,7 +835,6 @@ generate_validation_fit_plots <- function(
     "Dover sole",
     "Longspine thornyhead",
     "Shortspine thornyhead",
-    "Petrale sole",
     "Other"
   )
 
@@ -1004,7 +1005,7 @@ generate_vmslike_sf <- function(
   # Filter once + make points once + transform once
   pts_sf <- vmslike_validation_output |>
     dplyr::filter(SI_STATE == 1) |>
-    dplyr::mutate(tdiff_h = 1) |>
+    dplyr::mutate(tdiff_h = hours) |> # hours of each row (part of an hourly step)
     sf::st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE) |>
     sf::st_transform(grid_crs)
 
@@ -1276,18 +1277,26 @@ generate_spatial_fe_validation <- function(
     labels = labels
   )
 
-  # ---- 5) California polygon (Natural Earth, includes Channel Islands) + bbox ----
+  # ---- 5) West-coast states polygon (CA + OR + WA) + plotting extent ----
   ca_sf <- rnaturalearth::ne_states(
     country = "United States of America",
     returnclass = "sf"
   ) |>
-    dplyr::filter(name == "California") |>
+    dplyr::filter(name %in% c("California", "Oregon", "Washington")) |>
     sf::st_transform(4326)
-  ca_bbox <- sf::st_bbox(ca_sf)
-  xmin <- ca_bbox[["xmin"]]
-  xmax <- ca_bbox[["xmax"]]
-  ymin <- ca_bbox[["ymin"]]
-  ymax <- ca_bbox[["ymax"]]
+  # Frame the map on the plotted fishing cells with a small margin, clipping
+  # the eastern edge to the states' coastline so the inland area isn't shown
+  data_bbox <- sf::st_bbox(fe_to_plot)
+  states_bbox <- sf::st_bbox(ca_sf)
+  x_margin <- 0.3
+  y_margin <- 0.2
+  xmin <- as.numeric(data_bbox[["xmin"]]) - x_margin
+  xmax <- min(
+    as.numeric(data_bbox[["xmax"]]) + x_margin,
+    as.numeric(states_bbox[["xmax"]])
+  )
+  ymin <- as.numeric(data_bbox[["ymin"]]) - y_margin
+  ymax <- as.numeric(data_bbox[["ymax"]]) + y_margin
 
   facet_labels <- c(
     "sim" = "Simulated",
@@ -1362,37 +1371,14 @@ generate_spatial_fe_validation <- function(
       color = "blue",
       alpha = 0.1
     ) +
-    ggplot2::geom_sf(data = ports_sf, color = "black", size = 0.9) +
-    ggrepel::geom_text_repel(
-      data = ports_sf,
-      ggplot2::aes(
-        label = gsub("_", " ", port_name),
-        geometry = geometry
-      ),
-      stat = "sf_coordinates",
-      nudge_x = 0.2,
-      nudge_y = ifelse(ports_sf$port_name == "Crescent_City", -0.1, 0.1),
-      direction = "y",
-      hjust = 0,
-      segment.color = NA,
-      box.padding = 0.2,
-      point.padding = 0.05,
-      force = 1,
-      force_pull = 5,
-      max.iter = 10000,
-      size = 3,
-      bg.color = scales::alpha("white", 0.6),
-      bg.r = 0.1
-    ) +
     ggplot2::facet_wrap(
       ~source,
       labeller = ggplot2::as_labeller(facet_labels)
     ) +
     ggplot2::coord_sf(
-      xlim = c(xmin - 0.2, xmax - 1.8),
-      ylim = c(ymin - 0.1, ymax)
+      xlim = c(xmin, xmax),
+      ylim = c(ymin, ymax)
     ) +
-    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid.major = ggplot2::element_blank(),
@@ -1402,7 +1388,7 @@ generate_spatial_fe_validation <- function(
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
       strip.text = ggplot2::element_text(hjust = 0.15, vjust = 0, size = 12),
-      panel.spacing = grid::unit(-5, "lines"),
+      panel.spacing = grid::unit(1.5, "lines"),
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 8),
       legend.key.size = grid::unit(0.5, "cm"),
@@ -1791,20 +1777,29 @@ generate_validation_fe_differences_map <- function(
       dplyr::filter(.data$Index %in% keep_idx)
   }
 
-  # ---- California polygon (Natural Earth, includes Channel Islands) + bbox ----
+  # ---- West-coast states polygon (CA + OR + WA) + plotting extent ----
   ca_sf <- rnaturalearth::ne_states(
     country = "United States of America",
     returnclass = "sf"
   ) |>
-    dplyr::filter(name == "California") |>
+    dplyr::filter(name %in% c("California", "Oregon", "Washington")) |>
     sf::st_transform(4326)
 
-  ca_bbox <- sf::st_bbox(ca_sf)
+  # Frame the map on the plotted (rule-3-masked) difference cells with a small
+  # margin, clipping the eastern edge to the states' coastline so the inland
+  # area isn't shown
+  data_bbox <- sf::st_bbox(difference_to_plot)
+  state_bbox <- sf::st_bbox(ca_sf)
+  x_margin <- 0.3
+  y_margin <- 0.2
   states_bbox <- list(
-    xmin = ca_bbox[["xmin"]],
-    xmax = ca_bbox[["xmax"]],
-    ymin = ca_bbox[["ymin"]],
-    ymax = ca_bbox[["ymax"]]
+    xmin = as.numeric(data_bbox[["xmin"]]) - x_margin,
+    xmax = min(
+      as.numeric(data_bbox[["xmax"]]) + x_margin,
+      as.numeric(state_bbox[["xmax"]])
+    ),
+    ymin = as.numeric(data_bbox[["ymin"]]) - y_margin,
+    ymax = as.numeric(data_bbox[["ymax"]]) + y_margin
   )
 
   # ---- Cap diff at P1/P99 (percentiles) ----
@@ -1838,17 +1833,6 @@ generate_validation_fe_differences_map <- function(
       fill = "white",
       color = "blue",
       alpha = 0.1
-    ) +
-    ggplot2::geom_sf(data = ports_sf, color = "black", size = 1.5) +
-    ggplot2::geom_sf_text(
-      data = ports_sf,
-      ggplot2::aes(label = gsub("_", " ", port_name)),
-      nudge_x = 0.35,
-      hjust = 0.1,
-      vjust = -0.3,
-      bg.color = scales::alpha("white", 0.6),
-      bg.r = 0.1,
-      size = 2.2
     ) +
     ggplot2::scale_fill_gradient2(
       low = "black",
@@ -1888,7 +1872,6 @@ generate_validation_fe_differences_map <- function(
       ylim = c(states_bbox$ymin, states_bbox$ymax),
       crs = 4326
     ) +
-    ggplot2::scale_x_continuous(breaks = c(-120, -123)) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid.major = ggplot2::element_blank(),
@@ -1978,13 +1961,15 @@ generate_validation_fe_differences_map <- function(
     )
 
   # ---- Compose final ----
+  # Distribution inset at the top right, over the empty inland area of the
+  # west-coast map (the fishing cells hug the coast on the left)
   final_plot <- cowplot::ggdraw(fe_map_sim_vs_obs) +
     cowplot::draw_plot(
       diff_distribution,
-      x = 0.35,
-      y = 0.60,
-      width = 0.40,
-      height = 0.17
+      x = 0.48,
+      y = 0.74,
+      width = 0.50,
+      height = 0.13
     )
 
   return(final_plot)
@@ -2002,25 +1987,63 @@ generate_ssb_fit_plot <- function(
     stock_assessment_data_folder,
     "shortspine_ssb_timeseries_in_mt.Rds"
   )
+  sablefish_path <- file.path(
+    stock_assessment_data_folder,
+    "sablefish_ssb_timeseries_in_mt.Rds"
+  )
   dts_path <- file.path(
     stock_assessment_data_folder,
     "DTS_spawning_stock_biomass.Rds"
   )
 
+  # Female SSB on both sides. The shortspine and sablefish series are mature
+  # biomass of both sexes; their female part comes from
+  # DTS_female_ssb_timeseries_in_mt.Rds. Dover and longspine (SS SpawnBio) are
+  # female already.
+  female_ssb <- readRDS(file.path(
+    stock_assessment_data_folder,
+    "DTS_female_ssb_timeseries_in_mt.Rds"
+  ))
+
   shortspine_ssb_timeseries_in_mt <- readRDS(shortspine_path) |>
     dplyr::transmute(
       species = "Shortspine thornyhead",
-      year,
-      ssb_mt
+      year
+    ) |>
+    dplyr::inner_join(
+      dplyr::select(female_ssb, species, year, ssb_mt = ssb_female_mt),
+      by = c("species", "year")
     )
+
+  sablefish_ssb_timeseries_in_mt <- readRDS(sablefish_path) |>
+    dplyr::transmute(
+      species = "Sablefish",
+      year
+    ) |>
+    dplyr::inner_join(
+      dplyr::select(female_ssb, species, year, ssb_mt = ssb_female_mt),
+      by = c("species", "year")
+    )
+  # Female share of mature biomass per stock (assessments, 2011)
+  female_share <- utils::read.csv(file.path(
+    stock_assessment_data_folder,
+    "DTS_ssb_definitions.csv"
+  )) |>
+    dplyr::select(spp = species, female_share)
 
   DTS_spawning_stock_biomass <- readRDS(dts_path)
 
   # ---- Observations (assessment) ----
+  # The DTS assessment's own shortspine and sablefish series are replaced by
+  # the dedicated *_ssb_timeseries_in_mt.Rds files: the same basis the
+  # recruitment of the model was parameterized from (their unfished SSB)
   agg_pop_stats_year_obs <- DTS_spawning_stock_biomass |>
-    dplyr::filter(!species %in% c("Shortspine thornyhead", "Petrale sole")) |>
+    dplyr::filter(!species %in% c("Shortspine thornyhead", "Sablefish")) |>
     dplyr::select(species, year, ssb_mt) |>
-    dplyr::bind_rows(shortspine_ssb_timeseries_in_mt) |>
+    dplyr::bind_rows(
+      shortspine_ssb_timeseries_in_mt,
+      sablefish_ssb_timeseries_in_mt
+    ) |>
     dplyr::transmute(
       year,
       spp = species,
@@ -2053,13 +2076,15 @@ generate_ssb_fit_plot <- function(
     ) |>
     dplyr::left_join(agg_pop_stats_year_obs, by = c("year", "spp")) |>
     dplyr::left_join(dplyr::select(pop_prop_ca, spp, prop_ca), by = "spp") |>
+    dplyr::left_join(female_share, by = "spp") |>
     dplyr::mutate(
-      # Scale SSB from assessments (only females) to CA
+      # Scale SSB from assessments (females) to the modelled area
       SSB_obs = SSB_obs * prop_ca,
-      # Scale simulated SSB to females (50:50)
-      SSB_sim = SSB_sim / 2
+      # Simulated SSB (both sexes) to females with the assessment's female
+      # share of mature biomass
+      SSB_sim = SSB_sim * female_share
     ) |>
-    dplyr::select(-prop_ca) |>
+    dplyr::select(-prop_ca, -female_share) |>
     dplyr::arrange(spp, year)
 
   # ---- R^2 ----
