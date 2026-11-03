@@ -8030,7 +8030,7 @@ generate_abundance_change_comparison <- function(
   species_distribution,
   closure_areas_file,
   popnodes_outputs,
-  displace_raw_inputs_path,
+  stock_abundances_file,
   run_version_a = "westcoast_scenario",
   run_version_b = "westcoast_scenario_nodiff",
   scenarios = c("baseline", "closure"),
@@ -8189,14 +8189,11 @@ generate_abundance_change_comparison <- function(
   }
 
   # t=0 abundances from species_distribution + Stock_abundances_at_szgroup.
-  # A single flat copy is stored under displace_raw_inputs_path (the scenario
-  # and no-closure-diffusion runs ship byte-identical files), so we read it once and
-  # reuse the totals for every run_version below.
-  abund_file <- file.path(
-    displace_raw_inputs_path,
-    "Stock_abundances_at_szgroup_scenario.csv"
+  # The scenario and no-closure-diffusion runs ship byte-identical files, so we
+  # read it once and reuse the totals for every run_version below.
+  abund_szgroup <- read.csv(
+    stock_abundances_file, header = TRUE, check.names = FALSE
   )
-  abund_szgroup <- read.csv(abund_file, header = TRUE, check.names = FALSE)
   total_N_per_sp <- setNames(
     rowSums(dplyr::select(abund_szgroup, -stock), na.rm = TRUE),
     abund_szgroup$stock

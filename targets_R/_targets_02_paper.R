@@ -2,9 +2,10 @@
 #
 # Pipeline 2 — Generate the figures and tables for the paper.
 #
-# This pipeline is self-contained. It reads every input from data/ and writes
-# figures to figures/ and tables to tables/. It is the pipeline external
-# readers can run to reproduce the paper outputs.
+# Reads the public inputs from the repo's data/ and everything else from
+# Nextcloud through the "shared" link (r/config.R): the DISPLACE outputs
+# parsed by the analysis repo, its data-processing outputs and the DISPLACE
+# inputs. Writes figures to figures/ and tables to tables/.
 
 library(targets)
 library(tarchetypes)
@@ -19,6 +20,7 @@ tar_option_set(
 # Source all paper functions and the package/config setup.
 tar_source("r/functions_paper.R")
 tar_source("r/config.R")
+tar_source("r/functions_observed.R")
 
 # ---- DISPLACE outputs --------------------------------------------------------
 # Parsed by the analysis repo (DISPLACE-westcoast-analysis, model-outputs
@@ -30,6 +32,43 @@ tar_source("r/config.R")
 # link; relative, so the store is valid on every machine.
 processed_output <- function(app, scenario, file) {
   file.path(displace_processed_outputs_dir, app, scenario, file)
+}
+
+# ---- Other inputs from Nextcloud ---------------------------------------------
+# Outputs of the analysis repo's data-processing pipeline
+data_processing_file <- function(file) {
+  file.path(nextcloud_data_dir, "processed", "data_processing", file)
+}
+# Processed DISPLACE inputs of an application (<spe> folder: harboursspe,
+# metiersspe, ...)
+displace_input_file <- function(app, spe, file) {
+  file.path(
+    displace_inputs_dir, "DISPLACE_processed_inputs",
+    paste0("DISPLACE_input_", app), paste0(spe, "_", app), file
+  )
+}
+# Explicit stocks of the model: DISPLACE population index and FAO code
+explicit_stock_codes <- data.frame(
+  idx = 0:3,
+  fao_code = c("SAB", "MIP", "SJZ", "SJU")
+)
+# Habitat layers of the explicit stocks (contour<idx>_*.shp and .dbf, see the
+# species_distribution_files target), as the list of sf grids by FAO code that
+# the figures use: idx, fao_code, GRIDCODE (habitat value), geometry
+read_species_distribution <- function(files) {
+  shp <- grep("\\.shp$", files, value = TRUE)
+  idx <- as.integer(sub("^contour([0-9]+)_.*", "\\1", basename(shp)))
+  out <- lapply(seq_along(shp), function(i) {
+    x <- sf::st_read(shp[i], quiet = TRUE)
+    sf::st_sf(
+      idx = idx[i],
+      fao_code = explicit_stock_codes$fao_code[match(idx[i], explicit_stock_codes$idx)],
+      GRIDCODE = x$GRIDCODE,
+      geometry = sf::st_geometry(x)
+    )
+  })
+  names(out) <- explicit_stock_codes$fao_code[match(idx, explicit_stock_codes$idx)]
+  out
 }
 
 # Check the manifests of the exported runs: each listed file is there with
@@ -73,131 +112,197 @@ list(
   ),
 
   # --------------------------------------------------------------------------
-  # Static paths / file targets
+  # Inputs
   # --------------------------------------------------------------------------
+  # Public inputs are in the repo's data/ (copied from the analysis repo's
+  # data/). The rest is read from Nextcloud through the "shared" link
+  # (r/config.R): the data-processing outputs of the analysis repo
+  # (nextcloud_data_dir/processed/data_processing) and the DISPLACE inputs of
+  # the scenario application (displace_inputs_dir), the same for the
+  # validation and no-closure-diffusion runs.
   tar_target(
     name = closure_areas_file,
-    command = here::here("data", "from_analysis", "shp", "ca_lease_areas_2024.shp"),
-    format = "file"
-  ),
-  tar_target(
-    name = spatial_grid_path,
-    command = here::here("data", "from_analysis", "shp", "blocks_shore_eez.shp"),
-    format = "file"
-  ),
-  tar_target(
-    name = land_map_file,
-    command = here::here("data", "repo_native", "NE_10m_Land", "ne_10m_land.shp"),
-    format = "file"
-  ),
-  tar_target(
-    name = displace_raw_inputs_path,
-    command = here::here("data", "from_analysis", "displace_raw_inputs"),
-  ),
-  tar_target(
-    name = stock_assessment_data_folder,
-    command = here::here("data", "from_analysis", "stock_assessment"),
-  ),
-
-  # --------------------------------------------------------------------------
-  # Pipeline objects (exported by 01_data_export as .rds files under data/).
-  #
-  # We track only the *file path* of each, so the targets store never holds
-  # a duplicate copy of the object. Each consumer reads the .rds at the
-  # point of use via readRDS(). Swap readRDS() for readr::read_csv() (etc.)
-  # if a given export is later migrated to a different format.
-  # --------------------------------------------------------------------------
-  tar_target(
-    general_directories_file,
-    here::here("data", "from_analysis", "pipeline_objects", "general_directories.rds"),
-    format = "file"
-  ),
-  tar_target(
-    pop_prop_ca_file,
-    here::here("data", "from_analysis", "pipeline_objects", "pop_prop_ca.rds"),
-    format = "file"
-  ),
-  tar_target(
-    species_distribution_file,
-    here::here("data", "from_analysis", "pipeline_objects", "species_distribution.rds"),
-    format = "file"
-  ),
-  # filtered_vmstix_data is confidential and is NOT bundled. Pipeline 01
-  # exports the small aggregated summaries below (obs_*) which are what the
-  # validation figures/tables actually consume.
-  tar_target(
-    obs_validation_metrics_file,
-    here::here("data", "from_analysis", "pipeline_objects", "obs_validation_metrics.rds"),
-    format = "file"
-  ),
-  tar_target(
-    obs_lease_fe_file,
-    here::here("data", "from_analysis", "pipeline_objects", "obs_lease_fe.rds"),
-    format = "file"
-  ),
-  tar_target(
-    obs_effort_by_VesselId_file,
-    here::here("data", "from_analysis", "pipeline_objects", "obs_effort_by_VesselId.rds"),
-    format = "file"
-  ),
-  tar_target(
-    obs_landings_by_VesselId_file,
-    here::here("data", "from_analysis", "pipeline_objects", "obs_landings_by_VesselId.rds"),
-    format = "file"
-  ),
-  tar_target(
-    obs_landings_by_species_file,
-    here::here("data", "from_analysis", "pipeline_objects", "obs_landings_by_species.rds"),
-    format = "file"
-  ),
-  tar_target(
-    vms_cumtime_leaseblock_vessel_file,
-    here::here("data", "from_analysis", "pipeline_objects", "vms_cumtime_leaseblock_vessel.rds"),
-    format = "file"
-  ),
-  tar_target(
-    mask_3rule_file,
-    here::here("data", "from_analysis", "pipeline_objects", "mask_3rule.rds"),
-    format = "file"
-  ),
-  tar_target(
-    generate_harbors_oi_file,
-    here::here("data", "from_analysis", "pipeline_objects", "generate_harbors_oi.rds"),
-    format = "file"
-  ),
-  tar_target(
-    dis_grap_shp_file,
-    here::here("data", "from_analysis", "pipeline_objects", "dis_grap_shp.rds"),
-    format = "file"
-  ),
-  tar_target(
-    fishing_within_leases_assessment_file,
-    here::here(
-      "data",
-      "from_analysis",
-      "pipeline_objects",
-      "fishing_within_leases_assessment.rds"
+    command = file.path(
+      "data", "lease_areas", "ca_lease_areas_2024", "ca_lease_areas_2024.shp"
     ),
     format = "file"
   ),
   tar_target(
-    port_grouping_file,
-    here::here("data", "from_analysis", "pipeline_objects", "port_grouping.rds"),
+    name = spatial_grid_path,
+    command = file.path(
+      nextcloud_data_dir, "raw", "boem_ocs_block_grid",
+      "boem_ocs_block_grid_shore_eez.shp"
+    ),
     format = "file"
+  ),
+  tar_target(
+    name = land_map_file,
+    command = file.path("data", "boundaries", "NE_10m_Land", "ne_10m_land.shp"),
+    format = "file"
+  ),
+  # Raw DISPLACE inputs of the scenario application (GRAPH/, POPULATIONS/)
+  tar_target(
+    name = displace_raw_inputs_path,
+    command = file.path(
+      displace_inputs_dir, "DISPLACE_raw_inputs", "westcoast_scenario"
+    )
+  ),
+  tar_target(
+    name = stock_assessment_data_folder,
+    command = file.path("data", "populations", "stock_assessment_parameters")
+  ),
+  # Scaling of the stock-assessment SSB to the modelled area: the model covers
+  # the whole coast, so a share of 1 for every stock (as in the analysis repo's
+  # calibration/validate.R)
+  tar_target(
+    pop_prop_ca,
+    tibble::tibble(spp = c("SAB", "MIP", "SJZ", "SJU"), prop_ca = 1)
+  ),
+
+  # Data-processing outputs of the analysis repo. We track the file path of
+  # each, so the store holds no copy; each consumer reads the .rds where it is
+  # used.
+  tar_target(
+    mask_3rule_file,
+    data_processing_file("rule_3_blocks_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    dis_grap_shp_file,
+    data_processing_file("displace_graph_extent.rds"),
+    format = "file"
+  ),
+  tar_target(
+    displace_harbours_file,
+    data_processing_file("displace_harbours.rds"),
+    format = "file"
+  ),
+  # Harbours of the model, port_id as the analysis repo's fisheries pipeline
+  # names it
+  tar_target(
+    generate_harbors_oi,
+    readRDS(displace_harbours_file) |>
+      dplyr::rename(port_id = portid)
+  ),
+  tar_target(
+    fishing_within_leases_assessment_file,
+    data_processing_file("fishing_within_leases_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    port_grouping_file,
+    data_processing_file("port_grouping_2011_2023.rds"),
+    format = "file"
+  ),
+
+  # Habitat of the explicit stocks (Liu et al. 2023 SDMs, mean 2011-2023), as
+  # DISPLACE reads it: POPULATIONS/SpatialLayers/contour<idx>_small_*.shp. The
+  # medium and large layers are copies of the small one.
+  tar_target(
+    species_distribution_files,
+    {
+      shp <- file.path(
+        displace_raw_inputs_path, "POPULATIONS", "SpatialLayers",
+        sprintf("contour%d_small_0-1-2-3-4-5.shp", explicit_stock_codes$idx)
+      )
+      c(shp, sub("\\.shp$", ".dbf", shp))
+    },
+    format = "file"
+  ),
+  tar_target(
+    species_distribution,
+    read_species_distribution(species_distribution_files)
+  ),
+
+  # --------------------------------------------------------------------------
+  # Observed data (validation)
+  # --------------------------------------------------------------------------
+  # Built from the confidential data-processing files, as the analysis repo's
+  # calibration/validate.R does (r/functions_observed.R). The pings file is
+  # large (~400 MB, clipped to the graph area): build these on SLURM.
+  tar_target(
+    vms_tickets_filtered_file,
+    data_processing_file("vms_tickets_filtered_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    vms_pings_filtered_file,
+    data_processing_file("vms_pings_filtered_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    fishing_time_by_ocs_block_file,
+    data_processing_file("fishing_time_by_ocs_block_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    vessels_id_mapping,
+    generate_vessel_id_mapping(
+      readRDS(vms_tickets_filtered_file)$filtered_tix_data_from_merge
+    )
+  ),
+  tar_target(
+    leaseblocks_oi,
+    build_leaseblocks_oi(readRDS(dis_grap_shp_file), spatial_grid_path)
+  ),
+  # All the obs_* objects from one read of the tickets and pings
+  tar_target(
+    observed_vmstix_summaries,
+    {
+      vmstix <- read_observed_vmstix(
+        vms_tickets_filtered_file, vms_pings_filtered_file, leaseblocks_oi
+      )
+      list(
+        obs_validation_metrics =
+          generate_obs_validation_metrics(vmstix, vessels_id_mapping),
+        obs_lease_fe = generate_obs_lease_fe(vmstix, closure_areas_file),
+        obs_effort_by_VesselId =
+          generate_obs_effort_by_VesselId(vmstix, vessels_id_mapping),
+        obs_landings_by_VesselId =
+          generate_obs_landings_by_VesselId(vmstix, vessels_id_mapping),
+        obs_landings_by_species =
+          generate_obs_landings_by_species(vmstix, vessels_id_mapping)
+      )
+    }
+  ),
+  tar_target(
+    obs_validation_metrics,
+    observed_vmstix_summaries$obs_validation_metrics
+  ),
+  tar_target(obs_lease_fe, observed_vmstix_summaries$obs_lease_fe),
+  tar_target(
+    obs_effort_by_VesselId,
+    observed_vmstix_summaries$obs_effort_by_VesselId
+  ),
+  tar_target(
+    obs_landings_by_VesselId,
+    observed_vmstix_summaries$obs_landings_by_VesselId
+  ),
+  tar_target(
+    obs_landings_by_species,
+    observed_vmstix_summaries$obs_landings_by_species
+  ),
+  tar_target(
+    vms_cumtime_leaseblock_vessel,
+    build_vms_cumtime_leaseblock_vessel(
+      fishing_time_by_ocs_block_file,
+      vessels_id_mapping
+    )
   ),
 
   # --------------------------------------------------------------------------
   # Study area figure
   # --------------------------------------------------------------------------
+  # The DISPLACE graph (GRAPH/coord2.dat, graph2.dat). The figure functions
+  # take it as general_directories$main.path.param.gis, as in the analysis repo.
+  tar_target(
+    displace_graph_files,
+    file.path(displace_raw_inputs_path, "GRAPH", c("coord2.dat", "graph2.dat")),
+    format = "file"
+  ),
   tar_target(
     general_directories_for_study_area,
-    {
-      # create_study_area_figure reads GRAPH/{coord2,graph2}.dat from
-      # main.path.param.gis. Point that at our local data/displace_raw_inputs/.
-      gd <- readRDS(general_directories_file)
-      gd$main.path.param.gis <- here::here("data", "from_analysis", "displace_raw_inputs")
-      gd
-    }
+    list(main.path.param.gis = dirname(dirname(displace_graph_files[1])))
   ),
 
   # --------------------------------------------------------------------------
@@ -205,7 +310,7 @@ list(
   # --------------------------------------------------------------------------
   tar_target(
     lease_area_versions_file,
-    here::here("data", "repo_native", "lease_areas", "lease_area_versions.shp"),
+    file.path("data", "lease_areas", "lease_area_versions", "lease_area_versions.shp"),
     format = "file"
   ),
   tar_target(
@@ -213,7 +318,7 @@ list(
     generate_lease_area_adjustments_figure(
       lease_area_versions_file,
       general_directories_for_study_area,
-      readRDS(generate_harbors_oi_file),
+      generate_harbors_oi,
       readRDS(dis_grap_shp_file)$dis_graph_area_sf
     )
   ),
@@ -274,7 +379,7 @@ list(
     generate_validation_summary_table(
       readRDS(loglike_validation_output_file),
       readRDS(vmslike_validation_output_file),
-      readRDS(obs_validation_metrics_file),
+      obs_validation_metrics,
       conf_level = 0.95,
       normality_alpha = 0.05,
       include_normality_p = FALSE
@@ -284,7 +389,7 @@ list(
     tbl2_lease_fe_summary,
     assess_fe_within_closures(
       readRDS(vmslike_validation_output_file),
-      readRDS(obs_lease_fe_file),
+      obs_lease_fe,
       closure_areas_file
     )
   ),
@@ -293,9 +398,9 @@ list(
     generate_validation_fit_plots(
       readRDS(loglike_validation_output_file),
       readRDS(vmslike_validation_output_file),
-      readRDS(obs_effort_by_VesselId_file),
-      readRDS(obs_landings_by_VesselId_file),
-      readRDS(obs_landings_by_species_file),
+      obs_effort_by_VesselId,
+      obs_landings_by_VesselId,
+      obs_landings_by_species,
       explicit_sp = c('sablefish', 'dover', 'thornyhead')
     )
   ),
@@ -310,11 +415,11 @@ list(
     fig2_spatial_validation,
     generate_spatial_fe_validation(
       vmslike_validation_sf,
-      readRDS(vms_cumtime_leaseblock_vessel_file),
+      vms_cumtime_leaseblock_vessel,
       spatial_grid_path,
       readRDS(mask_3rule_file),
       closure_areas_file,
-      readRDS(generate_harbors_oi_file),
+      generate_harbors_oi,
       fe_variable = "fe_cumT",
       rule_3 = TRUE,
       break_type = "quantile",
@@ -325,11 +430,11 @@ list(
     figS1_spatial_diff_validation,
     generate_validation_fe_differences_map(
       vmslike_validation_sf,
-      readRDS(vms_cumtime_leaseblock_vessel_file),
+      vms_cumtime_leaseblock_vessel,
       spatial_grid_path,
       readRDS(mask_3rule_file),
       closure_areas_file,
-      readRDS(generate_harbors_oi_file),
+      generate_harbors_oi,
       fe_variable = "fe_cumT",
       rule_3 = TRUE,
       break_type = "quantile",
@@ -350,7 +455,7 @@ list(
     generate_ssb_fit_plot(
       stock_assessment_data_folder,
       readRDS(popstats_validation_file),
-      readRDS(pop_prop_ca_file)$pop_prop_ca
+      pop_prop_ca
     )
   ),
 
@@ -383,13 +488,13 @@ list(
   ),
   tar_target(
     names_harbours_file,
-    here::here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"),
+    displace_input_file("westcoast_scenario", "harboursspe", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names,
     read.table(
-      here::here("data", "from_analysis", "displace_raw_inputs", "metier_names.dat"),
+      displace_input_file("westcoast_scenario", "metiersspe", "metier_names.dat"),
       header = TRUE
     )
   ),
@@ -441,7 +546,7 @@ list(
       closure_areas_file,
       readRDS(mask_3rule_file),
       land_map_file,
-      readRDS(generate_harbors_oi_file),
+      generate_harbors_oi,
       rule_3 = TRUE
     )
   ),
@@ -555,13 +660,13 @@ list(
   ),
   tar_target(
     names_harbours_file_nodiff_scenario,
-    here::here("data", "from_analysis", "displace_raw_inputs", "names_harbours.dat"),
+    displace_input_file("westcoast_scenario_nodiff", "harboursspe", "names_harbours.dat"),
     format = "file"
   ),
   tar_target(
     metiers_names_nodiff_scenario,
     read.table(
-      here::here("data", "from_analysis", "displace_raw_inputs", "metier_names.dat"),
+      displace_input_file("westcoast_scenario_nodiff", "metiersspe", "metier_names.dat"),
       header = TRUE
     )
   ),
@@ -612,7 +717,7 @@ list(
       closure_areas_file,
       readRDS(mask_3rule_file),
       land_map_file,
-      readRDS(generate_harbors_oi_file),
+      generate_harbors_oi,
       rule_3 = TRUE
     )
   ),
@@ -736,6 +841,15 @@ list(
     ),
     format = "file"
   ),
+  # Starting abundance by stock and size group of the scenario runs (the
+  # no-closure-diffusion run has the same file)
+  tar_target(
+    stock_abundances_file,
+    file.path(
+      displace_raw_inputs_path, "POPULATIONS", "Stock_abundances_at_szgroup.csv"
+    ),
+    format = "file"
+  ),
   tar_target(
     abundance_change_comparison_plots,
     {
@@ -758,10 +872,10 @@ list(
         paste(run_b, "closure", sep = "|")
       )
       generate_abundance_change_comparison(
-        species_distribution = readRDS(species_distribution_file),
+        species_distribution = species_distribution,
         closure_areas_file = closure_areas_file,
         popnodes_outputs = popnodes_outputs,
-        displace_raw_inputs_path = displace_raw_inputs_path,
+        stock_abundances_file = stock_abundances_file,
         run_version_a = run_a,
         run_version_b = run_b,
         popnodes_metric = "N0"
@@ -993,7 +1107,9 @@ list(
 
   tar_target(
     bia_shapefile,
-    here::here("data", "repo_native", "BIA_II_WC", "WC_WGS84.shp"),
+    # NOT HERE YET: the NOAA Biologically Important Areas (public); source to
+    # be decided (copy or NOAA download)
+    file.path("data", "boundaries", "BIA_II_WC", "WC_WGS84.shp"),
     format = "file"
   ),
 

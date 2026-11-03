@@ -93,6 +93,9 @@ nextcloud_data_dir <- if (dir.exists(file.path("shared", "data"))) {
 displace_processed_outputs_dir <- file.path(
   dirname(nextcloud_data_dir), "displace_processed_outputs"
 )
+# The DISPLACE inputs of every application (DISPLACE_raw_inputs/<app>/,
+# DISPLACE_processed_inputs/DISPLACE_input_<app>/)
+displace_inputs_dir <- file.path(dirname(nextcloud_data_dir), "displace_inputs")
 
 ####
 #### GLOBAL OPTIONS ----
