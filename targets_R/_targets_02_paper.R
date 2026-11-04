@@ -1351,6 +1351,17 @@ list(
     format = "file"
   ),
 
+  ## Fleet selectivity of each metier: Table S12 ----
+  tar_target(
+    metier_selectivity_fleet_table,
+    save_tables(list(
+      "tblS12-metier_selectivity_fleets" = generate_metier_selectivity_fleet_table(
+        grep("DTS_fleet_selectivity\\.Rds$", stock_assessment_parameter_files, value = TRUE)
+      )
+    )),
+    format = "file"
+  ),
+
   ## Stock prices: Table S4 ----
   # DISPLACE input Stock_prices_data.csv (analysis repo
   # inputs/project_base_inputs/POPULATIONS), copied to data/populations/prices

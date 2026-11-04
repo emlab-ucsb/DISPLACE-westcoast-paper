@@ -1454,3 +1454,57 @@ generate_stock_price_table <- function(stock_prices_file) {
     `USD/kg` = round(prices$small, 2)
   )
 }
+
+# ---- Fleet selectivity of each metier (Table S12) -------------------------------
+
+# Which stock-assessment fleet's selectivity each DTS metier uses, following
+# the analysis repo's generate_selectivity_table() (r/functions_fisheries.R):
+# survey, index and discard fleets are dropped; each fishery fleet is a trawl,
+# non-trawl or "all" gear type; fleets of the same gear type are averaged; trawl
+# metiers take the trawl selectivity and the others (longline, pot, other) the
+# non-trawl one, and an "all" fleet serves both. Fleet labels as in Fig S5.
+generate_metier_selectivity_fleet_table <- function(selectivity_file) {
+  non_fleets <- c(
+    "Hook_and_Line_Discard", "NWFSC_Slope", "Pot_Discard", "Recruitment_Index",
+    "Trawl_Discard", "Triennial_Early", "Triennial_Late", "WCGBTS"
+  )
+  fleet_labels <- c(
+    "Fishery" = "All fisheries", "CA" = "CA fisheries",
+    "OR_WA" = "OR/WA fisheries", "Trawl" = "Trawl", "Trawl_S" = "CA trawl",
+    "Trawl_N" = "OR/WA trawl", "Non-trawl" = "Non-trawl",
+    "Fixed gear" = "Fixed gear", "Hook_and_Line" = "Hook & line", "Pot" = "Pot"
+  )
+  fleets <- readRDS(selectivity_file) |>
+    dplyr::filter(!.data$fleet %in% non_fleets, .data$sex == "Average") |>
+    dplyr::distinct(.data$species, .data$fleet) |>
+    dplyr::mutate(
+      gear_type = dplyr::case_when(
+        fleet %in% c("Trawl", "Trawl_S", "Trawl_N") ~ "trawl",
+        fleet %in% c("Fixed gear", "Non-trawl", "Hook_and_Line", "Pot") ~ "non-trawl",
+        TRUE ~ "all"
+      ),
+      label = dplyr::coalesce(unname(fleet_labels[fleet]), fleet)
+    )
+  # Several fleets of one gear type are averaged
+  by_gear <- fleets |>
+    dplyr::group_by(.data$species, .data$gear_type) |>
+    dplyr::summarise(
+      label = paste(sort(.data$label), collapse = " + "),
+      averaged = dplyr::n() > 1,
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(label = ifelse(.data$averaged, paste0(.data$label, " (averaged)"), .data$label))
+  pick <- function(sp, gear) {
+    x <- by_gear$label[by_gear$species == sp & by_gear$gear_type == gear]
+    if (length(x) == 0) x <- by_gear$label[by_gear$species == sp & by_gear$gear_type == "all"]
+    if (length(x) == 0) NA_character_ else x
+  }
+  species <- sort(unique(by_gear$species))
+  tibble::tibble(
+    Species = species,
+    Trawl = vapply(species, pick, character(1), gear = "trawl"),
+    Longline = vapply(species, pick, character(1), gear = "non-trawl"),
+    Pot = vapply(species, pick, character(1), gear = "non-trawl"),
+    Other = vapply(species, pick, character(1), gear = "non-trawl")
+  )
+}

@@ -2609,75 +2609,7 @@ métiers based on the primary species and gear.}
 
 \emph{\textbf{Table S12.} Fleet selectivity used for each DTS métier.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2269}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1722}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1996}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1996}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1996}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Trawl}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Longline}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Pot}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Other}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA fisheries
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA fisheries
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\emph{(no retention allowed)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA fisheries
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-All fisheries
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-All fisheries
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\emph{(no retention allowed)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-All fisheries
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Trawl
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Fixed gear
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Fixed gear
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Fixed gear
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA trawl
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA trawl
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\emph{(no retention allowed)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CA trawl
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[p{0.18\linewidth}]{metiersel}{tblS12-metier_selectivity_fleets}{species,trawl,line,pot,other}{Species,Trawl,Longline,Pot,Other}{}
 
 \emph{\textbf{Table S13.} Growth parameters for the study species.}
 
@@ -2878,9 +2810,6 @@ blue indicating a decrease and red an increase under no-exchange
 relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
-
-\missingfig{}{}
-
 
 \paperfig{figures/movement_scenarios/figS15-nodiff_harbour_change_report_table_boxplot.png}
 
