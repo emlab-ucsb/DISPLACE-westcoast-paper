@@ -10035,3 +10035,285 @@ generate_humboldt_combined_change_table <- function(
 
   combined
 }
+
+# ---- Report tables from the analysis repo -----------------------------------
+# Copied unchanged from the analysis repo (DISPLACE-westcoast-analysis, commit
+# 2b94466), r/functions_report.R, report pipeline targets
+# metier_gear_classification_table and lease_revenue_reliance_paragraph.
+
+## Metier / gear classification table ----
+#
+# Descriptive table mapping the PacFIN gear names in
+# data/lookups/pacfin_gears_classification.csv onto the metiers used in the analysis,
+# following the same class-based logic as generate_selection_oi() in
+# r/functions_data_processing.R: the "class" column defines the metier
+# (DTS-trawl / DTS-line / DTS-trap), and everything else is collapsed into a
+# single "Non-DTS other" row (matching how the pipeline folds dts_other and all
+# non_dts_* metiers into non_dts_other for reporting). The "general" column is
+# purely descriptive and is not used by the pipeline's metier assignment, but is
+# used here to split the Non-DTS trawl gears (class == "Non-DTS", general ==
+# "Trawl") into their own descriptive row. Gear names are lower-cased. The
+# remaining Non-DTS gears are left as a single "Any other non-DTS gear" row.
+generate_metier_gear_classification_table <- function(
+  gear_classification_file
+) {
+  gear_classification <- readr::read_csv(
+    gear_classification_file,
+    show_col_types = FALSE
+  ) |>
+    dplyr::mutate(GEAR_NAMES = tolower(GEAR_NAMES))
+
+  # Metier definitions and the subset of rows each one draws its gear names from.
+  # metier_key marks which classification rows belong to each explicit metier;
+  # gear_type is the label used in the "Any <gear_type> gear (...)" description.
+  classified <- gear_classification |>
+    dplyr::mutate(
+      metier_key = dplyr::case_when(
+        class == "DTS-trawl" ~ "dts_trawl",
+        class == "DTS-line" ~ "dts_line",
+        class == "DTS-trap" ~ "dts_trap",
+        class == "Non-DTS" & general == "Trawl" ~ "non_dts_trawl",
+        TRUE ~ "non_dts_other"
+      )
+    )
+
+  # dts_other / non_dts_other are defined by exclusion (any gear that is not one
+  # of the three DTS gear types), so they carry no explicit gear list.
+  metiers <- tibble::tribble(
+    ~metier_key     , ~metier         , ~primary_species , ~gear_type , ~any_prefix  , ~list_gears ,
+    "dts_trawl"     , "DTS trawl"     , "DTS trip"       , "trawl"    , "Any "       , TRUE        ,
+    "dts_line"      , "DTS longline"  , "DTS trip"       , "longline" , "Any "       , TRUE        ,
+    "dts_trap"      , "DTS trap"      , "DTS trip"       , "trap"     , "Any "       , TRUE        ,
+    "dts_other"     , "DTS other"     , "DTS trip"       , "DTS"      , "Any other " , FALSE       ,
+    "non_dts_trawl" , "Non-DTS trawl" , "Non-DTS trip"   , "trawl"    , "Any other " , TRUE        ,
+    "non_dts_other" , "Non-DTS other" , "Non-DTS trip"   , "non-DTS"  , "Any other " , FALSE
+  )
+
+  metiers |>
+    dplyr::left_join(
+      classified |>
+        dplyr::group_by(metier_key) |>
+        dplyr::summarise(
+          gear = paste(unique(GEAR_NAMES), collapse = ", "),
+          .groups = "drop"
+        ),
+      by = "metier_key"
+    ) |>
+    dplyr::mutate(
+      gear = ifelse(
+        list_gears,
+        paste0(any_prefix, gear_type, " gear (", gear, ")"),
+        paste0(any_prefix, gear_type, " gear")
+      )
+    ) |>
+    dplyr::select(metier, primary_species, gear)
+}
+
+# Per-lease, per-port, and per-vessel revenue contribution computed from the
+# matched VMS/fish-ticket object (rev_all is a " ::: "-delimited string of
+# species-level revenues). Returns fleet-wide pct of revenue from trips inside
+# each lease area, plus the single top-reliance port and vessel.
+#
+# proportional_effort = FALSE (default): a ticket counts its FULL revenue toward
+#   a lease if any fishing ping for that trip falls inside the lease polygon.
+# proportional_effort = TRUE: per ticket x lease, revenue is allocated by the
+#   share of fishing TIME inside that lease (sum of tmdiff_hr for fishing pings
+#   inside the lease / sum of tmdiff_hr for all fishing pings on the trip).
+
+compute_matched_vmstix_lease_port_reliance <- function(
+  matched_vmstix_2011_2023,
+  closure_areas_file,
+  port_grouping,
+  proportional_effort = FALSE
+) {
+  port_lookup <- port_grouping$port_xwalk_df |>
+    dplyr::distinct(.data$portid, .data$portname, .data$primary_port_name)
+
+  lease_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+    dplyr::mutate(
+      lease_area = dplyr::if_else(
+        .data$PROTRACT_1 == "Crescent City",
+        "Humboldt",
+        "Morro Bay"
+      )
+    ) |>
+    dplyr::group_by(.data$lease_area) |>
+    dplyr::summarise(.groups = "drop") |>
+    sf::st_transform(crs = 4326)
+
+  receipt_meta <- matched_vmstix_2011_2023 |>
+    dplyr::distinct(
+      .data$landingreceiptnum,
+      .data$rev_all,
+      .data$portid,
+      .data$vesselid,
+      .data$vessel_name
+    ) |>
+    dplyr::left_join(port_lookup, by = "portid") |>
+    dplyr::mutate(
+      rev = purrr::map_dbl(
+        stringr::str_split(.data$rev_all, " ::: "),
+        \(x) sum(suppressWarnings(as.numeric(x)), na.rm = TRUE)
+      )
+    )
+
+  fishing_pings <- matched_vmstix_2011_2023 |>
+    dplyr::filter(.data$fishingornot == "fish") |>
+    dplyr::select(
+      "landingreceiptnum",
+      "latitude",
+      "longitude",
+      "tmdiff_hr"
+    )
+
+  fishtime_total <- fishing_pings |>
+    dplyr::group_by(.data$landingreceiptnum) |>
+    dplyr::summarise(
+      fishtime_total = sum(.data$tmdiff_hr, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  pings_in_lease <- fishing_pings |>
+    sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326) |>
+    sf::st_join(lease_areas_sf, join = sf::st_within, left = FALSE) |>
+    sf::st_drop_geometry()
+
+  # Per-ticket x lease share of fishing TIME inside that lease.
+  ticket_lease_share <- pings_in_lease |>
+    dplyr::group_by(.data$landingreceiptnum, .data$lease_area) |>
+    dplyr::summarise(
+      fishtime_in_lease = sum(.data$tmdiff_hr, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(fishtime_total, by = "landingreceiptnum") |>
+    dplyr::mutate(share = .data$fishtime_in_lease / .data$fishtime_total)
+
+  # Weight applied to each ticket x lease pair when attributing revenue to a
+  # lease: the effort share when proportional_effort = TRUE, else 1 (i.e. the
+  # full ticket revenue counts as long as any ping is inside).
+  ticket_lease_weight <- ticket_lease_share |>
+    dplyr::mutate(
+      weight = if (proportional_effort) .data$share else 1
+    ) |>
+    dplyr::select("landingreceiptnum", "lease_area", "weight")
+
+  receipt_meta <- receipt_meta |>
+    dplyr::mutate(
+      in_lease = .data$landingreceiptnum %in%
+        ticket_lease_weight$landingreceiptnum
+    )
+
+  fleetwide_rev <- sum(receipt_meta$rev, na.rm = TRUE)
+
+  pct_by_lease <- ticket_lease_weight |>
+    dplyr::left_join(
+      receipt_meta |> dplyr::select("landingreceiptnum", "rev"),
+      by = "landingreceiptnum"
+    ) |>
+    dplyr::group_by(.data$lease_area) |>
+    dplyr::summarise(
+      rev_in_lease = sum(.data$rev * .data$weight, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct_fleetwide = 100 * .data$rev_in_lease / fleetwide_rev)
+
+  # Per-ticket attributed revenue across all leases (a ticket with effort in
+  # both leases contributes from both). Used as the "lease_rev" numerator for
+  # port- and vessel-level reliance.
+  ticket_attributed <- ticket_lease_weight |>
+    dplyr::left_join(
+      receipt_meta |> dplyr::select("landingreceiptnum", "rev"),
+      by = "landingreceiptnum"
+    ) |>
+    dplyr::group_by(.data$landingreceiptnum) |>
+    dplyr::summarise(
+      lease_rev = sum(.data$rev * .data$weight, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  receipt_meta <- receipt_meta |>
+    dplyr::left_join(ticket_attributed, by = "landingreceiptnum") |>
+    dplyr::mutate(lease_rev = tidyr::replace_na(.data$lease_rev, 0))
+
+  port_reliance <- receipt_meta |>
+    dplyr::group_by(.data$portname, .data$primary_port_name) |>
+    dplyr::summarise(
+      total_rev = sum(.data$rev, na.rm = TRUE),
+      lease_rev = sum(.data$lease_rev, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct = 100 * .data$lease_rev / .data$total_rev) |>
+    dplyr::arrange(dplyr::desc(.data$pct))
+
+  vessel_reliance <- receipt_meta |>
+    dplyr::group_by(.data$vesselid, .data$vessel_name) |>
+    dplyr::summarise(
+      total_rev = sum(.data$rev, na.rm = TRUE),
+      lease_rev = sum(.data$lease_rev, na.rm = TRUE),
+      main_port = .data$portname[which.max(
+        tabulate(match(.data$portname, unique(.data$portname)))
+      )],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(pct = 100 * .data$lease_rev / .data$total_rev) |>
+    dplyr::arrange(dplyr::desc(.data$pct))
+
+  # Assign each receipt's primary port to its state (WA / OR / CA), using the
+  # same port -> state grouping as the change-report boxplots
+  # (generate_change_report_table_disaggregated_boxplot). primary_port_name is
+  # space-separated (e.g. "MORRO BAY") whereas the boxplot lists use the
+  # DISPLACE harbour spelling ("MORRO_BAY"), so underscores are normalised
+  # before matching.
+  wa_ports <- c("BELLINGHAM_BAY", "LAPUSH", "WESTPORT", "ILWACO")
+  or_ports <- c(
+    "ASTORIA",
+    "NEWPORT",
+    "WINCHESTER_BAY",
+    "CHARLESTON_(COOS_BAY)",
+    "PORT_ORFORD",
+    "BROOKINGS"
+  )
+  ca_ports <- c(
+    "CRESCENT_CITY",
+    "EUREKA",
+    "FORT_BRAGG",
+    "BODEGA_BAY",
+    "SAN_FRANCISCO",
+    "MOSS_LANDING",
+    "MONTEREY",
+    "MORRO_BAY",
+    "SANTA_BARBARA",
+    "NEWPORT_BEACH",
+    "OCEANSIDE"
+  )
+
+  state_reliance <- receipt_meta |>
+    dplyr::mutate(
+      state = dplyr::case_when(
+        gsub(" ", "_", .data$primary_port_name) %in% wa_ports ~ "WA",
+        gsub(" ", "_", .data$primary_port_name) %in% or_ports ~ "OR",
+        gsub(" ", "_", .data$primary_port_name) %in% ca_ports ~ "CA",
+        TRUE ~ NA_character_
+      )
+    ) |>
+    dplyr::group_by(.data$state) |>
+    dplyr::summarise(
+      total_rev = sum(.data$rev, na.rm = TRUE),
+      lease_rev = sum(.data$lease_rev, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      pct = 100 * .data$lease_rev / .data$total_rev,
+      pct_fleetwide = 100 * .data$lease_rev / fleetwide_rev
+    ) |>
+    dplyr::arrange(
+      factor(.data$state, levels = c("WA", "OR", "CA"))
+    )
+
+  list(
+    pct_by_lease = pct_by_lease,
+    max_port_pct = head(port_reliance, 1),
+    max_vessel_pct = head(vessel_reliance, 1),
+    state_reliance = state_reliance
+  )
+}

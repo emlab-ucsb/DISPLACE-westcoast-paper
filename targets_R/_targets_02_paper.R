@@ -194,6 +194,17 @@ list(
     data_processing_file("port_grouping_2011_2023.rds"),
     format = "file"
   ),
+  # PacFIN gears by class (DTS-trawl / DTS-line / DTS-trap / Non-DTS)
+  tar_target(
+    gear_classification_file,
+    file.path("data", "lookups", "pacfin_gears_classification.csv"),
+    format = "file"
+  ),
+  # Metiers of the model and the PacFIN gears in each
+  tar_target(
+    metier_gear_classification_table,
+    generate_metier_gear_classification_table(gear_classification_file)
+  ),
 
   # Habitat of the explicit stocks (Liu et al. 2023 SDMs, mean 2011-2023), as
   # DISPLACE reads it: POPULATIONS/SpatialLayers/contour<idx>_small_*.shp. The
@@ -281,6 +292,21 @@ list(
   tar_target(
     obs_landings_by_species,
     observed_vmstix_summaries$obs_landings_by_species
+  ),
+  # Share of the fleet's revenue from fishing inside each lease area (weighted
+  # by the share of each trip's fishing time inside it), and the port, vessel
+  # and state that rely most on the leases: numbers for the text (as the
+  # analysis repo's report target lease_revenue_reliance_paragraph). From the
+  # matched pings, not clipped to the graph area; it names a vessel, so it
+  # stays in the store, never exported.
+  tar_target(
+    lease_revenue_reliance_paragraph,
+    compute_matched_vmstix_lease_port_reliance(
+      readRDS(vms_pings_filtered_file),
+      closure_areas_file,
+      readRDS(port_grouping_file),
+      proportional_effort = TRUE
+    )
   ),
   tar_target(
     vms_cumtime_leaseblock_vessel,
@@ -1091,7 +1117,8 @@ list(
           "dts_port_summary" = pg$dts_port_summary_99_csv |>
             dplyr::select(-rev),
           "port_crosswalk" = pg$port_xwalk_df |>
-            dplyr::select(portname, type, primary_port_name)
+            dplyr::select(portname, type, primary_port_name),
+          "metier_gear_classification" = metier_gear_classification_table
         ),
         out_dir = here::here("tables")
       )
