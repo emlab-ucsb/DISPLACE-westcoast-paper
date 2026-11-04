@@ -56,13 +56,15 @@ _targets/
 # Additional ignores
 # data/ is ignored except the public inputs copied from the analysis repo
 # (DISPLACE-westcoast-analysis data/): lease areas, Natural Earth land, the
-# stock-assessment SSB series and the PacFIN gear classification lookup.
+# stock-assessment SSB series and the PacFIN gear classification lookup, and
+# the NOAA Biologically Important Areas (BIA_II_WC).
 # Nothing derived from VMS or PacFIN data goes in git.
 data/*
 !data/lease_areas/
 !data/boundaries/
 !data/populations/
 !data/lookups/
+!data/BIA_II_WC/
 *.zip
 
 # Link to this machine's copy of the Nextcloud DISPLACE_owf_westcoast folder

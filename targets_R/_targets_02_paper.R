@@ -1181,9 +1181,9 @@ list(
 
   tar_target(
     bia_shapefile,
-    # NOT HERE YET: the NOAA Biologically Important Areas (public); source to
-    # be decided (copy or NOAA download)
-    file.path("data", "boundaries", "BIA_II_WC", "WC_WGS84.shp"),
+    # NOAA Biologically Important Areas, West Coast (BIA II; public download,
+    # as in the California paper)
+    file.path("data", "BIA_II_WC", "WC_WGS84.shp"),
     format = "file"
   ),
 
