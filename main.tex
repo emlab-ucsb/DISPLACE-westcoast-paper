@@ -81,6 +81,47 @@
 \author{}
 \date{}
 
+
+% ---- Pipeline outputs -------------------------------------------------------
+% Figures and tables come straight from the pipeline's outputs in figures/ and
+% tables/, so re-running the pipeline and syncing to Overleaf updates them.
+\usepackage{datatool}
+\usepackage{adjustbox}
+
+% A pipeline figure, full text width, never taller than most of a page.
+\newcommand{\paperfig}[1]{%
+  \begin{center}
+  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{#1}%
+  \end{center}}
+
+% A table read from a pipeline CSV.
+%   [#1] column type for text columns (default l), #2 database name,
+%   #3 CSV under tables/ without .csv, #4 one key per CSV column,
+%   #5 the column headings, #6 keys of columns to leave out.
+% \DTLloadrawdb escapes the CSVs' LaTeX special characters (_ % & #), and
+% handles quoted cells that contain commas ("1,384,933 ± 7,594").
+\newcommand{\csvtable}[6][l]{%
+  \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
+  \begin{center}{\renewcommand*{\dtlstringalign}{#1}%
+  \begin{adjustbox}{max width=\linewidth}\DTLdisplaydb[#6]{#2}\end{adjustbox}}%
+  \end{center}}
+% Same, across pages, for long tables.
+\newcommand{\csvlongtable}[4]{%
+  \DTLloadrawdb[keys={#3},headers={#4}]{#1}{tables/#2.csv}%
+  \DTLdisplaylongdb{#1}}
+% Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
+% put \csvdigits{2} before \csvtable inside braces, so it applies to that
+% table only. Off by default: the parameter tables hold values like 3.7e-06.
+\newcommand{\csvdigits}[1]{%
+  \renewcommand*{\dtlrealformat}[1]{\DTLround{\csvrounded}{##1}{#1}\csvrounded}}
+
+% Placeholder for a figure with no file yet.
+\newcommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\missingfig}[2]{%
+  \par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering
+  \vspace{1.5em}\textbf{MISSING FIGURE}\\[0.5em]\fpath{#1}\\[0.5em]#2\vspace{1.5em}}}\par}
+% ----------------------------------------------------------------------------
+
 \begin{document}
 
 \section{Small projected economic impacts of planned offshore wind
@@ -1751,136 +1792,18 @@ assessed using an unpaired Student's \emph{t}-test. Significant
 differences are shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤
 0.05, † p ≤ 0.10
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3666}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2203}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2122}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1576}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Metric
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Baseline
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Closure
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Difference (\%)
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Fishing Effort (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-393,494 ± 1,247
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-394,810 ± 1,129
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+0.33±0.4\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Steaming Effort (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-364,237 ± 905
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-363,315 ± 724
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.25±0.3\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Time at Sea (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-757,731 ± 1,858
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-758,125 ± 1,600
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+0.05±0.3\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Distance Traveled (km)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5,796,466 ± 14,047
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5,782,956 ± 11,956
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.23±0.3\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Catch (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60,685 ± 203
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60,253 ± 245
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.71±0.5\%†
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Catch of DTS species (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-34,558 ± 114
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-34,003 ± 114
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--1.61±0.5\%***
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Catch of non-DTS species (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-26,127 ± 151
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-26,250 ± 165
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+0.47±0.8\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Revenue (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-343,989,440 ± 1,176,509
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-342,175,113 ± 1,418,617
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.53±0.5\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Revenue from DTS species (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-175,952,536 ± 485,633
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-173,412,150 ± 470,788
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--1.44±0.4\%***
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Revenue from non-DTS species (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-168,036,904 ± 971,934
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-168,762,963 ± 1,062,415
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+0.43±0.8\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Net Profit (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-15,258,427 ± 433,091
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-14,552,395 ± 469,565
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--4.63±4.1\%
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{scenariosummary}{tbl1-scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{method}
 
-\includegraphics[width=6.5in,height=6.5in]{./media/image32.png}\textbf{Figure
+\paperfig{figures/fig1-lease_area_adjustments.png}
+\textbf{Figure
 1.} Study area and OWF lease area adjustments. The DISPLACE network
 detail shows nodes spaced 4 km apart. The twelve ports shown are the
 primary ports included in the simulations. Final OWF areas are shaded in
 grey. Insets zoom into the Humboldt and Morro Bay OWF, illustrating
 adjustments made to the lease areas during the 5-year planning process.
 
-\includegraphics[width=6.5in,height=2.44444in]{./media/image12.png}\textbf{Figure
+\paperfig{figures/fig2-fit_plots.png}
+\textbf{Figure
 2.} Observed vs. simulated average annual effort and landings during the
 13-year validation period representing 2011-2023. (A) Vessel-specific
 cumulative fishing effort at sea (h) comparing observations and
@@ -1897,7 +1820,8 @@ all panels. The dashed line shows the 1:1 relationship and the solid
 line shows the fitted linear regression with the R² printed in the
 top-left corner of each plot.
 
-\includegraphics[width=6.5in,height=3.90278in]{./media/image28.png}
+\paperfig{figures/fig3-spatial_validation.png}
+
 
 \textbf{Figure 3.} Spatial validation of DTS fleet fishing effort
 (2011-2023). (a) Spatial distribution of observed (left) and simulated
@@ -1914,7 +1838,8 @@ Cell-level comparison of observed and simulated average annual fishing
 effort (h) over 2011-2023, showing the fitted linear regression (solid
 line) and the 1:1 line (dashed).
 
-\includegraphics[width=6.5in,height=4.33333in]{./media/image7.png}
+\paperfig{figures/fig4-detail_spatial_diff_with_gradient.png}
+
 
 \textbf{Figure 4.} Localized changes in fishing effort near lease areas.
 (a) Zoomed maps of the cell-level difference in average annual fishing
@@ -1933,7 +1858,8 @@ distances beyond which no significant influence is detected, defining
 the reference level. These distances define the reference level. Grey
 shading represents 95\% confidence intervals.
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image16.png}
+\paperfig{figures/fig5-metier_change_report_table_boxplot.png}
+
 
 \textbf{Figure 5.} Differences in key metrics between the BAU and OWF
 scenarios, disaggregated by métier. Boxplots show the distribution
@@ -1945,7 +1871,8 @@ significant differences are marked with an asterisk. Significance is
 defined using an unpaired Student's t-test (α = 0.05). Outliers not
 shown.
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image22.png}
+\paperfig{figures/fig6-harbour_change_report_table_boxplot.png}
+
 
 \textbf{Figure 6.} Differences in key metrics between the BAU and OWF
 scenarios, disaggregated by port, sorted from north to south. Boxplots
@@ -1958,7 +1885,8 @@ asterisk. Significance is defined using an unpaired Student's t-test (α
 = 0.05). Outliers not shown. The ports closests to the Humboldt area
 (Eureka) and Morro Bay area (Morro Bay) are marked in bold.
 
-\includegraphics[width=6.5in,height=4.06944in]{./media/image13.png}
+\paperfig{figures/movement_scenarios/fig7-comparison_slope_scenario_vs_nodiff_scenario.png}
+
 
 \textbf{Figure 7.} Mean statewide percent change in metrics relative to
 BAU, for the OWF closure (darker circles) and no-exchange (lighter
@@ -2519,815 +2447,22 @@ relevant at the node or specific fishing-ground level.
 using CDFW landings receipts 2011-2023. Only ports accounting for 99\%
 of cumulative landings are shown.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Port name}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Landings (mt)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{\% of total landings}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Cumulative \% of total landings}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Eureka
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-21,944.15
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-47.77
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-47.77
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Fort Bragg
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-9,537.90
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-20.76
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-68.53
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Morro Bay
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-4,334.89
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-9.44
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-77.97
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Moss Landing
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-2,375.36
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-5.17
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-83.14
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Santa Barbara
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1,907.17
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-4.15
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-87.29
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-San Francisco
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1,621.19
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-3.53
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-90.82
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Crescent City
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-979.64
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-2.13
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-92.95
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Monterey
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-812.59
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1.77
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-94.72
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Oceanside
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-787.31
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1.71
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-96.43
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Newport Beach
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-434.46
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.95
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-97.38
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Oxnard
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-341.18
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.74
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-98.12
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Bodega Bay
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-333.53
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.73
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-98.85
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+{\csvdigits{2}\csvtable[l]{portsummary}{tblS1-dts_port_summary}{port,t,pct,cum}{Port name,Landings (mt),\% of total landings,Cumulative \% of total landings}{}}
 
 \textbf{Table S2.} \emph{Primary and secondary port assignments based on
 geographic proximity.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2297}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1285}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1542}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Port name}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Type}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Nearest primary port name}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-TERMINAL ISLAND
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-PRINCETON-HALF MOON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DANA POINT
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-FIELDS LANDING
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-REDWOOD CITY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-VENTURA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OXNARD
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-AVILA/PORT SAN LUIS
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN PEDRO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN DIEGO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MARINA DEL REY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SANTA CRUZ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MOSS LANDING
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-VALLEJO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MISSION BAY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-HUNTINGTON BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-AVALON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-LONG BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-BOLINAS
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-POINT ARENA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAUSALITO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-ARCATA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SOUTH SAN FRANCISCO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SHELTER COVE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-RICHMOND
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-PORT HUENEME
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OXNARD
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-HERMOSA BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN SIMEON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-POINT LOMA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-REDONDO BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SANTA MONICA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DILLON BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-BODEGA BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-BERKELEY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-IMPERIAL BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-ELK
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-WILLOW CREEK
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MARSHALL
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-BODEGA BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-TRINIDAD
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-CHINA CAMP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-HUMBOLDT BAY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-WILMINGTON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-WESTPORT
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN RAFAEL
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-KING SALMON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SEAL BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-KLAMATH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CRESCENT CITY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-ALVISO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-GUADALUPE BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-LOS ANGELES
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-GOLETA BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SANTA BARBARA HARBOR
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN LUIS OBISPO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-secondary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-EUREKA
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-FORT BRAGG
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MORRO BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SAN FRANCISCO
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MOSS LANDING
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MOSS LANDING
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-CRESCENT CITY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-CRESCENT CITY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-SANTA BARBARA HARBOR
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SANTA BARBARA HARBOR
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-MONTEREY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MONTEREY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-BODEGA BAY
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-BODEGA BAY
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OCEANSIDE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NEWPORT BEACH
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-OXNARD
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-primary
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-OXNARD
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvlongtable{portcrosswalk}{tblS2-port_crosswalk}{port,type,primary}{Port name,Type,Nearest primary port name}
 
 \emph{\textbf{Table S3.} Catch by species caught on trips for which at
 least some fishing occurred within OWF areas. Only species accounting
 for more than 99\% of the cumulative catch are shown.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2621}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2219}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1447}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2797}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Catch (mt)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{\% of catch}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Cumulative \% of catch}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-7,225.01
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-50.53
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-50.53
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1,856.94
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-12.99
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-63.51
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1,288.71
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-9.01
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-72.52
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Petrale sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1,189.29
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-8.32
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-80.84
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-789.42
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-5.52
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-86.36
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longnose skate
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-491.53
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-3.44
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-89.80
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Arrowtooth flounder
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-320.82
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-2.24
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-92.04
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Rockfish widow
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-219.21
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1.53
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-93.58
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Rex sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-212.63
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-1.49
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-95.06
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shelf rockfish group
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-93.47
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.65
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-95.72
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Chilipepper rockfish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-89.38
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.63
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-96.34
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Lingcod
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-88.71
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.62
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-96.96
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Canary rockfish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-74.04
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.52
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-97.48
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Grenadier
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-60.17
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.42
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-97.90
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-English sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-59.99
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.42
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-98.32
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Slope rockfish group
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-54.77
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.38
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-98.70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Darkblotched rockfish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-40.07
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-0.28
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-98.98
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+{\csvdigits{2}\csvtable[l]{topspecies}{tblS3-top_species_in_leases}{sp,t,pct,cum}{Species,Catch (mt),\% of catch,Cumulative \% of catch}{}}
 
 \textbf{\emph{Table S4.}} Price values used in the DISPLACE simulations.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2909}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1128}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Stock}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{USD/kg}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-7.7
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover Sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1.75
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine Thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.89
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine Thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-12.9
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Petrale Sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-2.77
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Other
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-7.31
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{stockprices}{tblS4-stock_price_table}{stock,usd}{Stock,USD/kg}{}
 
 \emph{\textbf{Table S5.}} Fleet-model calibration parameters. Summary of
 parameter adjustments and used to calibrate vessel behavior.
@@ -3425,111 +2560,13 @@ Multiplier 5
 95\% confidence intervals (50 replicates). Values indicate the total
 over the 13-year validation period.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2685}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2283}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2058}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1945}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Metric
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Observed
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Simulated
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Difference (\%)
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Fishing time (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-563,976
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-587,657 ± 1,634
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-4.2 ± 0.3
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total catch (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-79,170
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-77,205 ± 241
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--2.5 ± 0.3
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Number of trips
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-35,494
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-35,483 ± 39
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0 ± 0.1
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Time at sea (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-786,510
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1,095,218 ± 2,208
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-39.3 ± 0.3
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Distance traveled (km)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-4,810,787
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-7,495,237 ± 13,376
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-55.8 ± 0.3
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{validation}{tblS6-validation_summary_table}{metric,obs,sim,diff}{Metric,Observed,Simulated,Difference (\%)}{}
 
 \textbf{Table S7.} Comparison of observed and simulated fishing effort
 (FE) within the OWF development areas (50 replicates). Percent of total
 effort occurring within each lease area is shown in parentheses.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1606}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2104}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3164}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Lease area
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Observed FE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Simulated FE
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Humboldt
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-8,512 h (1.51\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-9,175 ± 244 h (1.56 ± 0.04\%)
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Morro Bay
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1,964 h (0.35\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1,242 ± 72 h (0.21 ± 0.01\%)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{leasefe}{tblS7-lease_fe_summary}{lease,obs,sim}{Lease area,Observed FE,Simulated FE}{}
 
 \emph{\textbf{Table S8.} Simulated fishing effort within the Humboldt
 lease area by vessels operating from each port, averaged across
@@ -3537,74 +2574,7 @@ simulations, and relative effort with respect to each port's total
 effort. Only ports with simulated fishing activity in the Humboldt area
 are included.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Port
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Simulated fishing effort (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Relative effort (\%)
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Crescent City
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-139.92
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1.57
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Eureka
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5854.98
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5.70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Fort Bragg
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-129.32
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.17
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Bodega Bay
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-53.90
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.66
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-San Francisco
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-51.10
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.31
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Moss Landing
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-239.34
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Monterey
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.40
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.13
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+{\csvdigits{2}\csvtable[l]{leasecontrib}{tblS8-lease_contribution_table}{port,fe,share}{Port,Simulated fishing effort (h),Relative effort (\%)}{}}
 
 \textbf{Table S9}. Differences in key metrics between the BAU scenario
 and no-exchange diagnostic scenario. All metrics represent cumulative
@@ -3615,127 +2585,7 @@ Statistical significance is assessed using an unpaired Student's
 \emph{t}-test. Significant differences are shown as follows: *** p ≤
 0.001, ** p ≤ 0.01, * p ≤ 0.05, † p ≤ 0.10.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3666}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2203}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2122}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1576}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Metric
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Baseline
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Closure
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Difference (\%)
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Fishing Effort (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-393,494 ± 1,247
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-397,441 ± 1,521
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+1.00±0.5\%**
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Steaming Effort (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-364,237 ± 905
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-363,743 ± 847
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.14±0.3\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Time at Sea (h)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-757,731 ± 1,858
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-761,183 ± 1,845
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+0.46±0.3\%*
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Distance Traveled (km)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5,796,466 ± 14,047
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5,789,098 ± 12,455
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.13±0.3\%
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Catch (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60,685 ± 203
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60,272 ± 263
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.68±0.5\%†
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Catch of DTS species (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-34,558 ± 114
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-33,680 ± 140
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--2.54±0.5\%***
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Catch of non-DTS species (mt)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-26,127 ± 151
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-26,592 ± 195
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+1.78±0.9\%**
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Total Revenue (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-343,989,440 ± 1,176,509
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-341,760,905 ± 1,558,766
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.65±0.6\%†
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Revenue from DTS species (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-175,952,536 ± 485,633
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-170,910,730 ± 796,929
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--2.87±0.5\%***
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Revenue from non-DTS species (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-168,036,904 ± 971,934
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-170,850,175 ± 1,255,295
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-+1.67±0.9\%**
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Net Profit (USD)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-15,258,427 ± 433,091
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-14,353,042 ± 495,343
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--5.93±4.3\%*
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{nodiffsummary}{movement_scenarios/tblS9-nodiff_scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{method}
 
 \textbf{Table S10}. Differences in key metrics between the BAU, OWF
 projection and no-exchange diagnostic scenario, for the group of vessels
@@ -3747,109 +2597,12 @@ Statistical significance is assessed using an unpaired Student's
 \emph{t}-test. Significant differences are shown as follows: *** p ≤
 0.001, ** p ≤ 0.01, * p ≤ 0.05, † p ≤ 0.10.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llllll@{}}
-\toprule\noalign{}
-Metric & Baseline & Closure & Closure difference (\%) & No closure
-diffusion & No closure diffusion difference (\%) \\
-Fishing effort (h) & 108,351 ± 777 & 109,755 ± 720 & +1.30±1.0\%† &
-111,042 ± 770 & +2.48±1.0\%*** \\
-Steaming effort (h) & 60,870 ± 432 & 60,212 ± 369 & -1.08±0.9\% & 59,981
-± 406 & -1.46±1.0\%* \\
-Total time at sea (h) & 169,221 ± 1,063 & 169,967 ± 930 & +0.44±0.8\% &
-171,023 ± 981 & +1.06±0.8\%* \\
-Distance traveled (km) & 809,310 ± 6,200 & 800,415 ± 5,156 & -1.10±1.0\%
-& 797,104 ± 5,655 & -1.51±1.0\%* \\
-Total catch (mt) & 32,194 ± 187 & 31,763 ± 193 & -1.34±0.8\%* & 31,687 ±
-198 & -1.57±0.8\%** \\
-Catch of DTS species (mt) & 15,687 ± 99 & 15,148 ± 92 & -3.44±0.9\%*** &
-14,727 ± 108 & -6.12±0.9\%*** \\
-Catch of non-DTS species (mt) & 16,507 ± 131 & 16,615 ± 139 &
-+0.66±1.1\% & 16,960 ± 145 & +2.75±1.2\%*** \\
-Total revenue (USD) & 165,427,433 ± 1,036,715 & 163,778,859 ± 1,058,991
-& -1.00±0.9\% & 162,824,033 ± 1,059,988 & -1.57±0.9\%** \\
-Revenue from DTS species (USD) & 61,479,616 ± 357,175 & 59,190,498 ±
-300,374 & -3.72±0.7\%*** & 56,109,261 ± 411,494 & -8.74±0.9\%*** \\
-Revenue from non-DTS species (USD) & 103,947,817 ± 824,347 & 104,588,361
-± 876,338 & +0.62±1.1\% & 106,714,772 ± 915,712 & +2.66±1.2\%*** \\
-Net profit (M USD) & 41,558,654 ± 319,468 & 41,038,457 ± 305,234 &
--1.25±1.0\% & 40,643,738 ± 319,796 & -2.20±1.1\%*** \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[p{0.13\linewidth}]{humboldtcombined}{movement_scenarios/tblS10-humboldt_combined_change_table}{metric,base,clos,closdiff,nd,nddiff}{Metric,Baseline,Closure,Closure difference (\%),No closure diffusion,No closure diffusion difference (\%)}{}
 
 \emph{\textbf{Table S11.} Classification of landing receipts into
 métiers based on the primary species and gear.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2196}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1827}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5978}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Metier}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Primary species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Gear}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DTS trawl
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any trawl gear \emph{("Trawl - footrope greater than 8 inches in
-diameter", "Trawl - footrope less than 8 inches in diameter", "Selective
-flatfish trawl, small footrope", "Bottom trawl", "Midwater trawl",
-"Single-rigged trawl", "Beam trawl")}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DTS longline
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any longline gear \emph{(Hook and line, Set longline, Troll longline,
-Vertical hook and line, Portuguese longline)}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DTS trap
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any trap gear \emph{("Fish trap", "Crab or lobster trap", "Prawn trap",
-``Entrapping'')}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-DTS other
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any other DTS gear
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Non-DTS trawl
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Non-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any trawl gear
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Non-DTS other
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Non-DTS trip
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Any other non-DTS gear
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[p{0.3\linewidth}]{metiergear}{tblS11-metier_gear_classification}{metier,sp,gear}{Metier,Primary species,Gear}{}
 
 \emph{\textbf{\hfill\break
 }}
@@ -3928,536 +2681,49 @@ CA trawl
 
 \emph{\textbf{Table S13.} Growth parameters for the study species.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llllllllll@{}}
-\toprule\noalign{}
-\textbf{Species} & \textbf{Sex} & \textbf{A1 (yr)} & \textbf{A2 (yr)} &
-\textbf{L1 (cm)} & \textbf{L2 (cm)} & \textbf{t0} & \textbf{k} &
-\textbf{Linf (cm)} & \textbf{CV Linf} \\
-Sablefish & Males & 0.5 & 30 & 26.62 & 56.11 & -1.19 & 0.381 & 56.11 &
-0.078 \\
-Sablefish & Females & 0.5 & 30 & 25.26 & 61.13 & -0.95 & 0.367 & 61.13 &
-0.103 \\
-Sablefish & Average & & & & & -1.07 & 0.374 & 58.62 & 0.091 \\
-Dover sole & Males & 1 & 60 & 10.35 & 41.97 & -1.06 & 0.138 & 41.97 &
-0.078 \\
-Dover sole & Females & 1 & 60 & 7.99 & 48.05 & -0.38 & 0.132 & 48.05 &
-0.080 \\
-Dover sole & Average & & & & & -0.72 & 0.135 & 45.01 & 0.027 \\
-Longspine thornyhead & Males & 3 & 40 & 8.57 & 27.83 & -0.34 & 0.109 &
-28.18 & 0.054 \\
-Longspine thornyhead & Females & 3 & 40 & 8.57 & 27.83 & -0.34 & 0.109 &
-28.18 & 0.054 \\
-Longspine thornyhead & Average & & & & & -0.34 & 0.109 & 28.18 &
-0.054 \\
-Shortspine thornyhead & Males & 2 & 100 & 9.17 & 66.07 & -5.12 & 0.017 &
-79.68 & 0.109 \\
-Shortspine thornyhead & Females & 2 & 100 & 11.38 & 73.61 & -8.70 &
-0.010 & 111.59 & 0.109 \\
-Shortspine thornyhead & Average & & & & & -6.91 & 0.013 & 95.64 &
-0.109 \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{growthpars}{tblS13-dts_growth_parameters}{species,sex,a1,a2,l1,l2,t0,k,linf,cv}{Species,Sex,A1 (yr),A2 (yr),L1 (cm),L2 (cm),t0,k,Linf (cm),CV Linf}{}
 
 \emph{\textbf{Table S14.} Length-weight parameters for each species.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2621}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1013}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1672}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0820}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Sex}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{a}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{b}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000033709
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2701
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000033155
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2726
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000033432
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2714
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000026000
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3710
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000029700
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3320
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000027850
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3515
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000043000
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3520
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000043000
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3520
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000043000
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.3520
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000049600
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2500
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000048600
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2600
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0000049100
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-3.2550
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{lwpars}{tblS14-dts_lw_parameters}{species,sex,a,b}{Species,Sex,a,b}{}
 
 \emph{\textbf{Table S15}. Parameters for the maturity ogive for each
 species.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2618}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1060}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1140}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{L50 (cm)}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{B}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-55.190
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.4210
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-32.840
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.2780
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-17.826
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--1.7900
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-31.425
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
--0.1773
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{matpars}{tblS15-dts_maturity_parameters}{species,l50,slope}{Species,L50 (cm),B}{}
 
 \emph{\textbf{Table S16}. Natural mortality rate of each species.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2621}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1045}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1141}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1158}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Sex}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{M}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Tmax (yr)}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0592
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0711
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0652
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-70
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1140
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1080
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1110
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-60
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1113
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1113
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.1113
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Males
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0400
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-100
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Females
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0400
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-100
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Average
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.0400
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-100
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[l]{nmort}{tblS16-dts_natural_mortality}{species,sex,m,tmax}{Species,Sex,M,Tmax (yr)}{}
 
 \emph{\textbf{Table S17}. Stock recruitment parameters for each species.
 Age = age at recruitment into the population and CV = coefficient of
 variation around the stock-recruit relationship.}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.2119}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0674}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0482}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0578}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0963}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0674}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0963}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.0465}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\end{minipage} &
-\multicolumn{2}{>{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.1541} + 2\tabcolsep}}{%
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Unscaled}
-\end{minipage}} &
-\multicolumn{2}{>{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.1445} + 2\tabcolsep}}{%
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Scaled}
-\end{minipage}} & \begin{minipage}[b]{\linewidth}\raggedright
-\end{minipage} &
-\multicolumn{2}{>{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.1541} + 2\tabcolsep}}{%
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Unscaled}
-\end{minipage}} &
-\multicolumn{2}{>{\raggedright\arraybackslash}p{(\linewidth - 22\tabcolsep) * \real{0.1637} + 2\tabcolsep}}{%
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Scaled}
-\end{minipage}} & \begin{minipage}[b]{\linewidth}\raggedright
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Species}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{Scalar}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{SSB0}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{R0}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{SSB0}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{R0}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{h}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{BH-a}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{BH-b}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{BH-a}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{BH-b}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\textbf{CV}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.500
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-186534.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-19453.8
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-93267.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-9726.9
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.70
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.9734
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00004467
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.9734
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00008935
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-2.470
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.517
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-294070.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-213096.4
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-152034.2
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-110170.8
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.80
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-11.5943
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00005101
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-11.5943
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00009866
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.361
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Shortspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.467
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-103727.4
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-12580.2
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-48440.7
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-5875.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.72
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1.2475
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00008952
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-1.2475
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00019169
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.533
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Longspine thornyhead
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.723
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-39134.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-136530.0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-28293.9
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-98711.2
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.60
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-20.9327
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00012777
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-20.9327
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.00017672
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-0.658
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+% Two header rows as in the draft; body from the CSV (CV = cv_assumed)
+\DTLloadrawdb[keys={species,scalar,ssb0,r0,ssb0s,r0s,h,bha,bhb,bhas,bhbs,cva,cve}]{srpars}{tables/tblS17-dts_stock_recruit_parameters.csv}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llllllllllll@{}}
+\toprule
+ & & \multicolumn{2}{l}{\textbf{Unscaled}} & \multicolumn{2}{l}{\textbf{Scaled}} &
+ & \multicolumn{2}{l}{\textbf{Unscaled}} & \multicolumn{2}{l}{\textbf{Scaled}} & \\
+\textbf{Species} & \textbf{Scalar} & \textbf{SSB0} & \textbf{R0} & \textbf{SSB0} &
+\textbf{R0} & \textbf{h} & \textbf{BH-a} & \textbf{BH-b} & \textbf{BH-a} &
+\textbf{BH-b} & \textbf{CV}
+\DTLforeach*{srpars}{\srsp=species,\srsc=scalar,\srssb=ssb0,\srr=r0,\srssbs=ssb0s,\srrs=r0s,\srh=h,\srba=bha,\srbb=bhb,\srbas=bhas,\srbbs=bhbs,\srcv=cva}{%
+\DTLiffirstrow{\\\midrule}{\\}%
+\srsp & \srsc & \srssb & \srr & \srssbs & \srrs & \srh & \srba & \srbb & \srbas & \srbbs & \srcv}\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
 
 \subsubsection{\texorpdfstring{\hfill\break
 }{ }}\label{section-5}
 
 \subsubsection{Supplemental figures}\label{supplemental-figures}
 
-\includegraphics[width=5.85in,height=2.72328in]{./media/image30.png}
+\paperfig{figures/figS1-dts_fleet_metiers.png}
+
 
 \emph{\textbf{Figure S1.} The (A) level of each vessel's DTS
 specialization (measured as a proportion of its fishing trips that are
@@ -4472,14 +2738,16 @@ values are marked by gray dotted lines in both panels.}
 \emph{\hfill\break
 }
 
-\includegraphics[width=5.85in,height=3.83276in]{./media/image29.png}
+\paperfig{figures/figS2-dts_catch_by_trip_type.png}
+
 
 \emph{\textbf{Figure S2.} Annual DTS landings by species and trip type
 and vessel category from 2011-2023 based on the full landings receipt
 data. \hl{Catch of unspecified thornyheads occurs, but is minimal and is
 not considered DTS complex catch in the analysis.}}
 
-\includegraphics[width=6.5in,height=2.47222in]{./media/image26.png}
+\paperfig{figures/figS3-pct_catch_by_metier.png}
+
 
 \emph{\textbf{Figure S3.} Proportion of annual landings by DTS vessels
 across DTS (blue) and non-DTS (red) métiers. Panel (A) shows the
@@ -4487,18 +2755,21 @@ proportion of total landings, including both DTS and non-DTS species,
 while panel (B) shows the proportion of landings composed of DTS species
 only.}
 
-\includegraphics[width=6.5in,height=4in]{./media/image25.png}\emph{\textbf{Figure
+\paperfig{figures/figS4-dts_landings_by_dts_metier.png}
+\emph{\textbf{Figure
 S4.} Annual DTS vessel landings by DTS métiers. Catch of unspecified
 thornyheads occurs, but is \hl{minimal and is not considered DTS complex
 catch in the analysis.}}
 
-\includegraphics[width=6.5in,height=5.25in]{./media/image11.png}
+\paperfig{figures/figS5-dts_fleet_selectivity_length.png}
+
 
 \emph{\textbf{Figure S5.} Selectivity in the most recent time block by
 species, fleet, and sex. Selectivity is defined here as selectivity
 times retention.}
 
-\includegraphics[width=5.85in,height=7.06034in]{./media/image14.png}
+\paperfig{figures/figS6-movement_ratios_check_1980_2010.png}
+
 
 \textbf{Figure S6}. Validation of equilibrium-preserving diffusion
 parameterization across DTS species. Maps show relative abundance at the
@@ -4511,14 +2782,16 @@ correspondence between initial and final distributions confirms that the
 parameterized diffusion fractions maintain the ecological equilibrium
 embedded in the species distribution inputs.
 
-\includegraphics[width=6.5in,height=5.41667in]{./media/image21.png}
+\paperfig{figures/figS7-ssb_fit_plot.png}
+
 
 \textbf{Figure S7.} The spawning stock biomass estimates reported in the
 stock assessments from 2011-2023 compared to the spawning biomass
 estimates generated through the validation simulation. Both axes are
 plotted on a log scale.
 
-\includegraphics[width=6.5in,height=6.5in]{./media/image5.png}
+\paperfig{figures/figS8-spatial_diff_validation.png}
+
 
 \textbf{Figure S8.} Spatial pattern of effort residuals between
 simulations and observations (2011-2023). Map of the cell-level
@@ -4532,7 +2805,8 @@ effort. Offshore wind development areas are outlined in blue. Primary
 ports are marked with black dots and labeled by name. Only cells with
 activity from at least three vessels are displayed.
 
-\includegraphics[width=6.5in,height=6.5in]{./media/image9.png}
+\paperfig{figures/figS9-scenario_diff_map.png}
+
 
 \textbf{Figure S9}. Spatial pattern of effort residuals between BAU and
 OWF. Map of the cell-level difference in average annual fishing effort
@@ -4543,7 +2817,8 @@ effort. Offshore wind development areas are outlined in blue. Primary
 ports are marked with black dots and labeled by name. Only cells with
 activity from at least three vessels are displayed.
 
-\includegraphics[width=5.2in,height=6.2in]{./media/image10.png}
+\paperfig{figures/figS10-fe_dts_trap_bia_significance_combined.png}
+
 
 \textbf{Figure S10.} Spatial redistribution of DTS trap fishing effort
 within high-importance cetacean BIAs (Importance Score 3 from Harrison
@@ -4556,7 +2831,8 @@ cells. (C) Percent change in DTS trap fishing effort within BIAs (OWF
 vs. baseline), by species and for all combined. Points show the mean. No
 differences were statistically significant (unpaired t-tests).
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image31.png}
+\paperfig{figures/figS11-lease_vessel_change_report_table_boxplot.png}
+
 
 \textbf{Figure S11}. Differences in key metrics between the BAU and OWF
 scenarios, disaggregated by vessels fishing within the OWF (TRUE) and
@@ -4568,7 +2844,8 @@ OWF relative to BAU. Metrics with statistically significant differences
 are marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image17.png}
+\paperfig{figures/figS12-which_lease_change_report_table_boxplot.png}
+
 
 \textbf{Figure S12}. Differences in key metrics between the BAU and OWF
 scenarios, disaggregated by vessels fishing in Humboldt and Morro Bay
@@ -4580,7 +2857,8 @@ under OWF relative to BAU. Metrics with statistically significant
 differences are marked with an asterisk. Significance is defined using
 an unpaired Student's t-test (α = 0.05). Outliers not shown.
 
-\includegraphics[width=6.5in,height=2.59722in]{./media/image1.png}
+\paperfig{figures/movement_scenarios/figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png}
+
 
 \textbf{Figure S13.} Change in total DTS abundances between the OWF
 closure scenario and the no-exchange diagnostic scenario, in which fish
@@ -4588,7 +2866,8 @@ cannot move into or out of the lease areas. Data are shown for
 simulation time step 70129 of 87673, corresponding to the latest point
 at which species spatial results are available from DISPLACE outputs.
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image27.png}
+\paperfig{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
+
 
 \textbf{Figure S14.} Differences in key metrics between the BAU and
 no-exchange diagnostic scenario, disaggregated by métier. Boxplots show
@@ -4600,9 +2879,11 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\includegraphics[width=3.41146in,height=0.74432in]{./media/image24.png}
+\missingfig{}{}
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image19.png}
+
+\paperfig{figures/movement_scenarios/figS15-nodiff_harbour_change_report_table_boxplot.png}
+
 
 \textbf{Figure S15.} Differences in key metrics between the BAU and
 no-exchange diagnostic scenario, disaggregated by port. Boxplots show
@@ -4614,7 +2895,8 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\includegraphics[width=4.875in,height=7.20652in]{./media/image20.png}
+\paperfig{figures/movement_scenarios/figS16-nodiff_which_lease_change_report_table_boxplot.png}
+
 
 \textbf{Figure S16.} Differences in key metrics between the BAU and
 no-exchange diagnostic scenario, disaggregated by port. Boxplots show
@@ -4626,7 +2908,8 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\includegraphics[width=6.5in,height=3.25in]{./media/image4.png}
+\paperfig{figures/movement_scenarios/figS17-detail_nodiff_spatial_diff_with_gradient_humboldt.png}
+
 
 \textbf{Figure S17.} Localized changes in fishing effort near lease
 areas. (A) Zoomed map Humboldt lease area with the cell-level difference
@@ -4646,28 +2929,33 @@ shading represents 95\% confidence intervals. Red curve corresponds to
 the original OWF closure scenario while black lines indicate the
 no-exchange diagnostic scenario.
 
-\includegraphics[width=6.5in,height=2.75in]{./media/image2.png}
+\paperfig{figures/figS18-dts_growth_relationship.png}
+
 
 \textbf{Figure S18}. The von Bertalanffy growth relationship for each
 species.
 
-\includegraphics[width=6.5in,height=2.75in]{./media/image23.png}
+\paperfig{figures/figS19-dts_length_weight_relationship.png}
+
 
 \textbf{Figure S19}. The length-weight relationship for each species.
 
-\includegraphics[width=6.5in,height=2in]{./media/image3.png}
+\paperfig{figures/figS20-dts_maturity_ogives.png}
+
 
 \textbf{Figure S20.} The maturity ogive for each species. The vertical
 dotted line indicates the length at which 50\% of individuals are mature
 (L\textsubscript{50}).
 
-\includegraphics[width=6.5in,height=3.5in]{./media/image15.png}
+\missingfig{}{}
+
 
 \textbf{Figure S21.} The percent of each DTS species falling within
 California waters based on analysis of the West Coast Groundfish Bottom
 Trawl Survey with the average from 2011-2023 marked.
 
-\includegraphics[width=6.5in,height=4.5in]{./media/image6.png}
+\paperfig{figures/figS22-dts_ssb_time_series.png}
+
 
 \textbf{Figure S22.} Estimated spawning stock biomass (SSB) since 1960
 by species. SSB in 2011 is marked as this is the initial value used in
@@ -4676,12 +2964,13 @@ the modelling.
 \subsection{\texorpdfstring{\hfill\break
 }{ }}\label{section-6}
 
-\subsection{\texorpdfstring{\protect\includegraphics[width=6.5in,height=4in]{./media/image8.png}}{}}\label{section-7}
+\paperfig{figures/figS23-dts_number_at_length.png}
 
 \textbf{Figure S23}. The unscaled (coastwide) and scaled (California
 only) number of fish at length in 2011 by species.
 
-\includegraphics[width=6.5in,height=2.5in]{./media/image18.png}
+\paperfig{figures/figS24-dts_stock_recruit_curves.png}
+
 
 \textbf{Figure S24.} The stock-recruit relationship for each species.
 Note that the parameters in Table S17 and used in the analysis are for
