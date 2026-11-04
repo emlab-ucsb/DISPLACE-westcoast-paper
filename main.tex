@@ -1,0 +1,73 @@
+% Manuscript source. Overleaf compiles this file through its GitHub sync; the
+% figures and tables it pulls in are the pipeline's outputs in figures/ and
+% tables/, so re-running the pipeline and syncing updates the paper.
+% Generic article class until a target journal is chosen.
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}            % ± and other symbols in the CSV tables
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{datatool}            % reads tables/*.csv (quoted cells with commas)
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Typeset a pipeline CSV as a table.
+%   #1 short name for the database, #2 path under tables/ without .csv
+% \DTLloadrawdb escapes LaTeX special characters (_ % & # $) in the cells and
+% headers, so the CSVs need no changes on the R side.
+\newcommand{\csvtable}[2]{%
+  \DTLloadrawdb{#1}{tables/#2.csv}%
+  \DTLdisplaydb{#1}%
+}
+
+\title{TITLE}
+\author{AUTHORS}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\section{Introduction}
+
+\section{Methods}
+
+\section{Results}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig-scenario_diff_map.png}
+  \caption{Change in fishing effort between the closure and baseline scenarios.}
+  \label{fig:scenario-diff-map}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coast-wide change between the baseline and closure scenarios.}
+  \label{tab:scenario-summary}
+  \small
+  \resizebox{\textwidth}{!}{\csvtable{scenariosummary}{tbl-scenario_summary_table}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Model validation against observed data.}
+  \label{tab:validation-summary}
+  \small
+  \csvtable{validationsummary}{tbl-validation_summary_table}
+\end{table}
+
+\section{Discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\end{document}

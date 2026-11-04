@@ -10,6 +10,8 @@ repository (DISPLACE-westcoast-analysis).
 
 ```
 DISPLACE-westcoast-paper/
+├── main.tex                       # Manuscript source, compiled on Overleaf (see "Manuscript")
+├── bibliography.bib               # BibTeX references
 ├── run.r                          # Entry point: runs the pipeline through its runner
 ├── _targets.yaml                  # targets project 02_paper
 ├── targets_R/
@@ -91,6 +93,26 @@ or `source("run.r")` in R. The machine is detected automatically
 
 Up-to-date targets are skipped. The log and per-target times go to
 `_targets/02_paper_logs/`. A full run takes about 15 minutes on sequoia.
+
+## Manuscript
+
+`main.tex` is the manuscript. Overleaf compiles it through its GitHub sync: the
+Overleaf project is linked to this repository and reads the files on `main`.
+The manuscript reads the pipeline's outputs directly, figures from `figures/`
+with `\includegraphics` and tables from the CSVs in `tables/` with the
+`\csvtable` macro defined in `main.tex` (the `datatool` package). Re-running the
+pipeline and syncing therefore updates the paper, with nothing copied by hand.
+
+To sync, in Overleaf's menu, GitHub:
+
+- **Pull GitHub changes into Overleaf** after pushing new figures or tables;
+- **Push Overleaf changes to GitHub** after editing the text there. Overleaf
+  commits to `main`, so run `git pull` locally before pushing.
+
+Overleaf pulls everything that changed since its last sync, and a re-rendered
+PNG is rewritten wholesale, so push pipeline outputs in modest batches. Figures
+differ slightly between machines (fonts, GDAL/PROJ versions), so render the
+synced figures on one machine.
 
 ## Inspecting the pipeline
 

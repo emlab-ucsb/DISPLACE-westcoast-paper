@@ -70,3 +70,15 @@ data/*
 # Link to this machine's copy of the Nextcloud DISPLACE_owf_westcoast folder
 # (r/config.R)
 /shared
+
+# LaTeX build files from compiling main.tex locally. Overleaf compiles its own
+# PDF, so none of these are tracked.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+/main.pdf
