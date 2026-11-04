@@ -156,8 +156,8 @@ list(
   # Centralised palette for +/- direction encoding used by the boxplots
   # (generate_change_report_table_disaggregated_boxplot,
   # generate_fe_significance_bia_boxplot) and the slope-comparison figure
-  # (r/fig_slope_scenario_vs_ncdscenario_v2.R). Edit here to restyle all of
-  # them at once.
+  # (generate_scenario_summary_slope_plot). Edit here to restyle all of them
+  # at once.
   tar_target(
     direction_palette,
     list(

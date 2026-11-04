@@ -1,157 +1,96 @@
-# DISPLACE-california-paper
+# DISPLACE-westcoast-paper
 
-Reproducibility repository for the DISPLACE California offshore wind closure
-paper. Contains the data, code, and pipelines needed to regenerate every
-figure and table in the manuscript from the DISPLACE simulation outputs.
+Reproducibility repository for the DISPLACE US West Coast offshore wind
+closure paper (Humboldt and Morro Bay lease areas). A `targets` pipeline
+(`02_paper`) regenerates every figure and table of the manuscript from the
+DISPLACE simulation outputs, which are run and parsed by the analysis
+repository (DISPLACE-westcoast-analysis).
 
 ## Repository structure
 
 ```
-DISPLACE-california-paper/
-├── run.r                            # Entry point for the targets pipelines
-├── _targets.yaml                    # Two-project targets configuration
+DISPLACE-westcoast-paper/
+├── run.r                          # Entry point: runs the pipeline through its runner
+├── _targets.yaml                  # targets project 02_paper
 ├── targets_R/
-│   ├── _targets_01_data_export.R    # Pipeline 1: extract data from private project
-│   └── _targets_02_paper.R          # Pipeline 2: produce figures and tables
+│   ├── _targets_02_paper.R        # The pipeline: figures and tables
+│   └── runners/run_paper.R        # Runs it on any machine (SLURM on sequoia)
 ├── r/
-│   ├── functions_paper.R            # Pipeline 2 figure/table functions
-│   ├── functions_data_export.R      # Pipeline 1 raw-input parsers / exporters
-│   └── config.R                     # Package loading and global options
-├── data/                            # Two provenance buckets — see "Data policy"
-│   ├── from_analysis/               # Data derived from the private DISPLACE-california-analysis project
-│   │   ├── pipeline_objects/            # .rds files exported from other analysis pipelines
-│   │   ├── displace_outputs/            # DISPLACE simulation outputs (one .rds per run/scenario)
-│   │   │   ├── loglike_validation.rds            # generate_loglike_validation_output()
-│   │   │   ├── vmslike_validation.rds            # generate_vmslike_validation_output()
-│   │   │   ├── popstats_validation.rds           # agg_pop_stats_year_sim only
-│   │   │   ├── loglike_baseline.rds              # movement run, baseline scenario
-│   │   │   ├── loglike_closure.rds               # movement run, closure scenario
-│   │   │   ├── loglike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
-│   │   │   ├── vmslike_baseline.rds              # movement run, baseline scenario
-│   │   │   ├── vmslike_closure.rds               # movement run, closure scenario
-│   │   │   ├── vmslike_ncd_closure.rds           # no-closure-diffusion run, closure scenario
-│   │   │   ├── popnodes_baseline.rds             # parsed popnodes_inc_simu*.dat (baseline)
-│   │   │   ├── popnodes_closure.rds              # parsed popnodes_inc_simu*.dat (closure)
-│   │   │   └── popnodes_ncd_closure.rds          # parsed popnodes_inc_simu*.dat (NCD closure)
-│   │   ├── displace_raw_inputs/         # Harbour, metier, graph, and population CSVs
-│   │   ├── stock_assessment/            # Processed stock assessment .Rds files
-│   │   └── shp/                         # Spatial grid (blocks_shore_eez) + lease shapefiles
-│   └── repo_native/                 # Assets shipped with the repo, not produced by pipeline 01
-│       ├── BIA_II_WC/                   # NOAA Biologically Important Areas (public download)
-│       ├── NE_10m_Land/                 # Natural Earth land shapefile (public download)
-│       └── lease_areas/                 # Lease-area version shapefiles (adjustments figure; placed manually)
-├── figures/                         # Generated PNGs
-└── tables/                          # Generated CSVs
+│   ├── config.R                   # Packages, data locations, global options
+│   ├── machine.R                  # Machine detection, parallel workers, SLURM
+│   ├── functions_paper.R          # Figure and table functions
+│   └── functions_observed.R       # Observed data for the validation (VMS, fish tickets)
+├── data/                          # Public inputs, tracked in git (see "Data")
+├── figures/                       # Generated PNGs (movement_scenarios/: no-closure-diffusion run)
+├── tables/                        # Generated CSVs (movement_scenarios/: no-closure-diffusion run)
+└── shared -> (link, not in git)   # This machine's copy of the Nextcloud DISPLACE_owf_westcoast folder
 ```
 
-## Pipeline architecture
+## Data
 
-Two sequential targets projects defined in `_targets.yaml`:
+The pipeline reads from two places.
 
-### Pipeline 1 — `01_data_export` (private)
+**Public inputs, in `data/`** (copied from the analysis repo's `data/`, tracked
+in git):
 
-Extracts every input required by the paper pipeline from the private
-`DISPLACE-california-analysis` project and serializes it to `data/`. It
-reads from:
+| Folder | Contents |
+|---|---|
+| `data/lease_areas/` | 2024 California lease areas; lease-area versions (2016-Trident, 2018, 2021-Final) |
+| `data/boundaries/NE_10m_Land/` | Natural Earth land (clips the distance rings of the gradient analysis) |
+| `data/populations/stock_assessment_parameters/` | Stock-assessment SSB series and female shares |
+| `data/lookups/` | PacFIN gear classification |
+| `data/BIA_II_WC/` | NOAA Biologically Important Areas, West Coast (BIA II) |
 
-- The analysis project's targets stores (setup, pop, fisheries,
-  data_processing) — exported as `.rds` files under `data/pipeline_objects/`.
-- The DISPLACE run outputs on shared storage — **parsed** (not copied) by
-  `generate_loglike_validation_output()`, `generate_vmslike_scenarios_outputs()`,
-  `read_popnodes_outputs()`, etc. from `r/functions_data_export.R`. One `.rds`
-  file is written per (run, scenario) under `data/displace_outputs/`. No
-  raw `.dat` files are kept in this repo.
-- Harbour, metier, graph, and population raw input files — copied to
-  `data/displace_raw_inputs/`.
-- Processed stock assessment `.Rds` files — copied to `data/stock_assessment/`.
-- Lease area and fishing block shapefiles — copied to `data/shp/`.
+**Everything else, in Nextcloud** (`DISPLACE_owf_westcoast`, reached through
+the `shared` link; confidential data never enter git):
 
-**This pipeline cannot be run by external readers** — it depends on the
-private analysis project and shared storage paths. Everything it produces
-lands in `data/`; see "Data policy" below for what travels with the repo.
+| Nextcloud folder | Contents | Produced by |
+|---|---|---|
+| `displace_processed_outputs/<app>/<scenario>/` | DISPLACE outputs (loglike, vmslike, popstats, popnodes) of the validation run (2011-2023) and the scenario runs (2025-2034: baseline, closure, no-closure-diffusion closure), 50 replicates each, with manifests | analysis repo, model-outputs pipeline |
+| `data/processed/data_processing/` | Rule-of-3 block mask, graph extent, harbours, port grouping, fishing within leases, filtered VMS pings and fish tickets, fishing time by OCS block | analysis repo, data-processing pipeline |
+| `data/raw/boem_ocs_block_grid/` | BOEM OCS block grid | — |
+| `displace_inputs/` | DISPLACE inputs of the applications: graph, harbour and metier names, starting abundances, habitat layers | analysis repo |
+| `displace_processed_outputs/paper_processed_outputs/` | Large intermediate objects of this pipeline (effort grids, metier-level loglike tables, BIA trap effort) | this pipeline |
 
-### Pipeline 2 — `02_paper` (public)
+The targets store keeps only file paths and small objects: figure and table
+targets write their PNG or CSV and return the path, and large intermediates are
+saved as `.rds` in `paper_processed_outputs/`.
 
-Reads every input from `data/` and produces the paper's figures and tables.
-This is the pipeline an external reader runs to reproduce the paper.
+## Setup
 
-## Data policy
-
-Nothing in `data/` is *generated by this repo at run time* — pipeline 02 only
-**reads** from `data/` (it writes to `figures/` and `tables/`). `data/` is
-organised into two buckets by **provenance**:
-
-- **`data/from_analysis/`** — data **produced by pipeline 01** from the private
-  `DISPLACE-california-analysis` project: serialized from that project's targets
-  stores and the confidential DISPLACE inputs/outputs on shared storage. Wiping
-  this directory and rerunning pipeline 01 regenerates all of it.
-- **`data/repo_native/`** — assets that ship with the repo and are **not**
-  produced by pipeline 01: the public basemaps (`NE_10m_Land/`, `BIA_II_WC/`,
-  downloaded from public sources) and the hand-assembled lease-area versions
-  (`lease_areas/`). These must be kept under version control — a pipeline 01
-  rerun will not recreate them.
-
-A second, orthogonal concern is **what can travel in git**: GitHub rejects
-files > 100 MB, which only affects `from_analysis/displace_outputs/`.
-
-| Path | Size | Origin | In git? |
-|---|---|---|---|
-| `from_analysis/pipeline_objects/` | ~40 MB | Pipeline 01 export (analysis stores) | ✅ commit |
-| `from_analysis/shp/` | ~36 MB | Pipeline 01 (lease + grid shapefiles) | ✅ commit |
-| `from_analysis/stock_assessment/` | ~20 MB | Pipeline 01 (processed `.Rds`) | ✅ commit |
-| `from_analysis/displace_raw_inputs/` | ~1 MB | Pipeline 01 (`.dat` graph/metier/harbour) | ✅ commit |
-| `repo_native/BIA_II_WC/` | ~8 MB | Public — NOAA Biologically Important Areas | ✅ commit |
-| `repo_native/NE_10m_Land/` | ~7 MB | Public — Natural Earth | ✅ commit |
-| `repo_native/lease_areas/` | ~32 KB | Lease-area versions (hand-assembled, not from pipeline 01) | ✅ commit |
-| `from_analysis/displace_outputs/` | **~2.1 GB** | Pipeline 01 (`loglike_*`, `vmslike_*`, `popnodes_*`) | ❌ **not in git** |
-
-**Committed (~110 MB total).** The seven small/medium directories are safe to
-track and make pipeline 02 runnable from a clone for everything except the
-heavy simulation outputs.
-
-**Not committed — `data/from_analysis/displace_outputs/` (~2.1 GB).** Eight of
-its twelve `.rds` files exceed GitHub's 100 MB hard limit (the four `vmslike_*`
-files are ~400 MB each), so this directory stays out of git. It is obtained
-separately: contact the authors / download from the project's data archive and
-place the twelve `.rds` files directly under
-`data/from_analysis/displace_outputs/`. The expected file names are listed in
-the repository-structure tree above.
-
-> Note: everything in `repo_native/` (the public basemaps and the
-> hand-assembled `lease_areas/`) is **not** recreated by pipeline 01, so keep it
-> under version control rather than relying on a re-run to regenerate it.
-
-> The current `.gitignore` excludes the **entire** `data/` directory. To adopt
-> this policy, narrow that rule so only `data/from_analysis/displace_outputs/`
-> is ignored, then track the seven committed directories. This README documents
-> the intent; no git changes have been made.
-
-## Reproducing the paper
-
-### Prerequisites
-
-- R ≥ 4.6.1
-- [Positron](https://positron.posit.co/) or RStudio (recommended)
-
-### First-time setup
-
-Package versions are pinned in `renv.lock` (R 4.6.1), including the two
-packages not on CRAN: `colorblindr` (GitHub, for the `"colorblindr::OkabeIto"`
-palette resolved by `paletteer`) and `rnaturalearthhires` (rOpenSci
-r-universe, for `rnaturalearth::ne_states()`). Restore them with:
+Requires R 4.6.1. Package versions are pinned in `renv.lock`:
 
 ```r
 renv::restore()
 ```
 
-### Run
+Make the `shared` link once per machine, in the repo root:
 
-```r
-source("run.r")
+```sh
+# sequoia
+ln -s /home/emlab/projects/current-projects/mpa-outcomes-boem/data/DISPLACE/DISPLACE_owf_westcoast shared
+# Mac
+ln -s /Users/Shared/nextcloud/emlab/projects/current-projects/mpa-outcomes-boem/data/DISPLACE/DISPLACE_owf_westcoast shared
 ```
 
-This runs pipeline 02. All figures are written to `figures/` and all
-tables to `tables/`.
+## Run
+
+From the repo root, on any machine:
+
+```sh
+Rscript targets_R/runners/run_paper.R
+```
+
+or `source("run.r")` in R. The machine is detected automatically
+(`r/machine.R`, as in the analysis repo):
+
+- **sequoia**: the runner submits itself as one SLURM job (partition
+  `emlab_nodes`, 8 CPUs, 256 GB) that runs 6 targets in parallel;
+- **Mac**: runs here, one target at a time (a vmslike file is ~12 GB in memory);
+- `DISPLACE_MACHINE` forces the machine, `PAPER_WORKERS` the number of workers.
+
+Up-to-date targets are skipped. The log and per-target times go to
+`_targets/02_paper_logs/`. A full run takes about 15 minutes on sequoia.
 
 ## Inspecting the pipeline
 
@@ -159,4 +98,5 @@ tables to `tables/`.
 Sys.setenv(TAR_PROJECT = "02_paper")
 targets::tar_outdated()
 targets::tar_visnetwork()
+targets::tar_read(lease_revenue_reliance_paragraph)  # numbers for the text (confidential)
 ```

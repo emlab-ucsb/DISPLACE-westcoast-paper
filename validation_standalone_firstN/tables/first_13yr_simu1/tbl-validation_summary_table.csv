@@ -1,6 +1,0 @@
-Metric,Observed,Simulated,Difference
-Fishing time (h) (vmslike),"563,976","585,225 ± NaN",3.8 ± NaN
-Total catch (mt),"79,170","76,557 ± NaN",-3.3 ± NaN
-Number of trips,"35,494","35,309 ± NaN",-0.5 ± NaN
-Time at sea (h) (vmslike),"786,510","1,090,061 ± NaN",38.6 ± NaN
-Distance traveled (km),"4,810,787","7,465,593 ± NaN",55.2 ± NaN

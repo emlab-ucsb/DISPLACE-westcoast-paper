@@ -46,7 +46,7 @@ get_log_breaks <- function(axis_limits) {
 # Export figures and tables
 export_plots <- function(
   specs,
-  out_dir = "/Users/Shared/Dropbox/mpa-outcomes/paper/figures",
+  out_dir = "figures",
   dpi = 300,
   bg = "white"
 ) {
@@ -71,7 +71,7 @@ export_plots <- function(
 
 export_tables_to_csv <- function(
   named_tables,
-  out_dir = "/Users/Shared/Dropbox/mpa-outcomes/paper/tables"
+  out_dir = "tables"
 ) {
   if (!dir.exists(out_dir)) {
     dir.create(out_dir, recursive = TRUE)
@@ -248,7 +248,7 @@ generate_validation_summary_table <- function(
     dplyr::left_join(normality_tbl, by = "Metric")
 
   # ----------------------------
-  # Observed data (pre-aggregated in pipeline 01)
+  # Observed data (obs_* targets, r/functions_observed.R)
   # ----------------------------
   obs_summary_table <- data.frame(
     Metric = unname(metric_map),
@@ -365,7 +365,7 @@ assess_fe_within_closures <- function(
     summarise(.groups = "drop")
 
   # ----------------------------
-  # Observed FE (pre-aggregated in pipeline 01)
+  # Observed FE (obs_lease_fe target, r/functions_observed.R)
   # ----------------------------
   lease_fe_obs <- obs_lease_fe$lease_fe_obs
 
@@ -610,7 +610,7 @@ generate_validation_fit_plots <- function(
     dplyr::summarise(fishingtime = mean(fishingtime), .groups = "drop") |>
     dplyr::rename(VesselId = VE_REF)
 
-  # Observed effort per VesselId (pre-aggregated in pipeline 01)
+  # Observed effort per VesselId (obs_* target, r/functions_observed.R)
   # Express as annual averages over the 13-year simulation period.
   combined_effort <- sim_effort_vessel |>
     dplyr::left_join(
@@ -645,7 +645,7 @@ generate_validation_fit_plots <- function(
     ) |>
     dplyr::rename(VesselId = VE_REF)
 
-  # Observed landings per VesselId (pre-aggregated in pipeline 01)
+  # Observed landings per VesselId (obs_* target, r/functions_observed.R)
   # Express as annual averages over the 13-year simulation period.
   combined_landings <- sim_landings_vessel |>
     dplyr::left_join(
@@ -755,7 +755,7 @@ generate_validation_fit_plots <- function(
       )
     )
 
-  # --- Observed landings (pre-aggregated in pipeline 01) ---
+  # --- Observed landings (obs_* target, r/functions_observed.R) ---
   # Express as annual averages over the 13-year simulation period.
   combined_data <- sim_landings |>
     dplyr::left_join(
@@ -1700,7 +1700,7 @@ generate_validation_fe_differences_map <- function(
     sf::st_transform(4326) |>
     sf::st_union()
 
-  # ---- OBS: spatial view only (map panel); masked to n_ship >= 3 by pipeline 01 ----
+  # ---- OBS: spatial view only (map panel); the rule of 3 is applied below (mask_3rule) ----
   ca_raw <- vms_cumtime_leaseblock_vessel$spatial
 
   # summarise as a plain tibble (no geometry)
@@ -8662,7 +8662,7 @@ generate_lease_contribution_table <- function(
 
 # Lease-area adjustments figure ----
 #
-# Panel A: full California study-area extent with the DISPLACE graph mesh,
+# Panel A: the west-coast study area (DISPLACE graph extent) with the graph mesh,
 # 2021-Final lease areas labelled, and the ports of interest, mirroring
 # figS-study_area.png. Two square inset maps (Humboldt, Morro Bay) compare
 # the 2016-Trident, 2018, and 2021-Final lease-area versions at identical
