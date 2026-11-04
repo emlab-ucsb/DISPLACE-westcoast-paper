@@ -12,15 +12,38 @@ library(tarchetypes)
 
 Sys.setenv(TAR_PROJECT = "02_paper")
 
-tar_option_set(
-  packages = c("tidyverse", "here"),
-  format = "rds"
-)
-
-# Source all paper functions and the package/config setup.
+# Source all paper functions and the package/config setup (r/config.R also
+# loads r/machine.R: the machine and its number of workers).
 tar_source("r/functions_paper.R")
 tar_source("r/config.R")
 tar_source("r/functions_observed.R")
+
+tar_option_set(
+  # Attached in each worker, as r/config.R attaches them here: the functions
+  # call many of them without pkg::
+  packages = c(
+    "tidyverse", "here", "glue", "sf", "lwgeom", "dplyr", "tidyr", "tibble",
+    "purrr", "readr", "stringr", "forcats", "ggplot2", "rlang", "mgcv",
+    "broom", "gratia", "cowplot", "patchwork", "scales", "ggrepel",
+    "ggnewscale", "paletteer", "classInt", "data.table", "maps"
+  ),
+  format = "rds",
+  # Targets run in parallel, each in a fresh R process (one task per worker,
+  # then replaced), so the memory of a target (a vmslike file is about 12 GB
+  # once read) is released before the next starts. Workers load and save
+  # their own data. Workers per machine: r/machine.R (as in the analysis repo).
+  controller = crew::crew_controller_local(
+    workers = machine_profile$workers,
+    tasks_max = 1
+  ),
+  storage = "worker",
+  retrieval = "worker",
+  memory = "transient",
+  garbage_collection = TRUE
+)
+# sf_use_s2(FALSE) (r/config.R) only applies to this process; the workers get
+# it from sf's environment variable, which they inherit
+Sys.setenv("_SF_USE_S2" = "false")
 
 # ---- DISPLACE outputs --------------------------------------------------------
 # Parsed by the analysis repo (DISPLACE-westcoast-analysis, model-outputs

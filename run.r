@@ -1,21 +1,7 @@
-# Entry point for the paper reproducibility pipeline.
-#
-# The repo has two targets projects:
-#
-#   01_data_export  -- extracts inputs from the private analysis project
-#                      and writes them to data/. Requires access to the
-#                      emlab private storage and to the
-#                      DISPLACE-california-analysis targets stores.
-#                      Readers of the published repo cannot run this.
-#
-#   02_paper        -- reads everything from data/ and produces figures/
-#                      and tables/. This is the pipeline intended for
-#                      external reproduction.
-#
-# Uncomment pipeline 01 only if you have access to the source project.
+# Entry point: runs pipeline 02 (the paper's figures and tables) through its
+# runner, which on sequoia submits itself as a SLURM job and on any other
+# machine runs here, with the parallel workers of r/machine.R. From the repo
+# root:
+#   source("run.r")   or   Rscript targets_R/runners/run_paper.R
 
-# Sys.setenv(TAR_PROJECT = "01_data_export")
-# targets::tar_make()
-
-Sys.setenv(TAR_PROJECT = "02_paper")
-targets::tar_make()
+source(file.path("targets_R", "runners", "run_paper.R"))

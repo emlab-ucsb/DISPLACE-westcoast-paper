@@ -97,6 +97,9 @@ displace_processed_outputs_dir <- file.path(
 # DISPLACE_processed_inputs/DISPLACE_input_<app>/)
 displace_inputs_dir <- file.path(dirname(nextcloud_data_dir), "displace_inputs")
 
+# The machine and how pipeline 02 runs on it (workers, SLURM): r/machine.R
+source(file.path("r", "machine.R"), local = TRUE)
+
 ####
 #### GLOBAL OPTIONS ----
 ####

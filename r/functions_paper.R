@@ -988,6 +988,27 @@ generate_validation_fit_plots <- function(
 ### Spatial validation ----
 
 # Old version
+# Blocks of each distinct (x, y) coordinate: a data.table with x, y, Index, one
+# row per block a coordinate intersects (coordinates in no block are dropped).
+# DISPLACE positions repeat (vessels fish on the graph nodes), so the gridding
+# functions below join the blocks to the distinct coordinates only, then join
+# the result back to the rows: the same result as a per-row spatial join
+# (st_join / st_intersection), including points on a shared block edge, in a
+# fraction of the time and memory.
+# `transform_to_grid`: TRUE transforms the points (WGS84) to the grid CRS;
+# FALSE takes a grid already in WGS84.
+coord_index_lookup <- function(x, y, grid, transform_to_grid = TRUE) {
+  xy <- unique(data.table::data.table(x = x, y = y))
+  pts <- sf::st_as_sf(xy, coords = c("x", "y"), crs = 4326, remove = FALSE)
+  if (transform_to_grid) pts <- sf::st_transform(pts, sf::st_crs(grid))
+  hits <- sf::st_intersects(pts, grid)
+  data.table::data.table(
+    x = rep(xy$x, lengths(hits)),
+    y = rep(xy$y, lengths(hits)),
+    Index = grid$Index[unlist(hits)]
+  )
+}
+
 generate_vmslike_sf <- function(
   vmslike_validation_output,
   spatial_grid_path
@@ -1000,28 +1021,20 @@ generate_vmslike_sf <- function(
     sf::st_zm() |>
     dplyr::mutate(Index = dplyr::row_number())
 
-  grid_crs <- sf::st_crs(spatial_grid)
-
-  # Filter once + make points once + transform once
-  pts_sf <- vmslike_validation_output |>
-    dplyr::filter(SI_STATE == 1) |>
-    dplyr::mutate(tdiff_h = hours) |> # hours of each row (part of an hourly step)
-    sf::st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE) |>
-    sf::st_transform(grid_crs)
-
-  # Assign each point to a grid cell (Index) — much cheaper than grid -> points join
-  pts_with_index <- sf::st_join(
-    pts_sf,
-    spatial_grid[, "Index", drop = FALSE],
-    join = sf::st_intersects,
-    left = FALSE
+  # Fishing hours (hours of each row, part of an hourly step) by simulation
+  # and coordinate, then by grid cell (Index) through the coordinate lookup
+  fe_by_xy <- data.table::as.data.table(vmslike_validation_output)[
+    SI_STATE == 1,
+    .(fe = sum(hours, na.rm = TRUE)),
+    by = .(simulation, x, y)
+  ]
+  lookup <- coord_index_lookup(
+    fe_by_xy$x, fe_by_xy$y, spatial_grid, transform_to_grid = TRUE
   )
-
-  # Aggregate effort by simulation + cell
-  fe_by_cell <- pts_with_index |>
-    sf::st_drop_geometry() |>
-    dplyr::group_by(simulation, Index) |>
-    dplyr::summarise(fe = sum(tdiff_h, na.rm = TRUE), .groups = "drop")
+  fe_by_cell <- lookup[
+    fe_by_xy, on = .(x, y), nomatch = NULL, allow.cartesian = TRUE
+  ][, .(fe = sum(fe)), by = .(simulation, Index)] |>
+    tibble::as_tibble()
 
   # Fill missing simulation-cell combos with 0 and attach geometry
   combined_complete <- fe_by_cell |>
@@ -8566,44 +8579,39 @@ generate_lease_contribution_table <- function(
     dplyr::select(simulation, trip_id, harbour) |>
     dplyr::distinct(simulation, trip_id, .keep_all = TRUE)
 
-  sims <- unique(vmslike_baseline$simulation)
+  # Closure membership of each distinct fishing coordinate, flagged at the
+  # POINT level (no grid snapping) so only points strictly inside the lease
+  # polygon count as closure effort
+  fish <- data.table::as.data.table(vmslike_baseline)[SI_STATE == 1]
+  xy <- unique(fish[, .(x, y)])
+  xy_sf <- sf::st_as_sf(xy, coords = c("x", "y"), crs = 4326, remove = FALSE)
+  xy$in_closure_pt <- lengths(suppressMessages(
+    sf::st_intersects(xy_sf, closure_areas)
+  )) >
+    0
 
-  sim_outputs <- lapply(sims, function(sim) {
-    vms_fish <- vmslike_baseline |>
-      dplyr::filter(simulation == sim, SI_STATE == 1) |>
-      dplyr::mutate(
-        trip_id = paste(VE_REF, tstep_dep, sep = "."),
-        tdiff_h = hours # hours of each row (part of an hourly step)
-      ) |>
-      dplyr::left_join(loglike_harbour, by = c("simulation", "trip_id")) |>
-      dplyr::filter(!is.na(harbour)) |>
-      sf::st_as_sf(coords = c("x", "y"), crs = 4326, remove = FALSE)
-
-    # Closure membership flagged at the POINT level (no grid snapping) so
-    # only points strictly inside the lease polygon count as closure effort.
-    in_closure_pt <- lengths(suppressMessages(
-      sf::st_intersects(vms_fish, closure_areas)
-    )) >
-      0
-
-    vms_fish |>
-      sf::st_drop_geometry() |>
-      dplyr::mutate(in_closure_pt = in_closure_pt) |>
-      dplyr::group_by(harbour) |>
-      dplyr::summarise(
-        tdiff_h = sum(tdiff_h, na.rm = TRUE),
-        tdiff_h_closure = sum(tdiff_h[in_closure_pt], na.rm = TRUE),
-        .groups = "drop"
-      )
-  })
-
-  combined <- dplyr::bind_rows(sim_outputs) |>
-    dplyr::group_by(harbour) |>
-    dplyr::summarise(
+  # Fishing hours (hours of each row, part of an hourly step) of each trip's
+  # harbour, in total and inside the lease, by simulation, then averaged
+  combined <- fish[, `:=`(
+    trip_id = paste(VE_REF, tstep_dep, sep = "."),
+    tdiff_h = hours
+  )][
+    data.table::as.data.table(loglike_harbour),
+    on = .(simulation, trip_id), nomatch = NULL
+  ][!is.na(harbour)][xy, on = .(x, y), nomatch = NULL][
+    , .(
+      tdiff_h = sum(tdiff_h, na.rm = TRUE),
+      tdiff_h_closure = sum(tdiff_h[in_closure_pt], na.rm = TRUE)
+    ),
+    by = .(simulation, harbour)
+  ][
+    , .(
       tdiff_h = mean(tdiff_h, na.rm = TRUE),
-      tdiff_h_closure = mean(tdiff_h_closure, na.rm = TRUE),
-      .groups = "drop"
-    )
+      tdiff_h_closure = mean(tdiff_h_closure, na.rm = TRUE)
+    ),
+    by = harbour
+  ] |>
+    tibble::as_tibble()
 
   combined |>
     dplyr::rename(
@@ -9135,25 +9143,25 @@ calculate_leaseblock_vmslike_fe_by_grouping_persim <- function(
       next
     }
 
-    vms_points <- vms.fish |>
-      sf::st_as_sf(
-        coords = c("longitude", "latitude"),
-        crs = 4326,
-        remove = FALSE
-      )
-
-    int <- sf::st_intersection(vms_points, leaseblock) |>
-      suppressWarnings() |>
-      suppressMessages()
-
-    gridded_fe <- int |>
-      dplyr::group_by(!!sym(grouping_by), Index) |>
-      dplyr::summarise(
+    # Block(s) of each distinct coordinate (coord_index_lookup), joined back
+    # to the rows
+    lookup <- coord_index_lookup(
+      vms.fish$longitude, vms.fish$latitude, leaseblock,
+      transform_to_grid = FALSE
+    )
+    data.table::setnames(lookup, c("x", "y"), c("longitude", "latitude"))
+    gridded_fe <- lookup[
+      data.table::as.data.table(vms.fish),
+      on = .(longitude, latitude), nomatch = NULL, allow.cartesian = TRUE
+    ][
+      , .(
         tdiff_h = sum(tdiff_h),
-        n_ship = dplyr::n_distinct(VE_REF),
-        .groups = "drop"
-      ) |>
-      sf::st_drop_geometry() |>
+        n_ship = as.numeric(data.table::uniqueN(VE_REF))
+      ),
+      by = c(grouping_by, "Index")
+    ] |>
+      tibble::as_tibble() |>
+      dplyr::arrange(.data[[grouping_by]], Index) |>
       stats::na.omit()
 
     sim_outputs[[sim]] <- gridded_fe
