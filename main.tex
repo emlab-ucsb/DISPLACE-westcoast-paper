@@ -207,10 +207,10 @@ to guiding targeted mitigation and compensation strategies. The ``DTS
 fishery'', named for its target species Dover sole (\emph{Microstomus
 pacificus}), thornyheads (\emph{Sebastolobus} spp.), and sablefish
 (\emph{Anoplopoma fimbria}), is a multi-gear (trawl, longline, pot)
-fishery that represents 57\% of California\textquotesingle s groundfish
-revenues\chk{57\% is California's share; give the West Coast share} and has the greatest overlap with the planned OWF. We used an
+fishery that represents \upd{57\% of California\textquotesingle s}{42\% of U.S. West Coast} groundfish
+revenues and has the greatest overlap with the planned OWF. We used an
 agent-based bioeconomic model calibrated with the observed behavior of
-214 fishing vessels\chk{number of modelled vessels only in the analysis repo; bring it here and update} to project the impacts of fishing effort
+\upd{214}{488} fishing vessels to project the impacts of fishing effort
 displacement from the planned OWF areas \upd{on California's DTS fishery.
 Compared}{on the U.S. West Coast DTS fishery. Compared} to a counterfactual scenario without planned OWFs, \upd{statewide
 net profits were projected to decline by less than 5\%,}{coastwide net profits were projected to remain essentially unchanged (+0.03\%),}\chk{baseline net profit is negative (Table 1)} and losses are
@@ -389,8 +389,8 @@ sablefish (\emph{Anoplopoma fimbria}), as the fishery with the greatest
 overlap with the planned OWFs. These species are frequently caught
 together, and dominated catch on trips that fished within the OWF lease
 areas during the 2011-2023 period (\textbf{Table S3}). Collectively,
-these species accounted for 57\% of California groundfish revenues over
-this period\chk{California share; give the West Coast share}, with sablefish representing the majority by value and Dover
+these species accounted for \upd{57\% of California}{42\% of U.S. West Coast} groundfish revenues over
+this period, with sablefish representing the majority by value and Dover
 sole the majority by volume
 \href{https://www.zotero.org/google-docs/?KOwfcN}{(PSMFC 2025)}. All
 four species undergo regular stock assessments
@@ -415,7 +415,7 @@ We use the open-access agent-based fisheries model DISPLACE
 the state-, port-, and vessel-levels using metrics that capture impacts
 to costs, revenues, and profits in the 10 years following exclusion from
 the planned OWF areas. The model is parameterized based on the
-historical behavior of 214 individual DTS fishing vessels\chk{number of modelled vessels only in the analysis repo; bring it here and update} using detailed
+historical behavior of \upd{214}{488} individual DTS fishing vessels using detailed
 vessel tracking and landings data, which allows it to estimate impacts
 accounting for the ability of vessels to adaptively switch gears, ports,
 and fishing grounds in response to displacement. Agent-based approaches
@@ -452,7 +452,7 @@ case-specific wind farm scenarios
 2015)}. This paper represents the first application of DISPLACE outside
 of Europe and the first to incorporate species-specific adult movement.
 
-We used DISPLACE version 1.6.1\chk{the westcoast runs used DISPLACE 1.9.3-westcoast; only in the analysis repo; bring it here and update} and defined two main scenarios: (1) a
+We used DISPLACE version \upd{1.6.1}{1.9.3}\chk{a west-coast build of 1.9.3 (run notes in data/model\_settings/run\_parameters.csv)} and defined two main scenarios: (1) a
 baseline scenario representing business-as-usual (BAU) fishing activity
 (i.e., no OWF development), and (2) a closure scenario in which no
 fishing occurs within OWFs. The spatial domain encompasses waters off
@@ -461,7 +461,7 @@ border to Cape Blanco, Oregon (32.0°- 42.6° N) and longitudinally from
 125.1° W to 117.3° W, based on the historical fishing grounds of the
 California DTS fleet.}{the U.S. West Coast (Washington, Oregon, and California), extending latitudinally from the U.S.-Mexico border to the U.S.-Canada border (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on the historical fishing grounds of the West Coast DTS fleet.}\chk{extent of the westcoast graph nodes (coord2.dat), harbour nodes included} The fishing arena is defined as a network of
 nodes, equidistant and spaced 4 km apart (\textbf{Figure 1}). All data
-processing was done using R 4.5.0\chk{R version only in the analysis repo; bring it here and update} (R Core Team, 2026).
+processing was done using R \upd{4.5.0}{4.6.1} (R Core Team, 2026).
 
 \subsubsection{2.2. Defining the DTS
 fleet}\label{defining-the-dts-fleet}
@@ -485,15 +485,15 @@ We focused on vessels participating \upd{in the DTS fishery off California
 ≥\upd{25}{10}\% of its trips were DTS trips, where a DTS trip was defined as one
 in which ≥50\% of landings were DTS species. This threshold captures
 \upd{approximately 90\% of California's DTS landings}{approximately 90\% of the West Coast DTS landings} (\textbf{Figure S1}).
-Using this approach, we identified 245 DTS vessels, of which 214
-remained\chk{vessel counts only in the analysis repo; bring it here and update} after removing vessels without corresponding VMS data,
+Using this approach, we identified \upd{245}{535} DTS vessels, of which \upd{214}{488}
+remained after removing vessels without corresponding VMS data,
 constituting the modeled DTS fleet. To account for total DTS fishing
 mortality, we considered three categories of DTS fishing: (1) directed
 DTS fishing by DTS vessels (i.e., DTS vessels catch during DTS trips;
-82\% of DTS catch on average from 2011-2023), (2) non-directed DTS
+\upd{82}{76}\% of DTS catch on average from 2011-2023), (2) non-directed DTS
 fishing by DTS vessels (i.e., DTS vessels catch during non-DTS trips;
-8\% of DTS catch on average), and (3) DTS catch by non-DTS vessels (10\%
-of DTS catch on average). The majority of DTS species landings\chk{82\%, 8\% and 10\% shares only in the analysis repo; bring it here and update} are from
+\upd{8}{14}\% of DTS catch on average), and (3) DTS catch by non-DTS vessels (10\%
+of DTS catch on average). The majority of DTS species landings are from
 directed DTS fishing (\textbf{Figure S2}). Directed and non-directed DTS
 catches by DTS vessels were both modeled using explicit catch rates
 (i.e., catch rates at each node are determined by underlying fish
@@ -620,9 +620,9 @@ Ex-vessel prices for each species were calculated \upd{using CDFW landing
 receipts from 2011-2023}{using PacFIN fish tickets from 2011-2023}, adjusted for inflation to 2023 dollars using
 the \emph{priceR} package
 \href{https://www.zotero.org/google-docs/?HTRToW}{(Condylios et al.
-2024)}. For each species, we used the average landing price for the 245
-pre-merged dataset DTS vessels\chk{vessel count only in the analysis repo; bring it here and update} (\textbf{Table S4}). We used a fuel cost
-of \$1.29 per liter\chk{the westcoast model uses a fuel price per port (fuel\_price\_per\_port.csv); only in the analysis repo; bring it here and update} based on fuel price data obtained from the Fisheries
+2024)}. For each species, we used the average landing price for the \upd{245}{535}
+pre-merged dataset DTS vessels (\textbf{Table S4}). We used a fuel cost
+of \$1.29 per liter\chk{the westcoast model uses one price for all harbours: \$1.14 per liter after the 8.5\% tax, the mean EFIN quote over the model\textquotesingle s Washington, Oregon and California harbours (analysis repo); porting it needs the priceR package in renv} based on fuel price data obtained from the Fisheries
 Economics Data Program
 \href{https://www.zotero.org/google-docs/?28v8Sm}{(PSMFC, n.d.)}. We
 defined several other economic parameters, including variable costs,
@@ -700,8 +700,8 @@ calibration was performed by simulating the system over a validation
 period of 13 years (i.e., 2011-2023) and iteratively adjusting
 variable-specific correction factors to improve the ability of the model
 to reproduce observed metrics. Vessel fishing speed, steaming speed,
-storage capacity, and trip duration were calibrated by using the 70th
-percentile value from observed distributions.\chk{westcoast calibration: speed q0.9, storage q0.8, trip duration q0.5 and a trip-time cap at each vessel's q70; catch rates as quantiles of the observed trip catch rates instead of correction factors; no L50, M or go-fishing multipliers; only in the analysis repo; bring it here and update} Higher speeds, times, and
+storage capacity, and trip duration were calibrated by using the \upd{70th
+percentile value from observed distributions}{90th (fishing and steaming speed), 80th (storage capacity), and 50th (trip duration) percentiles of the observed distributions, with trip time capped at each vessel\textquotesingle s 70th percentile}.\chk{the next sentences no longer match the westcoast calibration: catch rates are quantiles of the observed trip catch rates (sablefish 0.95, Dover sole 0.8, longspine 0.99, shortspine 0.8) instead of correction factors, and there are no L50, M or go-fishing multipliers (tables/tbl-calibration\_settings.csv)} Higher speeds, times, and
 storage capacities, within the observed limits for each vessel, helped
 to balance times at sea with fishing effort, while still maintaining
 landing volumes consistent with the observed data. Following the
@@ -992,7 +992,7 @@ historical importance to the DTS fleet. From 2011-2023, only 2.1\% and
 0.3\% of statewide fishing revenues were associated with trips that
 fished within the Humboldt and Morro Bay lease areas, respectively. Over
 the same period, no individual port relied on trips fishing in the
-combined lease areas for more than 6.8\% (Eureka) of its revenues.\chk{2.1\%, 0.3\% and 6.8\% are California shares; only in the analysis repo; bring it here and update} The
+combined lease areas for more than 6.8\% (Eureka) of its revenues.\chk{2.1\%, 0.3\% and 6.8\% are California shares; not computed in either repo (the analysis repo\textquotesingle s fishing within the leases has catch by species only)} The
 low importance of these areas to the DTS fleet minimizes the economic
 impacts of the lease areas, increasing the potential for adaptive
 behavior and/or targeted mitigation strategies to fully offset negative
@@ -2014,9 +2014,9 @@ if ≥\upd{25}{10}\% of its trips were labeled as DTS trips, where a DTS trip wa
 defined as a trip where ≥50\% of the landings were DTS species. This
 threshold reflects substantial participation in the directed DTS fishery
 and captures approximately 90\% of all DTS landings (Figure S1B). Using
-this method, we identified 245 DTS vessels, 214 of which remained after
+this method, we identified \upd{245}{535} DTS vessels, \upd{214}{488} of which remained after
 the merging process and included DTS catch for merged trips. We defined
-the modeled DTS fleet as these 214 DTS vessels.\chk{vessel counts only in the analysis repo; bring it here and update}
+the modeled DTS fleet as these \upd{214}{488} DTS vessels.
 
 To fully account for DTS fishing mortality, we included the following
 three sources of DTS mortality: (1) directed DTS fishing by DTS vessels
@@ -2044,11 +2044,11 @@ Ultimately, we modeled three gear-based DTS métiers and two gear-based
 non-DTS métiers. The DTS métiers correspond to the three main gear types
 used to target DTS species: trawl, longline, and trap. A minor ``other''
 DTS gear category was grouped with the non-DTS métiers, as it accounted
-for only 51 trips and 0.03\% of total catch. The non-DTS métiers (i.e.,
+for only \upd{51}{707} trips and \upd{0.03}{0.02}\% of total catch. The non-DTS métiers (i.e.,
 those engaged in non-DTS directed fishing) included non-DTS trawl, which
-represents, on average, approximately 9\% of total DTS catch, while the
+represents, on average, approximately \upd{9}{15}\% of total DTS catch, while the
 remaining minor métiers were grouped into an ``other'' category, as they
-collectively account for less than 0.3\% of DTS catch.\chk{51 trips, 0.03\%, 9\% and 0.3\% only in the analysis repo; bring it here and update} Nearly all Dover
+collectively account for less than \upd{0.3}{0.4}\% of DTS catch. Nearly all Dover
 sole and longspine thornyhead catch by DTS vessels comes from the DTS
 trawl métier, while other métiers contribute substantially to shortspine
 thornyhead (longline) and sablefish (longline and trap) DTS catch
@@ -2084,7 +2084,7 @@ management or economic conditions. Specified vessel parameters include
 trip-related characteristics (e.g., spatially explicit fishing effort,
 catch rate, vessel range, trip duration) as well as vessel-specific
 attributes (e.g., length, tonnage, engine power, fuel capacity). In our
-study, trip characteristics for the 214 DTS vessels were derived\chk{vessel count only in the analysis repo; bring it here and update} from
+study, trip characteristics for the \upd{214}{488} DTS vessels were derived from
 the merged trip dataset.
 
 DISPLACE requires spatially explicit input maps of fishing effort to
@@ -2110,8 +2110,8 @@ Nielsen, Andersen \emph{et al.} 2010)}. Fish storage capacity was
 estimated using the vessel-specific distributions of trip-level total
 landings (\href{https://www.zotero.org/google-docs/?m9gxB6}{(Bastardie
 Francois, Nielsen, Andersen \emph{et al.} 2010)}. For each vessel, we
-used the 70th percentile fishing speed, cruising speed, storage values
-and average trip duration.\chk{westcoast quantiles: speed 0.9, storage 0.8, trip duration 0.5; only in the analysis repo; bring it here and update} Vessel range, representing how far a vessel
+used the \upd{70th percentile fishing speed, cruising speed, storage values
+and average trip duration}{90th percentile fishing and cruising speed, the 80th percentile storage value, and the median trip duration, with trip time capped at each vessel\textquotesingle s 70th percentile}. Vessel range, representing how far a vessel
 can travel from port, was defined as half of the maximum distance
 traveled across all trips for a given vessel, to account for round-trip
 travel. For each port-métier combination in which a vessel historically
@@ -2126,8 +2126,8 @@ Guard Port State Information Exchange
 NOAA Limited Entry dataset
 \href{https://www.zotero.org/google-docs/?gawWDd}{(NOAA Fisheries 2026)}
 by applying web-scraping techniques to vessels' unique identifiers. For
-vessels with missing tonnage and length values (89 and 38 of the 214 DTS
-vessels, respectively)\chk{counts and the registry model fits only in the analysis repo; bring it here and update}, we built two models to estimate the missing
+vessels with missing tonnage and length values (89 and 38 of the \upd{214}{488} DTS
+vessels, respectively)\chk{the 89 and 38 missing values and the registry model fits (R²) are not stored in either repo}, we built two models to estimate the missing
 values. The models were trained using vessels for which both registry
 information and trip-level specifications were available. A Generalized
 Additive Model (GAM) provided the best fit (R² = 0.827 for tonnage and
@@ -2326,7 +2326,7 @@ in \textbf{Figure S24} below.
 parametrization}\label{s6.-economic-parametrization}
 
 \ul{Fish prices}: We use prices from landing receipts for the pre-merge
-DTS vessel selection (245 vessels)\chk{vessel count only in the analysis repo; bring it here and update} to ensure they reflect actual values
+DTS vessel selection (\upd{245}{535} vessels) to ensure they reflect actual values
 rather than being affected by losses during the VMS-landing receipt
 merging process. Prices were adjusted for inflation to 2023 using the
 priceR package
@@ -2349,7 +2349,7 @@ Mioto, and Shalloway 2024)}. The inflation-adjusted average price was
 tax. The same dataset references a 8.5\% fuel tax applied in Eureka in
 2011. We use this value as our reference, since other tax information
 refers to periods prior to 2010. Applying this tax results in a final
-fuel cost of \$1.29 per liter, which we use to represent\chk{the westcoast model uses a fuel price per port; update this paragraph from the analysis repo} the
+fuel cost of \$1.29 per liter, which we use to represent\chk{\$1.14 per liter after tax, from EFIN quotes for Washington, Oregon and California (analysis repo); update this paragraph} the
 fuel-related cost in the model for both the validation period and
 projection.
 
@@ -2813,7 +2813,7 @@ an unpaired Student's t-test (α = 0.05). Outliers not shown.
 closure scenario and the no-exchange diagnostic scenario, in which fish
 cannot move into or out of the lease areas. Data are shown for
 simulation time step 70129 of 87673, corresponding to the latest point
-at which species spatial results are available from DISPLACE outputs.\chk{time steps only in the analysis repo; bring it here and update}
+at which species spatial results are available from DISPLACE outputs.\chk{this repo\textquotesingle s Fig S13 uses time step 70129; check the total number of time steps (87673)}
 
 \paperfig{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
 

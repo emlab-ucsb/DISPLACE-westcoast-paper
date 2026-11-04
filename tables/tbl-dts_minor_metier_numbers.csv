@@ -1,0 +1,5 @@
+metric,value,unit
+n_trips_dts_other,707,trips
+pct_total_catch_dts_other,0.01912022973743343,% of total catch
+pct_dts_catch_non_dts_trawl,14.998723859614326,% of DTS catch
+pct_dts_catch_other_non_dts_metiers,0.3851543857600469,% of DTS catch

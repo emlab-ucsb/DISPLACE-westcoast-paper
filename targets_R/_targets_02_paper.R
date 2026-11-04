@@ -1362,6 +1362,84 @@ list(
     format = "file"
   ),
 
+  ## Numbers quoted in the text ----
+  # From the PacFIN fish tickets (Nextcloud, see fish_tickets_file below):
+  # shares of DTS catch by type of fishing (Section 2.2), minor-metier numbers
+  # (S3) and the DTS share of groundfish revenue (abstract, introduction).
+  # Ported from the analysis repo's fisheries pipeline.
+  tar_target(
+    dts_vessel_selection_file,
+    data_processing_file("dts_vessel_selection_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    dts_other_metier_summary,
+    summarize_dts_other_metier(
+      readRDS(fish_tickets_file),
+      dts_event_threshold = dts_definition$event_threshold,
+      dts_vessel_threshold = dts_definition$vessel_threshold,
+      gear_classification_path = gear_classification_file
+    )
+  ),
+  tar_target(
+    dts_catch_numbers_tables,
+    {
+      x <- compute_dts_paragraph_numbers(
+        dts_other_metier_summary,
+        readRDS(dts_vessel_selection_file),
+        readRDS(fish_tickets_file)
+      )
+      save_tables(list(
+        "dts_catch_by_fishing_type" = x$main_text,
+        "dts_minor_metier_numbers" = x$supplement
+      ))
+    },
+    format = "file"
+  ),
+  tar_target(
+    groundfish_revenue_share_table,
+    save_tables(list(
+      "groundfish_revenue_shares" =
+        generate_groundfish_revenue_shares(readRDS(fish_tickets_file))$summary
+    )),
+    format = "file"
+  ),
+  # Vessels and trips at each step of the fleet selection, written by the
+  # analysis repo's fisheries pipeline into the DISPLACE inputs (Nextcloud)
+  tar_target(
+    model_selection_counts_file,
+    file.path(
+      displace_inputs_dir, "DISPLACE_raw_inputs", "westcoast_validation",
+      "FISHERIES", "model_selection_counts.csv"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    model_selection_counts_table,
+    save_tables(list(
+      "model_selection_counts" =
+        readr::read_csv(model_selection_counts_file, show_col_types = FALSE)
+    )),
+    format = "file"
+  ),
+  # Calibration settings of the runs (analysis repo inputs/run_parameters.csv,
+  # copied to data/model_settings): one row per run (validation, scenario,
+  # scenario_nodiff)
+  tar_target(
+    run_parameters_file,
+    file.path("data", "model_settings", "run_parameters.csv"),
+    format = "file"
+  ),
+  tar_target(
+    calibration_settings_table,
+    save_tables(list(
+      "calibration_settings" =
+        readr::read_csv(run_parameters_file, show_col_types = FALSE) |>
+          dplyr::select(-"notes")
+    )),
+    format = "file"
+  ),
+
   ## Stock prices: Table S4 ----
   # DISPLACE input Stock_prices_data.csv (analysis repo
   # inputs/project_base_inputs/POPULATIONS), copied to data/populations/prices

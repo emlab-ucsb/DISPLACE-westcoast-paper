@@ -1,0 +1,4 @@
+version,duration_q,storage_q,speed_q,outside_sdm,catch_rate_rows,trip_time_cap,cpueq_SAB,cpueq_MIP,cpueq_SJZ,cpueq_SJU,no_closure_diffusion
+validation,0.5,0.8,0.9,implicit,rows,q70,0.95,0.8,0.99,0.8,FALSE
+scenario,0.5,0.8,0.9,implicit,rows,q70,0.95,0.8,0.99,0.8,FALSE
+scenario_nodiff,0.5,0.8,0.9,implicit,rows,q70,0.95,0.8,0.99,0.8,TRUE

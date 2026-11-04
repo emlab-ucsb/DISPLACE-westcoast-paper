@@ -1,0 +1,6 @@
+step,vessels,trips,receipts,vessel_metier_ports,fishing_pings,fishing_hours
+DTS vessel selection (fish tickets),535,115570,NA,NA,NA,NA
+"final vessel selection (VMS match, DTS catch, a trip > 1 h of fishing)",488,NA,NA,NA,NA,NA
+"filtered (ports, species, DTS vessels)",490,90662,103479,2077,3167443,1926373.4
+modelled (a trip > 1 h of fishing),488,90655,103472,2070,3167428,1926367.9
+vessel table (vessel-metier-ports with fishing inside the graph area),488,90654,103471,2069,3167409,1926349.9

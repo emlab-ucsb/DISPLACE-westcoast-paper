@@ -1508,3 +1508,384 @@ generate_metier_selectivity_fleet_table <- function(selectivity_file) {
     Other = vapply(species, pick, character(1), gear = "non-trawl")
   )
 }
+
+# ---- Numbers quoted in the text, from the PacFIN fish tickets ---------------------
+# Ported 2026-11-04 from the analysis repo's fisheries pipeline
+# (r/functions_fisheries.R; targets dts_other_metier_summary,
+# dts_paragraph_numbers, groundfish_revenue_shares), unchanged:
+#  - summarize_dts_other_metier(), compute_dts_paragraph_numbers(): shares of
+#    DTS catch by directed / non-directed / non-DTS-vessel fishing (Section
+#    2.2) and the minor-metier numbers (S3);
+#  - generate_groundfish_revenue_shares(): revenue share of the DTS species in
+#    groundfish (abstract, introduction).
+
+summarize_dts_other_metier <- function(
+  raw_tix_data_2011_2023,
+  dts_event_threshold = 0.5,
+  dts_vessel_threshold = 0.25,
+  gear_classification_path = "data/lookups/pacfin_gears_classification.csv"
+) {
+  # Collapse "NOM." (nominal) species variants into their canonical species
+  # (e.g. "NOM. DOVER SOLE" -> "DOVER SOLE"), matching generate_selection_oi so
+  # the same SpeciesName treatment is applied upstream and here.
+  raw_tix_data_2011_2023 <- raw_tix_data_2011_2023 %>%
+    mutate(
+      SpeciesName = sub(
+        "^\\s*NOM\\.\\s*",
+        "",
+        SpeciesName,
+        ignore.case = TRUE
+      )
+    )
+
+  # Identify DTS vessels
+  vessels_oi <- raw_tix_data_2011_2023 %>%
+    group_by(LandingReceiptNum, VesselID) %>%
+    mutate(total_lbs = sum(Pounds, na.rm = TRUE)) %>%
+    ungroup() %>%
+    mutate(
+      dts = grepl("sablefish|dover|thornyhead", SpeciesName, ignore.case = TRUE)
+    ) %>%
+    group_by(LandingReceiptNum, VesselID, dts, total_lbs) %>%
+    summarise(lbs = sum(Pounds, na.rm = TRUE), .groups = "drop") %>%
+    group_by(LandingReceiptNum, VesselID, dts) %>%
+    mutate(pct = lbs / total_lbs) %>%
+    ungroup() %>%
+    filter(dts == TRUE) %>%
+    mutate(dts_event = pct >= dts_event_threshold) %>%
+    dplyr::select(LandingReceiptNum, VesselID, dts_event) %>%
+    right_join(
+      raw_tix_data_2011_2023,
+      by = c("LandingReceiptNum", "VesselID")
+    ) %>%
+    mutate(dts_trip_yn = ifelse(is.na(dts_event), FALSE, dts_event)) %>%
+    group_by(VesselID, dts_trip_yn) %>%
+    summarise(nb_trips = n_distinct(LandingReceiptNum), .groups = "drop") %>%
+    group_by(VesselID) %>%
+    mutate(
+      total_trips = sum(nb_trips, na.rm = TRUE),
+      pct = nb_trips / total_trips,
+      pct_dts = sum(pct * (dts_trip_yn == TRUE))
+    ) %>%
+    ungroup() %>%
+    filter(pct_dts > dts_vessel_threshold) %>%
+    distinct(VesselID) %>%
+    pull()
+
+  # Handle repeated receipt IDs
+  repeat_receipts <- raw_tix_data_2011_2023 %>%
+    dplyr::select(LandingReceiptNum, VesselID, LandingDate) %>%
+    distinct() %>%
+    count(LandingReceiptNum, name = "n_vessels") %>%
+    filter(n_vessels > 1) |>
+    pull(LandingReceiptNum)
+
+  data_dts_gear <- raw_tix_data_2011_2023 |>
+    mutate(
+      newdate_clean = gsub("[^0-9]", "", LandingDate),
+      LandingReceiptNum = ifelse(
+        LandingReceiptNum %in% repeat_receipts,
+        paste0(LandingReceiptNum, "_", newdate_clean),
+        LandingReceiptNum
+      )
+    ) %>%
+    dplyr::select(-newdate_clean) |>
+    ungroup() |>
+    group_by(LandingReceiptNum, VesselID) |>
+    mutate(total_lbs = sum(Pounds, na.rm = TRUE)) |>
+    ungroup() |>
+    mutate(
+      dts = grepl("sablefish|dover|thornyhead", SpeciesName, ignore.case = TRUE)
+    ) |>
+    group_by(LandingReceiptNum, VesselID, dts, total_lbs) |>
+    summarise(lbs = sum(Pounds, na.rm = TRUE), .groups = "drop") |>
+    group_by(LandingReceiptNum, VesselID, dts) |>
+    mutate(pct = lbs / total_lbs) |>
+    ungroup() |>
+    filter(dts == TRUE) |>
+    mutate(dts_event = pct >= dts_event_threshold) |>
+    dplyr::select(LandingReceiptNum, VesselID, dts_event) |>
+    right_join(
+      raw_tix_data_2011_2023,
+      by = c("LandingReceiptNum", "VesselID")
+    ) |>
+    mutate(dts_trip = ifelse(is.na(dts_event), FALSE, dts_event)) |>
+    filter(VesselID %in% vessels_oi) |>
+    dplyr::select(-dts_event)
+
+  # Resolve gear per receipt
+  data_dts_gear_resolved <- data_dts_gear |>
+    group_by(LandingReceiptNum) |>
+    add_count(GearName, name = "gear_count") |>
+    mutate(
+      n_gears = n_distinct(GearName),
+      resolved_gear = case_when(
+        n_gears == 1 ~ GearName[1],
+        PrimaryGearName[1] %in% GearName ~ PrimaryGearName[1],
+        TRUE ~ GearName[which.max(gear_count)]
+      )
+    ) |>
+    ungroup()
+
+  # Classify gear with the same criteria as the rest of the pipeline
+  # (generate_selection_oi): a lookup from data/lookups/pacfin_gears_classification.csv
+  # mapping each gear name to DTS-trawl / DTS-line / DTS-trap / Non-DTS. The
+  # previous hardcoded gear-name vectors matched almost none of the actual
+  # GearName strings (e.g. "TRAWL, FOOTROPE ...", "LONG LINE, SET", "FISH POT",
+  # "bottom trawl - roller gear"), so most trawl/line/trap fell through to
+  # dts_other, inflating it ~60x. "longline" metier names are retained here so
+  # downstream consumers (compute_dts_paragraph_numbers) keep working.
+  gear_classification <- suppressMessages(readr::read_csv(gear_classification_path))
+  gear_class_lookup <- setNames(
+    gear_classification$class,
+    gear_classification$GEAR_NAMES
+  )
+
+  data_dts_metier <- data_dts_gear_resolved |>
+    mutate(
+      gear_class = gear_class_lookup[resolved_gear],
+      metier = case_when(
+        dts_trip == TRUE & gear_class == "DTS-trawl" ~ "dts_trawl",
+        dts_trip == TRUE & gear_class == "DTS-line" ~ "dts_longline",
+        dts_trip == TRUE & gear_class == "DTS-trap" ~ "dts_trap",
+        dts_trip == TRUE ~ "dts_other",
+        dts_trip == FALSE & gear_class == "DTS-trawl" ~ "non_dts_trawl",
+        dts_trip == FALSE & gear_class == "DTS-line" ~ "non_dts_longline",
+        dts_trip == FALSE & gear_class == "DTS-trap" ~ "non_dts_trap",
+        dts_trip == FALSE ~ "non_dts_other",
+        TRUE ~ "non_dts_other"
+      )
+    ) |>
+    dplyr::select(-gear_class)
+
+  # Number of trips classified as dts_other
+  n_trips_dts_other <- data_dts_metier |>
+    filter(metier == "dts_other") |>
+    distinct(LandingReceiptNum) |>
+    nrow()
+
+  # Percent catch by metier
+  pct_catch_by_metier <- data_dts_metier |>
+    group_by(metier) |>
+    summarize(total_lbs = sum(Pounds, na.rm = TRUE)) |>
+    ungroup() |>
+    mutate(pct = total_lbs / sum(total_lbs) * 100)
+
+  # Total catch (absolute and relative) of DTS vs non-DTS species
+  catch_dts_vs_non_dts <- data_dts_metier |>
+    mutate(
+      dts_species = grepl(
+        "sablefish|dover|thornyhead",
+        SpeciesName,
+        ignore.case = TRUE
+      )
+    ) |>
+    filter(dts_species == TRUE) |>
+    group_by(metier) |>
+    summarize(total_lbs = sum(Pounds, na.rm = TRUE)) |>
+    ungroup() |>
+    mutate(pct = total_lbs / sum(total_lbs) * 100)
+
+  return(list(
+    n_trips_dts_other = n_trips_dts_other,
+    pct_catch_by_metier = pct_catch_by_metier,
+    catch_dts_vs_non_dts = catch_dts_vs_non_dts
+  ))
+}
+
+compute_dts_paragraph_numbers <- function(
+  dts_other_metier_summary,
+  selection_oi_from_tix_2011_2023,
+  raw_tix_data_2011_2023
+) {
+  # Collapse "NOM." (nominal) species variants into their canonical species
+  # (e.g. "NOM. DOVER SOLE" -> "DOVER SOLE"), matching generate_selection_oi so
+  # the same SpeciesName treatment is applied upstream and here.
+  raw_tix_data_2011_2023 <- raw_tix_data_2011_2023 %>%
+    mutate(
+      SpeciesName = sub(
+        "^\\s*NOM\\.\\s*",
+        "",
+        SpeciesName,
+        ignore.case = TRUE
+      )
+    )
+
+  # DTS species: match any SpeciesName containing one of these keywords
+  # (case-insensitive). Same treatment as generate_selection_oi so all
+  # main_text categories partition the same set of DTS-species pounds. The
+  # previous exact-string match against capitalized literals matched none of
+  # the uppercase SpeciesName values (e.g. "DOVER SOLE", "NOM. DOVER SOLE"),
+  # which is why this category returned 0.
+  dts_species_keywords <- c("sablefish", "dover", "thornyhead")
+  dts_species_pattern <- paste(dts_species_keywords, collapse = "|")
+  is_dts_species <- function(x) {
+    grepl(dts_species_pattern, x, ignore.case = TRUE)
+  }
+
+  s <- dts_other_metier_summary
+  cm <- s$catch_dts_vs_non_dts
+  pm <- s$pct_catch_by_metier
+
+  lbs_directed <- sum(cm$total_lbs[grepl("^dts_", cm$metier)])
+  lbs_non_directed <- sum(cm$total_lbs[grepl("^non_dts_", cm$metier)])
+
+  # selection_oi_from_tix_2011_2023$vessels_oi is built (in generate_selection_oi)
+  # by pulling VesselNum, so the non-DTS-vessel test must compare against
+  # VesselNum here too. Comparing against VesselID matched nothing, so this
+  # category previously captured the entire dataset's DTS catch.
+  lbs_non_dts_vsl <- raw_tix_data_2011_2023 |>
+    dplyr::filter(
+      !VesselNum %in% selection_oi_from_tix_2011_2023$vessels_oi,
+      is_dts_species(SpeciesName)
+    ) |>
+    dplyr::summarise(lbs = sum(Pounds, na.rm = TRUE)) |>
+    dplyr::pull(lbs)
+
+  total_lbs <- lbs_directed + lbs_non_directed + lbs_non_dts_vsl
+
+  main_text_table <- tibble::tibble(
+    category = c(
+      "Directed DTS fishing by DTS vessels",
+      "Non-directed DTS fishing by DTS vessels",
+      "DTS catch by non-DTS vessels"
+    ),
+    total_lbs = c(lbs_directed, lbs_non_directed, lbs_non_dts_vsl),
+    pct_of_dts_catch = 100 * total_lbs / total_lbs |> sum()
+  )
+
+  supp_table <- tibble::tibble(
+    metric = c(
+      "n_trips_dts_other",
+      "pct_total_catch_dts_other",
+      "pct_dts_catch_non_dts_trawl",
+      "pct_dts_catch_other_non_dts_metiers"
+    ),
+    value = c(
+      s$n_trips_dts_other,
+      pm |> dplyr::filter(metier == "dts_other") |> dplyr::pull(pct),
+      cm |> dplyr::filter(metier == "non_dts_trawl") |> dplyr::pull(pct),
+      cm |>
+        dplyr::filter(
+          metier %in%
+            c(
+              "non_dts_longline",
+              "non_dts_trap",
+              "non_dts_other"
+            )
+        ) |>
+        dplyr::summarise(pct = sum(pct)) |>
+        dplyr::pull(pct)
+    ),
+    unit = c("trips", "% of total catch", "% of DTS catch", "% of DTS catch")
+  )
+
+  list(
+    main_text = main_text_table,
+    supplement = supp_table
+  )
+}
+
+generate_groundfish_revenue_shares <- function(
+  raw_tix_data_2011_2023,
+  groundfish_species = c(
+    # --- Original list from DISPLACE-california-paper (Wang et al. 2024,
+    #     available in CDFW_process4match.R), kept verbatim ---
+    "leopard shark",
+    "sanddabs",
+    "flounder starry",
+    "flounder unspecified",
+    "turbot",
+    "sole bigmouth",
+    "sole rock",
+    "sole fantail",
+    "sole sand",
+    "sole english",
+    "sole butter",
+    "sole tongue",
+    "halibut california",
+    "cabezon",
+    "scorpionfish",
+    "staghorn sculpin",
+    "yellowchin sculpin",
+    "lingcod",
+    "sole petrale",
+    "halibut pacific",
+    "north pacific hake",
+    "flounder arrowtooth",
+    "rockfish",
+    "sablefish",
+    "spiny dogfish",
+    "sole dover",
+    "sole rex",
+    "thornyhead",
+    # --- Added for this dataset's PacFIN SpeciesName values (entries above
+    #     missed them due to naming differences; nothing removed) ---
+    # data has singular "PACIFIC/LONGFIN/SPECKLED SANDDAB" (above "sanddabs"
+    # only matched the plural "UNSP. SANDDABS"):
+    "sanddab",
+    # data labels Pacific hake as "PACIFIC WHITING" (above "north pacific hake"
+    # matched nothing):
+    "pacific whiting"
+  ), # Groundfish list based on Wang et al. (2024) (available in CDFW_process4match.R)
+  focal_species = c("sablefish", "sole dover", "thornyhead")
+) {
+  make_pattern <- function(entries) {
+    parts <- vapply(
+      strsplit(entries, "\\s+"),
+      function(words) {
+        paste0("(?:", paste0("(?=.*", words, ")", collapse = ""), ".+)")
+      },
+      character(1)
+    )
+    paste(parts, collapse = "|")
+  }
+
+  pattern_all <- make_pattern(groundfish_species)
+  pattern_focal <- make_pattern(focal_species)
+
+  # Match the patterns on the distinct species names only, then select rows by
+  # name. UPDATED 2026-09-30: the regex ran on every ticket row (~3 min).
+  species_names <- dplyr::distinct(raw_tix_data_2011_2023, SpeciesName)
+  groundfish_names <- species_names$SpeciesName[grepl(
+    pattern_all,
+    species_names$SpeciesName,
+    ignore.case = TRUE,
+    perl = TRUE
+  )]
+  focal_names <- species_names$SpeciesName[grepl(
+    pattern_focal,
+    species_names$SpeciesName,
+    ignore.case = TRUE,
+    perl = TRUE
+  )]
+
+  matched_groundfish_species <- species_names |>
+    dplyr::filter(SpeciesName %in% groundfish_names) |>
+    dplyr::arrange(SpeciesName)
+
+  matched_focal_species <- species_names |>
+    dplyr::filter(SpeciesName %in% focal_names) |>
+    dplyr::arrange(SpeciesName)
+
+  summary <- raw_tix_data_2011_2023 |>
+    dplyr::summarise(
+      total_rev = sum(TotalPrice, na.rm = TRUE),
+      groundfish_rev = sum(
+        TotalPrice[SpeciesName %in% groundfish_names],
+        na.rm = TRUE
+      ),
+      focal_rev = sum(
+        TotalPrice[SpeciesName %in% focal_names],
+        na.rm = TRUE
+      ),
+      pct_of_total = 100 * focal_rev / total_rev,
+      pct_of_groundfish = 100 * focal_rev / groundfish_rev
+    )
+
+  list(
+    matched_groundfish_species = matched_groundfish_species,
+    matched_focal_species = matched_focal_species,
+    summary = summary
+  )
+}

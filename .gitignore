@@ -65,6 +65,7 @@ data/*
 !data/populations/
 !data/lookups/
 !data/BIA_II_WC/
+!data/model_settings/
 *.zip
 
 # Link to this machine's copy of the Nextcloud DISPLACE_owf_westcoast folder
