@@ -96,6 +96,13 @@ displace_processed_outputs_dir <- file.path(
 # The DISPLACE inputs of every application (DISPLACE_raw_inputs/<app>/,
 # DISPLACE_processed_inputs/DISPLACE_input_<app>/)
 displace_inputs_dir <- file.path(dirname(nextcloud_data_dir), "displace_inputs")
+# The large intermediate objects of pipeline 02 (effort grids, metier-level
+# loglike tables, ...), saved as .rds by the targets that build them and read
+# by the targets that use them, as the analysis repo does with its processed
+# outputs: the targets store keeps only their paths, not the objects.
+paper_processed_outputs_dir <- file.path(
+  displace_processed_outputs_dir, "paper_processed_outputs"
+)
 
 # The machine and how pipeline 02 runs on it (workers, SLURM): r/machine.R
 source(file.path("r", "machine.R"), local = TRUE)
