@@ -1,0 +1,7 @@
+metier,primary_species,gear
+DTS trawl,DTS trip,"Any trawl gear (trawl, footrope greater than 8 inches in diameter, trawl, footrope less than 8 inches in diameter, selective flatfish trawl, small footrope, groundfish(otter) trawl, danish/scottish seine (trawl), beam trawl, midwater trawl, bottom trawl - roller gear, bottom trawl - mud(sole) gear, selective flatfish trawl, roller trawl, groundfish trawl, small footrope (< 8 in.), groundfish trawl, otter trawl, trawl net, pair trawl)"
+DTS longline,DTS trip,"Any longline gear (pelagic deep-set longline, longline, hook and line, long line, set, vertical hook and line/portuguese longline, pelagic shallow-set longline, set line/long line)"
+DTS trap,DTS trip,"Any trap gear (fish trap, fish pot, bottomfish pot, traps, seattle type (sablefish))"
+DTS other,DTS trip,Any other DTS gear
+Non-DTS trawl,Non-DTS trip,"Any other trawl gear (single rigged shrimp trawl, shrimp trawl (dr), gulf shrimp trawl, shrimp trawl (sr), double rigged shrimp trawl, balloon trawl, paranzella)"
+Non-DTS other,Non-DTS trip,Any other non-DTS gear

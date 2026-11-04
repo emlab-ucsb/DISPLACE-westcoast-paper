@@ -2642,7 +2642,8 @@ generate_scenario_diff_maps <- function(
   # Frame tight to the plotted cells on the west, with the eastern edge at the
   # states' inland extent (the coast-hugging data sit toward the left), and
   # headroom at the top for the northernmost port label (Bellingham Bay)
-  data_bbox <- sf::st_bbox(diff_sf_q)
+  # (the cells are in the grid's CRS; the map is drawn in WGS84)
+  data_bbox <- sf::st_bbox(sf::st_transform(diff_sf_q, 4326))
   state_bbox <- sf::st_bbox(states_sf)
   x_margin <- 0.3
   y_margin <- 0.2
@@ -8477,7 +8478,9 @@ generate_abundance_change_comparison <- function(
 
   make_panel <- function(comp_name) {
     d <- diffs_long |> dplyr::filter(comparison == comp_name)
-    col <- comp_colors[comp_name]
+    # unname: a named colour would rename the manual scale's values below
+    # ("Total.<comparison>"), which then match no bar
+    col <- unname(comp_colors[comp_name])
 
     ggplot2::ggplot(
       d,

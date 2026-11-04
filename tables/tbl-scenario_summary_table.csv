@@ -1,0 +1,12 @@
+metric,mean_baseline,mean_closure,percent_diff_pm,method
+Fishing Effort (h),"1,384,933 ± 7,594","1,385,657 ± 6,463",+0.05±0.7%,Welch's unpaired two-sample t-test
+Steaming Effort (h),"729,937 ± 1,123","729,805 ± 872",-0.02±0.2%,Welch's unpaired two-sample t-test
+Total Time at Sea (h),"2,114,869 ± 7,632","2,115,462 ± 6,545",+0.03±0.5%,Welch's unpaired two-sample t-test
+Distance Traveled (km),"11,847,371 ± 18,142","11,843,692 ± 13,371",-0.03±0.2%,Welch's unpaired two-sample t-test
+Total Catch (mt),"327,754 ± 1,056","326,944 ± 1,166",-0.25±0.5%,Welch's unpaired two-sample t-test
+Catch of DTS species (mt),"122,346 ± 1,172","120,763 ± 1,240",-1.29±1.4%,Welch's unpaired two-sample t-test
+Catch of non-DTS species (mt),"205,409 ± 588","206,180 ± 529",+0.38±0.4%,Welch's unpaired two-sample t-test
+Total Revenue (USD),"1,150,074,089 ± 8,631,956","1,149,056,941 ± 8,952,090",-0.09±1.1%,Welch's unpaired two-sample t-test
+Revenue from DTS species (USD),"483,633,378 ± 9,395,465","480,112,524 ± 9,399,413",-0.73±2.7%,Welch's unpaired two-sample t-test
+Revenue from non-DTS species (USD),"666,440,711 ± 1,908,068","668,944,417 ± 1,714,916",+0.38±0.4%,Welch's unpaired two-sample t-test
+Net Profit (USD),"-353,926,628 ± 3,529,586","-353,805,800 ± 3,638,568",+0.03±1.4%,Welch's unpaired two-sample t-test
