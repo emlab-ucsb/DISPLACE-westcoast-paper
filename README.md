@@ -39,7 +39,8 @@ in git):
 |---|---|
 | `data/lease_areas/` | 2024 California lease areas; lease-area versions (2016-Trident, 2018, 2021-Final) |
 | `data/boundaries/NE_10m_Land/` | Natural Earth land (clips the distance rings of the gradient analysis) |
-| `data/populations/stock_assessment_parameters/` | Stock-assessment SSB series and female shares |
+| `data/populations/stock_assessment_parameters/` | Stock-assessment parameters: SSB series and female shares, growth, natural mortality, length-weight, maturity, selectivity, numbers at length, stock-recruit |
+| `data/populations/prices/` | Ex-vessel price of each stock used in the simulations (DISPLACE input `Stock_prices_data.csv`) |
 | `data/lookups/` | PacFIN gear classification |
 | `data/BIA_II_WC/` | NOAA Biologically Important Areas, West Coast (BIA II) |
 
@@ -49,7 +50,7 @@ the `shared` link; confidential data never enter git):
 | Nextcloud folder | Contents | Produced by |
 |---|---|---|
 | `displace_processed_outputs/<app>/<scenario>/` | DISPLACE outputs (loglike, vmslike, popstats, popnodes) of the validation run (2011-2023) and the scenario runs (2025-2034: baseline, closure, no-closure-diffusion closure), 50 replicates each, with manifests | analysis repo, model-outputs pipeline |
-| `data/processed/data_processing/` | Rule-of-3 block mask, graph extent, harbours, port grouping, fishing within leases, filtered VMS pings and fish tickets, fishing time by OCS block | analysis repo, data-processing pipeline |
+| `data/processed/data_processing/` | Rule-of-3 block mask, graph extent, harbours, port grouping, fishing within leases, filtered VMS pings and fish tickets, full PacFIN fish tickets (DTS fleet figures), fishing time by OCS block | analysis repo, data-processing pipeline |
 | `data/raw/boem_ocs_block_grid/` | BOEM OCS block grid | — |
 | `displace_inputs/` | DISPLACE inputs of the applications: graph, harbour and metier names, starting abundances, habitat layers | analysis repo |
 | `displace_processed_outputs/paper_processed_outputs/` | Large intermediate objects of this pipeline (effort grids, metier-level loglike tables, BIA trap effort) | this pipeline |
@@ -57,6 +58,10 @@ the `shared` link; confidential data never enter git):
 The targets store keeps only file paths and small objects: figure and table
 targets write their PNG or CSV and return the path, and large intermediates are
 saved as `.rds` in `paper_processed_outputs/`.
+
+One figure is not made here: `figures/figS6-movement_ratios_check_1980_2010.png`
+(the check of the diffusion parameters) is copied from the analysis repo, where
+a standalone script makes it (`r/diffussion_params_scripts/calculate_diffusion_params.R`).
 
 ## Setup
 

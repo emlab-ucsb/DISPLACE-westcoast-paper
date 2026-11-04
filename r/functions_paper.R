@@ -83,7 +83,9 @@ export_tables_to_csv <- function(
     tbl <- named_tables[[i]]
     tbl <- tbl |>
       dplyr::mutate(dplyr::across(where(is.factor), as.character))
-    path <- file.path(out_dir, paste0("tbl-", nm, ".csv"))
+    # Manuscript tables are named by their number (tbl1-..., tblS1-...)
+    file_nm <- if (grepl("^tbl", nm)) nm else paste0("tbl-", nm)
+    path <- file.path(out_dir, paste0(file_nm, ".csv"))
     readr::write_csv(tbl, path)
     paths[i] <- path
   }
@@ -1805,12 +1807,17 @@ generate_validation_fe_differences_map <- function(
   state_bbox <- sf::st_bbox(ca_sf)
   x_margin <- 0.3
   y_margin <- 0.2
+  # Frame shifted east by x_shift degrees (same width): drops the empty
+  # offshore strip on the left, so the map sits further left and the
+  # distribution inset (top right) does not cover the Washington and Oregon
+  # port labels
+  x_shift <- 2
   states_bbox <- list(
-    xmin = as.numeric(data_bbox[["xmin"]]) - x_margin,
+    xmin = as.numeric(data_bbox[["xmin"]]) - x_margin + x_shift,
     xmax = min(
       as.numeric(data_bbox[["xmax"]]) + x_margin,
       as.numeric(state_bbox[["xmax"]])
-    ),
+    ) + x_shift,
     ymin = as.numeric(data_bbox[["ymin"]]) - y_margin,
     ymax = as.numeric(data_bbox[["ymax"]]) + y_margin
   )
@@ -1846,6 +1853,29 @@ generate_validation_fe_differences_map <- function(
       fill = "white",
       color = "blue",
       alpha = 0.1
+    ) +
+    # Ports, labelled as in the scenario difference map (S9)
+    ggplot2::geom_sf(data = ports_sf, color = "black", size = 0.9) +
+    ggrepel::geom_text_repel(
+      data = ports_sf,
+      ggplot2::aes(
+        label = stringr::str_to_title(gsub("_", " ", port_name)),
+        geometry = geometry
+      ),
+      stat = "sf_coordinates",
+      nudge_x = 0.2,
+      nudge_y = ifelse(ports_sf$port_name == "CRESCENT_CITY", -0.1, 0.1),
+      direction = "y",
+      hjust = 0,
+      segment.color = NA,
+      box.padding = 0.2,
+      point.padding = 0.05,
+      force = 1,
+      force_pull = 5,
+      max.iter = 10000,
+      size = 2.4,
+      bg.color = scales::alpha("white", 0.6),
+      bg.r = 0.1
     ) +
     ggplot2::scale_fill_gradient2(
       low = "black",
@@ -3116,7 +3146,8 @@ generate_scenario_diff_maps <- function(
         barheight = grid::unit(0.8, "lines"),
         title.theme = ggplot2::element_text(
           size = 11,
-          margin = ggplot2::margin(r = 10)
+          # room between the title and the bar's "Q1" label
+          margin = ggplot2::margin(r = 30)
         ),
         label.theme = ggplot2::element_text(size = 10),
         frame.colour = "black",
@@ -3332,10 +3363,15 @@ generate_detail_spatial_diff_with_gradient <- function(
   )
 }
 
+# gradient_fe_plots: the main response curve, drawn with its confidence band
+# and significance line types (main_label, black). gradient_fe_plots_ref:
+# optional curve overlaid in red (ref_label); only its data is used.
 generate_detail_spatial_diff_with_gradient_humboldt <- function(
   scenario_diff_maps,
   gradient_fe_plots,
-  gradient_fe_plots_ref = NULL
+  gradient_fe_plots_ref = NULL,
+  main_label = "Closure with exchange",
+  ref_label = "Closure with no-exchange"
 ) {
   left_col <- scenario_diff_maps$humboldt_spatial_diff_figure
 
@@ -3387,23 +3423,59 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
       )
   }
 
-  base_humboldt <- restyle_panel_b(gradient_fe_plots$response_humboldt) +
+  # The main curve may come as data only (a saved intermediate: a saved
+  # ggplot would carry the environment it was built in). Rebuild it then as
+  # generate_gradient_fe_plots() draws it.
+  main_response <- gradient_fe_plots$response_humboldt
+  if (!ggplot2::is_ggplot(main_response)) {
+    main_df <- main_response$data
+    y_max <- ceiling(max(
+      exp(main_df$.diff + 1.96 * main_df$.se) / exp(main_df$.baseline)
+    ))
+    main_response <- ggplot2::ggplot(
+      data = main_df,
+      ggplot2::aes(x = distance, y = exp(.diff) / exp(.baseline))
+    ) +
+      ggplot2::geom_line(
+        linewidth = 0.8,
+        ggplot2::aes(linetype = .significant, group = segment_id)
+      ) +
+      ggplot2::geom_ribbon(
+        ggplot2::aes(
+          ymin = exp(.diff - 1.96 * .se) / exp(.baseline),
+          ymax = exp(.diff + 1.96 * .se) / exp(.baseline)
+        ),
+        alpha = 0.2
+      ) +
+      ggplot2::geom_hline(yintercept = 1, alpha = 0.5) +
+      ggplot2::theme_bw() +
+      ggplot2::scale_linetype_manual(
+        values = c("Significant" = "solid", "Non-significant" = "dotted"),
+        name = ""
+      ) +
+      ggplot2::scale_y_continuous(breaks = seq(-2, y_max, 1), expand = c(0, 0)) +
+      ggplot2::coord_cartesian(ylim = c(-.2, y_max)) +
+      ggplot2::labs(
+        x = "Distance (km)",
+        y = "Fishing effort (proportion of reference level)"
+      ) +
+      ggplot2::theme(legend.position = "none")
+  }
+
+  base_humboldt <- restyle_panel_b(main_response) +
     ggplot2::labs(title = NULL)
 
-  scenario_colours <- c(
-    "Closure with no-exchange" = "black",
-    "Closure with exchange" = "red"
-  )
+  scenario_colours <- stats::setNames(c("black", "red"), c(main_label, ref_label))
 
   if (!is.null(ref_df)) {
     nodiff_df <- gradient_fe_plots$response_humboldt$data |>
       dplyr::arrange(distance) |>
       dplyr::mutate(
         .nodiff_y = exp(.diff) / exp(.baseline),
-        .scenario = "Closure with no-exchange"
+        .scenario = main_label
       )
     ref_df <- ref_df |>
-      dplyr::mutate(.scenario = "Closure with exchange")
+      dplyr::mutate(.scenario = ref_label)
 
     base_humboldt$layers <- c(
       list(
@@ -3452,7 +3524,7 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
       ggplot2::scale_colour_manual(
         values = scenario_colours,
         name = "Scenario",
-        breaks = c("Closure with no-exchange", "Closure with exchange"),
+        breaks = c(main_label, ref_label),
         guide = ggplot2::guide_legend(
           override.aes = list(
             alpha = 1,
@@ -3467,6 +3539,8 @@ generate_detail_spatial_diff_with_gradient_humboldt <- function(
         legend.box = "vertical",
         legend.box.spacing = grid::unit(2, "pt"),
         legend.spacing.y = grid::unit(0, "pt"),
+        # space between the two scenario entries, which touched
+        legend.key.spacing.x = grid::unit(12, "pt"),
         legend.margin = ggplot2::margin(0, 0, 0, 0)
       )
   } else {
@@ -6104,7 +6178,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
   palette = list(
     positive = list(color = "#bb4949", alpha = 0.45),
     negative = list(color = "#2166AC", alpha = 0.20)
-  )
+  ),
+  y_label = "Change (closure vs baseline)"
 ) {
   stopifnot(profit_units %in% c("percent", "absolute", "both"))
   test_method <- match.arg(test_method, c("auto", "ttest", "permutation"))
@@ -6986,7 +7061,16 @@ generate_change_report_table_disaggregated_boxplot <- function(
     "OCEANSIDE"
   )
   state_order_ns <- c("WA", "OR", "CA")
-  if (grouping_by == "harbour") {
+  # Fixed metier order, so every metier figure lists them the same way
+  metier_order <- c(
+    "dts_trawl", "non_dts_trawl", "non_dts_other", "dts_trap", "dts_line"
+  )
+  if (grouping_by == "metier") {
+    all_metiers <- unique(as.character(pct_change_sims[[grouping_by]]))
+    sorted_levels <- metier_order[metier_order %in% all_metiers]
+    remaining <- setdiff(all_metiers, sorted_levels)
+    if (length(remaining) > 0) sorted_levels <- c(sorted_levels, remaining)
+  } else if (grouping_by == "harbour") {
     all_harbours <- unique(as.character(pct_change_sims[[grouping_by]]))
     sorted_levels <- port_order_ns[port_order_ns %in% all_harbours]
     remaining <- setdiff(all_harbours, sorted_levels)
@@ -7144,7 +7228,10 @@ generate_change_report_table_disaggregated_boxplot <- function(
       "bold",
       "plain"
     )
-    ggplot2::element_text(angle = 45, hjust = 1, size = 12, face = x_face)
+    # 21 ports: vertical and smaller, so the names don't overlap
+    ggplot2::element_text(
+      angle = 90, hjust = 1, vjust = 0.5, size = 9, face = x_face
+    )
   } else {
     ggplot2::element_text(angle = 45, hjust = 1, size = 12)
   }
@@ -7223,7 +7310,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
     ggplot2::scale_x_discrete(labels = box_x_labels) +
     ggplot2::labs(
       x = x_label,
-      y = "Change (closure vs baseline)"
+      y = y_label
     ) +
     ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 2) +
     ggplot2::theme_minimal() +
@@ -8106,6 +8193,11 @@ generate_scenario_summary_slope_plot <- function(
       axis.ticks.length.x = grid::unit(0, "pt"),
       axis.title.x = ggplot2::element_text(size = 12, face = "bold"),
       legend.position = "top",
+      # Scenario and change-direction legends on two rows: on one row they
+      # ran past the right edge
+      legend.box = "vertical",
+      legend.box.just = "center",
+      legend.spacing.y = grid::unit(2, "pt"),
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 9),
       plot.margin = ggplot2::margin(4, 8, 4, 4)
@@ -9023,11 +9115,13 @@ generate_lease_area_adjustments_figure <- function(
   morro_top <- hum_bottom - v_gap
   morro_bottom <- morro_top - inset_h
 
+  # Bottom-left, in the open ocean: at the top it covered the Bellingham Bay
+  # label
   legend_h <- 0.2
-  legend_right <- hum_left + 0.07
-  legend_left <- legend_right - legend_w
-  legend_top <- hum_top + 0.03
-  legend_bottom <- legend_top - legend_h
+  legend_left <- 0.02
+  legend_right <- legend_left + legend_w
+  legend_bottom <- 0.03
+  legend_top <- legend_bottom + legend_h
 
   g_main +
     patchwork::inset_element(

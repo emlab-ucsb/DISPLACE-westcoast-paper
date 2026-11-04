@@ -17,6 +17,7 @@ Sys.setenv(TAR_PROJECT = "02_paper")
 tar_source("r/functions_paper.R")
 tar_source("r/config.R")
 tar_source("r/functions_observed.R")
+tar_source("r/functions_supplement.R")
 
 tar_option_set(
   # Attached in each worker, as r/config.R attaches them here: the functions
@@ -72,7 +73,9 @@ save_figure <- function(plot, file, w, h, out_dir = "figures") {
   export_plots(list(list(file = file, plot = plot, w = w, h = h)), out_dir = out_dir)
   file.path(out_dir, file)
 }
-# Writes each table to <out_dir>/tbl-<name>.csv (export_tables_to_csv) and
+# Writes each table to <out_dir>/tbl-<name>.csv, or <name>.csv when the name
+# already starts with "tbl" (manuscript tables: tbl1-..., tblS1-...;
+# export_tables_to_csv), and
 # returns the paths
 save_tables <- function(named_tables, out_dir = "tables") {
   export_tables_to_csv(named_tables, out_dir = out_dir)
@@ -259,7 +262,7 @@ list(
   tar_target(
     metier_gear_classification_table,
     save_tables(list(
-      "metier_gear_classification" =
+      "tblS11-metier_gear_classification" =
         generate_metier_gear_classification_table(gear_classification_file)
     )),
     format = "file"
@@ -407,7 +410,7 @@ list(
         generate_harbors_oi,
         readRDS(dis_grap_shp_file)$dis_graph_area_sf
       ),
-      "figS-lease_area_adjustments.png", w = 7, h = 7
+      "fig1-lease_area_adjustments.png", w = 7, h = 7
     ),
     format = "file"
   ),
@@ -466,7 +469,7 @@ list(
   tar_target(
     tbl1_validation_summary,
     save_tables(list(
-      "validation_summary_table" = generate_validation_summary_table(
+      "tblS6-validation_summary_table" = generate_validation_summary_table(
         readRDS(loglike_validation_output_file),
         readRDS(vmslike_validation_output_file),
         obs_validation_metrics,
@@ -481,7 +484,7 @@ list(
   tar_target(
     tbl2_lease_fe_summary,
     save_tables(list(
-      "lease_fe_summary" = assess_fe_within_closures(
+      "tblS7-lease_fe_summary" = assess_fe_within_closures(
         readRDS(vmslike_validation_output_file),
         obs_lease_fe,
         closure_areas_file
@@ -501,7 +504,7 @@ list(
         obs_landings_by_species,
         explicit_sp = c('sablefish', 'dover', 'thornyhead')
       ),
-      "fig-fit_plots.png", w = 12, h = 4.5
+      "fig2-fit_plots.png", w = 12, h = 4.5
     ),
     format = "file"
   ),
@@ -532,7 +535,7 @@ list(
         break_type = "quantile",
         prob_method = "norm"
       )$spatial_validation_figure,
-      "fig-spatial_validation.png", w = 10, h = 6
+      "fig3-spatial_validation.png", w = 10, h = 6
     ),
     format = "file"
   ),
@@ -551,7 +554,7 @@ list(
         break_type = "quantile",
         prob_method = "norm"
       ),
-      "fig-spatial_diff_validation.png", w = 5, h = 8
+      "figS8-spatial_diff_validation.png", w = 5, h = 8
     ),
     format = "file"
   ),
@@ -572,7 +575,7 @@ list(
         readRDS(popstats_validation_file),
         pop_prop_ca
       ),
-      "fig-ssb_fit_plot.png", w = 6, h = 5
+      "figS7-ssb_fit_plot.png", w = 6, h = 5
     ),
     format = "file"
   ),
@@ -689,18 +692,18 @@ list(
       c(
         save_figure(
           generate_detail_spatial_diff_with_gradient(scenario_diff_maps, gradient_fe_plots),
-          "fig-detail_spatial_diff_with_gradient.png", w = 12, h = 8
+          "fig4-detail_spatial_diff_with_gradient.png", w = 12, h = 8
         ),
         save_figure(
           scenario_diff_maps$full_spatial_diff_figure,
-          "fig-scenario_diff_map.png", w = 5, h = 8
+          "figS9-scenario_diff_map.png", w = 5, h = 8
         )
       )
     },
     format = "file"
   ),
   # The Humboldt effort gradient of the scenario run (the data of its response
-  # curve), the reference drawn in the no-closure-diffusion detail figure
+  # curve), the main curve of the no-closure-diffusion detail figure
   # (intermediate, Nextcloud; small)
   tar_target(
     gradient_humboldt_ref_file,
@@ -723,7 +726,7 @@ list(
   tar_target(
     scenario_summary_table,
     save_tables(list(
-      "scenario_summary_table" = generate_scenario_summary_table(
+      "tbl1-scenario_summary_table" = generate_scenario_summary_table(
         list(
           baseline = readRDS(loglike_baseline_file),
           closure = readRDS(loglike_closure_file)
@@ -754,7 +757,7 @@ list(
         grouping_by = "metier",
         palette = direction_palette
       )$change_plot,
-      "fig-metier_change_report_table_boxplot.png", w = 8, h = 12
+      "fig5-metier_change_report_table_boxplot.png", w = 8, h = 12
     ),
     format = "file"
   ),
@@ -776,7 +779,7 @@ list(
         grouping_by = "harbour",
         palette = direction_palette
       )$change_plot,
-      "fig-harbour_change_report_table_boxplot.png", w = 8, h = 12
+      "fig6-harbour_change_report_table_boxplot.png", w = 8, h = 12
     ),
     format = "file"
   ),
@@ -820,7 +823,7 @@ list(
         grouping_by = "lease_vessel",
         palette = direction_palette
       )$change_plot,
-      "fig-lease_vessel_change_report_table_boxplot.png", w = 8, h = 12
+      "figS11-lease_vessel_change_report_table_boxplot.png", w = 8, h = 12
     ),
     format = "file"
   ),
@@ -842,7 +845,7 @@ list(
         grouping_by = "which_lease",
         palette = direction_palette
       )$change_plot,
-      "fig-which_lease_change_report_table_boxplot.png", w = 8, h = 12
+      "figS12-which_lease_change_report_table_boxplot.png", w = 8, h = 12
     ),
     format = "file"
   ),
@@ -916,8 +919,8 @@ list(
   ),
 
   ## No-closure-diffusion figures and tables ----
-  # Humboldt detail: effort-difference map and gradient, with the scenario
-  # run's gradient as reference
+  # Humboldt detail: no-exchange effort-difference map; gradient of the
+  # scenario run (with exchange) with the no-exchange gradient overlaid
   tar_target(
     detail_nodiff_spatial_diff_with_gradient_humboldt,
     save_figure(
@@ -931,15 +934,18 @@ list(
           generate_harbors_oi,
           rule_3 = TRUE
         ),
+        # Main curve, with its confidence band: the scenario run (closure
+        # with exchange)
+        readRDS(gradient_humboldt_ref_file),
+        # Overlaid in red: the no-closure-diffusion run (no-exchange)
         generate_gradient_fe_plots(
           readRDS(vmslike_scenario_baseline_sf_file),
           readRDS(vmslike_nodiff_scenario_closure_sf_file),
           closure_areas_file,
           land_map_file
-        ),
-        readRDS(gradient_humboldt_ref_file)
+        )
       ),
-      "fig-detail_nodiff_spatial_diff_with_gradient_humboldt.png", w = 10, h = 5,
+      "figS17-detail_nodiff_spatial_diff_with_gradient_humboldt.png", w = 10, h = 5,
       out_dir = file.path("figures", "movement_scenarios")
     ),
     format = "file"
@@ -948,7 +954,7 @@ list(
     nodiff_scenario_summary_table,
     save_tables(
       list(
-        "nodiff_scenario_summary_table" = generate_scenario_summary_table(
+        "tblS9-nodiff_scenario_summary_table" = generate_scenario_summary_table(
           list(
             baseline = readRDS(loglike_baseline_file),
             closure = readRDS(loglike_nodiff_closure_file)
@@ -969,10 +975,11 @@ list(
         readRDS(loglike_by_metier_nodiff_scenarios_outputs_file),
         grouping_by = "metier",
         paired = FALSE,
-        palette = direction_palette
+        palette = direction_palette,
+        y_label = "Change (no-exchange vs baseline)"
       )
       c(
-        save_figure(x$change_plot, "fig-nodiff_metier_change_report_table_boxplot.png",
+        save_figure(x$change_plot, "figS14-nodiff_metier_change_report_table_boxplot.png",
                     w = 8, h = 12, out_dir = file.path("figures", "movement_scenarios")),
         save_tables(list("nodiff_metier_change_report_table" = change_table(x)),
                     out_dir = file.path("tables", "movement_scenarios"))
@@ -987,10 +994,11 @@ list(
         readRDS(loglike_by_metier_nodiff_scenarios_outputs_file),
         grouping_by = "harbour",
         paired = FALSE,
-        palette = direction_palette
+        palette = direction_palette,
+        y_label = "Change (no-exchange vs baseline)"
       )
       c(
-        save_figure(x$change_plot, "fig-nodiff_harbour_change_report_table_boxplot.png",
+        save_figure(x$change_plot, "figS15-nodiff_harbour_change_report_table_boxplot.png",
                     w = 8, h = 12, out_dir = file.path("figures", "movement_scenarios")),
         save_tables(list("nodiff_harbour_change_report_table" = change_table(x)),
                     out_dir = file.path("tables", "movement_scenarios"))
@@ -1005,7 +1013,8 @@ list(
         readRDS(loglike_by_metier_nodiff_scenarios_outputs_file),
         grouping_by = "state",
         paired = FALSE,
-        palette = direction_palette
+        palette = direction_palette,
+        y_label = "Change (no-exchange vs baseline)"
       )
       c(
         save_figure(x$change_plot, "fig-nodiff_state_change_report_table_boxplot.png",
@@ -1023,10 +1032,11 @@ list(
         readRDS(loglike_by_metier_nodiff_scenarios_outputs_file),
         grouping_by = "which_lease",
         paired = FALSE,
-        palette = direction_palette
+        palette = direction_palette,
+        y_label = "Change (no-exchange vs baseline)"
       )
       c(
-        save_figure(x$change_plot, "fig-nodiff_which_lease_change_report_table_boxplot.png",
+        save_figure(x$change_plot, "figS16-nodiff_which_lease_change_report_table_boxplot.png",
                     w = 8, h = 12, out_dir = file.path("figures", "movement_scenarios")),
         save_tables(list("nodiff_which_lease_change_report_table" = change_table(x)),
                     out_dir = file.path("tables", "movement_scenarios"))
@@ -1042,7 +1052,7 @@ list(
     humboldt_combined_change_table,
     save_tables(
       list(
-        "humboldt_combined_change_table" = generate_humboldt_combined_change_table(
+        "tblS10-humboldt_combined_change_table" = generate_humboldt_combined_change_table(
           list(all_table = readr::read_csv(which_lease_change_report_table, show_col_types = FALSE)),
           list(all_table = readr::read_csv(
             grep("\\.csv$", nodiff_which_lease_change_report_table_boxplot, value = TRUE),
@@ -1079,7 +1089,7 @@ list(
         p_adjust_method = "BY",
         palette = direction_palette
       )$slope_plot,
-      "fig-comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
+      "fig7-comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
       out_dir = file.path("figures", "movement_scenarios")
     ),
     format = "file"
@@ -1087,7 +1097,7 @@ list(
   tar_target(
     lease_contribution_table,
     save_tables(list(
-      "lease_contribution_table" = generate_lease_contribution_table(
+      "tblS8-lease_contribution_table" = generate_lease_contribution_table(
         readRDS(vmslike_baseline_file),
         readRDS(loglike_baseline_file),
         names_harbours_file,
@@ -1157,7 +1167,7 @@ list(
           run_version_b = run_b,
           popnodes_metric = "N0"
         )$combined,
-        "fig-abundance_closure_effect_scenario_vs_nodiff_scenario.png", w = 10, h = 4,
+        "figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png", w = 10, h = 4,
         out_dir = file.path("figures", "movement_scenarios")
       )
     },
@@ -1173,15 +1183,15 @@ list(
       fwla <- readRDS(fishing_within_leases_assessment_file)
       pg <- readRDS(port_grouping_file)
       save_tables(list(
-        "top_species_in_leases" = fwla$top_species_in_leases |>
+        "tblS3-top_species_in_leases" = fwla$top_species_in_leases |>
           dplyr::filter(pct_cumsum <= 99),
         "top_species_in_humboldt" = fwla$top_species_in_humboldt |>
           dplyr::filter(pct_cumsum <= 99),
         "top_species_in_morrobay" = fwla$top_species_in_morrobay |>
           dplyr::filter(pct_cumsum <= 99),
-        "dts_port_summary" = pg$dts_port_summary_99_csv |>
+        "tblS1-dts_port_summary" = pg$dts_port_summary_99_csv |>
           dplyr::select(-rev),
-        "port_crosswalk" = pg$port_xwalk_df |>
+        "tblS2-port_crosswalk" = pg$port_xwalk_df |>
           dplyr::select(portname, type, primary_port_name)
       ))
     },
@@ -1272,8 +1282,123 @@ list(
               plot.tag = ggplot2::element_text(size = 14, face = "bold")
             )
           ),
-        "fig-fe_dts_trap_bia_significance_combined.png", w = 10, h = 12
+        "figS10-fe_dts_trap_bia_significance_combined.png", w = 10, h = 12
       )
+    },
+    format = "file"
+  ),
+
+  # --------------------------------------------------------------------------
+  # Supplementary figures and tables from the model inputs
+  # --------------------------------------------------------------------------
+  # Ported from the analysis repo (r/functions_supplement.R); they used to be
+  # copied from its figures/other and tables/other.
+
+  ## Population parameters: Figs S5, S18-S20, S22-S24, Tables S13-S17 ----
+  # Stock-assessment parameters (public; data/populations, as in the analysis
+  # repo)
+  tar_target(
+    stock_assessment_parameter_files,
+    list.files(
+      file.path("data", "populations", "stock_assessment_parameters"),
+      pattern = "\\.(Rds|csv)$",
+      full.names = TRUE
+    ),
+    format = "file"
+  ),
+  tar_target(
+    population_parameter_figures_tables,
+    {
+      # The ported function writes its own file names; it draws into
+      # temporary folders and the files are copied to the manuscript numbers
+      fig_dir <- tempfile("pop_figs_")
+      table_dir <- tempfile("pop_tables_")
+      calculate_bio_params_and_generate_figures(
+        pop_data_dir = dirname(stock_assessment_parameter_files[1]),
+        fig_dir = fig_dir,
+        table_dir = table_dir,
+        # Share of each stock inside the modelled area: the whole west coast
+        # is modelled, so 1 (no scaling), as the analysis repo does for
+        # study_area "west_coast"
+        pop_prop_ca = data.frame(
+          spp = dts_explicit_codes()[order(dts_name_from_code(dts_explicit_codes()))],
+          prop_ca = 1
+        ),
+        dpi = 600
+      )
+      out <- c(
+        "fig-dts_fleet_selectivity_length.png" = "figures/figS5-dts_fleet_selectivity_length.png",
+        "fig-dts_growth_relationship.png" = "figures/figS18-dts_growth_relationship.png",
+        "fig-dts_length_weight_relationship.png" = "figures/figS19-dts_length_weight_relationship.png",
+        "fig-dts_maturity_ogives.png" = "figures/figS20-dts_maturity_ogives.png",
+        "fig-dts_ssb_time_series.png" = "figures/figS22-dts_ssb_time_series.png",
+        "fig-dts_number_at_length.png" = "figures/figS23-dts_number_at_length.png",
+        "fig-dts_stock_recruit_curves.png" = "figures/figS24-dts_stock_recruit_curves.png",
+        "tbl-dts_growth_parameters.csv" = "tables/tblS13-dts_growth_parameters.csv",
+        "tbl-dts_lw_parameters.csv" = "tables/tblS14-dts_lw_parameters.csv",
+        "tbl-dts_maturity_parameters.csv" = "tables/tblS15-dts_maturity_parameters.csv",
+        "tbl-dts_natural_mortality.csv" = "tables/tblS16-dts_natural_mortality.csv",
+        "tbl-dts_stock_recruit_parameters.csv" = "tables/tblS17-dts_stock_recruit_parameters.csv"
+      )
+      src <- ifelse(
+        grepl("\\.png$", names(out)),
+        file.path(fig_dir, names(out)),
+        file.path(table_dir, names(out))
+      )
+      stopifnot(all(file.copy(src, out, overwrite = TRUE)))
+      unname(out)
+    },
+    format = "file"
+  ),
+
+  ## Stock prices: Table S4 ----
+  # DISPLACE input Stock_prices_data.csv (analysis repo
+  # inputs/project_base_inputs/POPULATIONS), copied to data/populations/prices
+  tar_target(
+    stock_prices_file,
+    file.path("data", "populations", "prices", "Stock_prices_data.csv"),
+    format = "file"
+  ),
+  tar_target(
+    stock_price_table,
+    save_tables(list(
+      "tblS4-stock_price_table" = generate_stock_price_table(stock_prices_file)
+    )),
+    format = "file"
+  ),
+
+  ## DTS fleet and landings: Figs S1-S4 ----
+  # Full PacFIN fish tickets, processed by the analysis repo's data-processing
+  # pipeline (confidential; Nextcloud). The figures are yearly landings
+  # summaries.
+  tar_target(
+    fish_tickets_file,
+    data_processing_file("fish_tickets_2011_2023.rds"),
+    format = "file"
+  ),
+  tar_target(
+    dts_selection_figures,
+    {
+      figs <- generate_dts_selection_figures(
+        readRDS(fish_tickets_file),
+        dts_event_threshold = dts_definition$event_threshold,
+        dts_vessel_threshold = dts_definition$vessel_threshold,
+        dts_species_lookup = dts_species_code_lookup,
+        gear_classification_file = gear_classification_file
+      )
+      files <- c(
+        dts_events_and_vessels_figure = "figS1-dts_fleet_metiers.png",
+        dts_catch_by_trip_type = "figS2-dts_catch_by_trip_type.png",
+        pct_catch_by_metier = "figS3-pct_catch_by_metier.png",
+        dts_landings_by_dts_metier = "figS4-dts_landings_by_dts_metier.png"
+      )
+      vapply(names(files), function(f) {
+        save_figure(
+          figs[[f]], files[[f]],
+          w = dts_selection_figure_sizes[[f]][["w"]],
+          h = dts_selection_figure_sizes[[f]][["h"]]
+        )
+      }, character(1), USE.NAMES = FALSE)
     },
     format = "file"
   )

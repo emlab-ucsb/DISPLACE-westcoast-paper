@@ -1,0 +1,13 @@
+"species","sex","amin_yr","amax_yr","length_cm_amin","length_cm_amax","t0","k","linf_cm","linf_cv"
+"Sablefish","Males",0.5,30,26.6461,56.0591,-1.33702,0.351087,56.06,0.0733395
+"Sablefish","Females",0.5,30,25.1822,60.7182,-1.06292,0.342744,60.7196,0.0905326
+"Sablefish","Average",NA,NA,NA,NA,-1.19997,0.3469155,58.3898,0.08193605
+"Dover sole","Males",1,60,10.348,41.9696,-1.05553,0.137729,41.9696,0.0780511
+"Dover sole","Females",1,60,7.99409,48.0518,-0.38313,0.131555,48.0518,0.080115
+"Dover sole","Average",NA,NA,NA,NA,-0.71933,0.134642,45.0107,0.0270081
+"Longspine thornyhead","Males",3,40,8.573,27.8282,-0.342646,0.108505,28.1821,0.0536884
+"Longspine thornyhead","Females",3,40,8.573,27.8282,-0.342646,0.108505,28.1821,0.0536884
+"Longspine thornyhead","Average",NA,NA,NA,NA,-0.342646,0.108505,28.1821,0.0536884
+"Shortspine thornyhead","Males",2,100,9.1733,66.0728,-5.11985,0.0167854,79.6824,0.109034
+"Shortspine thornyhead","Females",2,100,11.3832,73.6079,-8.70274,0.00989856,111.594,0.109034
+"Shortspine thornyhead","Average",NA,NA,NA,NA,-6.911295,0.01334198,95.6382,0.109034
