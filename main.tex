@@ -129,10 +129,20 @@
   \vspace{1.5em}\textbf{MISSING FIGURE}\\[0.5em]\fpath{#1}\\[0.5em]#2\vspace{1.5em}}}\par}
 % ----------------------------------------------------------------------------
 
+
+% ---- Edit marks for the west-coast update ----------------------------------
+% \upd{old}{new}: original struck through in red, replacement in blue.
+% \chk{note}: a value or statement to check (orange). To print the final text,
+% redefine \upd as \newcommand{\upd}[2]{#2} and \chk as \newcommand{\chk}[1]{}.
+\usepackage[normalem]{ulem}
+\DeclareRobustCommand{\upd}[2]{{\color{red}\sout{#1}}{\color{blue}#2}}
+\DeclareRobustCommand{\chk}[1]{{\color{orange}\,[\textbf{check:} #1]}}
+% ----------------------------------------------------------------------------
+
 \begin{document}
 
 \section{Small projected economic impacts of planned offshore wind
-development on a Californian groundfish
+development on \upd{a Californian groundfish}{a U.S. West Coast groundfish}
 fishery}\label{small-projected-economic-impacts-of-planned-offshore-wind-development-on-a-californian-groundfish-fishery}
 
 Pol Carbó-Mestre\textsuperscript{1,2,3}*, Tracey
@@ -191,22 +201,22 @@ The rapid expansion of offshore wind farms (OWF) provides a growing
 source of renewable energy but requires careful planning to limit
 impacts on other ocean uses, including commercial fishing. The first OWF
 development off the U.S. West Coast is planned in two areas off of
-California. Understanding how California's fisheries will be impacted by
+California. \upd{Understanding how California's fisheries}{Understanding how U.S. West Coast fisheries} will be impacted by
 potential fishing effort displacement from the planned OWF is important
 to guiding targeted mitigation and compensation strategies. The ``DTS
 fishery'', named for its target species Dover sole (\emph{Microstomus
 pacificus}), thornyheads (\emph{Sebastolobus} spp.), and sablefish
 (\emph{Anoplopoma fimbria}), is a multi-gear (trawl, longline, pot)
 fishery that represents 57\% of California\textquotesingle s groundfish
-revenues and has the greatest overlap with the planned OWF. We used an
+revenues\chk{57\% is California's share; give the West Coast share} and has the greatest overlap with the planned OWF. We used an
 agent-based bioeconomic model calibrated with the observed behavior of
-214 fishing vessels to project the impacts of fishing effort
-displacement from the planned OWF areas on California's DTS fishery.
-Compared to a counterfactual scenario without planned OWFs, statewide
-net profits were projected to decline by less than 5\%, and losses are
+214 fishing vessels\chk{number of modelled vessels only in the analysis repo; bring it here and update} to project the impacts of fishing effort
+displacement from the planned OWF areas \upd{on California's DTS fishery.
+Compared}{on the U.S. West Coast DTS fishery. Compared} to a counterfactual scenario without planned OWFs, \upd{statewide
+net profits were projected to decline by less than 5\%,}{coastwide net profits were projected to remain essentially unchanged (+0.03\%),}\chk{baseline net profit is negative (Table 1)} and losses are
 concentrated around the Humboldt lease area, where DTS catch and revenue
-at the closest port (Eureka) were projected to decline by approximately
-3.5\%. The Morro Bay lease area produces no statistically significant
+at the closest port (Eureka) were projected to \upd{decline by approximately
+3.5\%.}{decline by approximately 10\%.} The Morro Bay lease area produces no statistically significant
 impacts at any port. The economic impacts are modest because of the low
 historical fisheries importance of the planned OWF development areas and
 other contextual factors that limit losses, including adaptive vessel
@@ -380,7 +390,7 @@ overlap with the planned OWFs. These species are frequently caught
 together, and dominated catch on trips that fished within the OWF lease
 areas during the 2011-2023 period (\textbf{Table S3}). Collectively,
 these species accounted for 57\% of California groundfish revenues over
-this period, with sablefish representing the majority by value and Dover
+this period\chk{California share; give the West Coast share}, with sablefish representing the majority by value and Dover
 sole the majority by volume
 \href{https://www.zotero.org/google-docs/?KOwfcN}{(PSMFC 2025)}. All
 four species undergo regular stock assessments
@@ -401,11 +411,11 @@ tenuous, fishery.
 We use the open-access agent-based fisheries model DISPLACE
 \href{https://www.zotero.org/google-docs/?zegSxp}{(Bastardie et al.
 2014)} to evaluate the projected economic impacts of vessel displacement
-from the planned OWFs on California's DTS fishery. We examine impacts at
+\upd{from the planned OWFs on California's DTS fishery.}{from the planned OWFs on the U.S. West Coast DTS fishery.} We examine impacts at
 the state-, port-, and vessel-levels using metrics that capture impacts
 to costs, revenues, and profits in the 10 years following exclusion from
 the planned OWF areas. The model is parameterized based on the
-historical behavior of 214 individual DTS fishing vessels using detailed
+historical behavior of 214 individual DTS fishing vessels\chk{number of modelled vessels only in the analysis repo; bring it here and update} using detailed
 vessel tracking and landings data, which allows it to estimate impacts
 accounting for the ability of vessels to adaptively switch gears, ports,
 and fishing grounds in response to displacement. Agent-based approaches
@@ -442,22 +452,22 @@ case-specific wind farm scenarios
 2015)}. This paper represents the first application of DISPLACE outside
 of Europe and the first to incorporate species-specific adult movement.
 
-We used DISPLACE version 1.6.1 and defined two main scenarios: (1) a
+We used DISPLACE version 1.6.1\chk{the westcoast runs used DISPLACE 1.9.3-westcoast; only in the analysis repo; bring it here and update} and defined two main scenarios: (1) a
 baseline scenario representing business-as-usual (BAU) fishing activity
 (i.e., no OWF development), and (2) a closure scenario in which no
 fishing occurs within OWFs. The spatial domain encompasses waters off
-the coast of California, extending latitudinally from the U.S.-Mexico
+\upd{the coast of California, extending latitudinally from the U.S.-Mexico
 border to Cape Blanco, Oregon (32.0°- 42.6° N) and longitudinally from
 125.1° W to 117.3° W, based on the historical fishing grounds of the
-California DTS fleet. The fishing arena is defined as a network of
+California DTS fleet.}{the U.S. West Coast (Washington, Oregon, and California), extending latitudinally from the U.S.-Mexico border to the U.S.-Canada border (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on the historical fishing grounds of the West Coast DTS fleet.}\chk{extent of the westcoast graph nodes (coord2.dat), harbour nodes included} The fishing arena is defined as a network of
 nodes, equidistant and spaced 4 km apart (\textbf{Figure 1}). All data
-processing was done using R 4.5.0 (R Core Team, 2026).
+processing was done using R 4.5.0\chk{R version only in the analysis repo; bring it here and update} (R Core Team, 2026).
 
 \subsubsection{2.2. Defining the DTS
 fleet}\label{defining-the-dts-fleet}
 
 We constructed a dataset describing individual fishing trips by merging
-California Department of Fish and Wildlife (CDFW) landing receipts with
+\upd{California Department of Fish and Wildlife (CDFW) landing receipts with}{Pacific Fisheries Information Network (PacFIN) fish tickets with}
 Vessel Monitoring System (VMS) data from the National Oceanographic and
 Atmospheric Administration (NOAA) for 2011-2023, following the methods
 of \href{https://www.zotero.org/google-docs/?EJxVfz}{Wang \emph{et al.}
@@ -470,20 +480,20 @@ substantially altered fleet behavior
 \href{https://www.zotero.org/google-docs/?gAhMrw}{(Warlick et al.
 2018)}.
 
-We focused on vessels participating in the DTS fishery off California
-(hereafter ``DTS vessels''). A vessel was classified as a DTS vessel if
-≥25\% of its trips were DTS trips, where a DTS trip was defined as one
+We focused on vessels participating \upd{in the DTS fishery off California
+(hereafter}{in the DTS fishery off the U.S. West Coast (hereafter} ``DTS vessels''). A vessel was classified as a DTS vessel if
+≥\upd{25}{10}\% of its trips were DTS trips, where a DTS trip was defined as one
 in which ≥50\% of landings were DTS species. This threshold captures
-approximately 90\% of California's DTS landings (\textbf{Figure S1}).
+\upd{approximately 90\% of California's DTS landings}{approximately 90\% of the West Coast DTS landings} (\textbf{Figure S1}).
 Using this approach, we identified 245 DTS vessels, of which 214
-remained after removing vessels without corresponding VMS data,
+remained\chk{vessel counts only in the analysis repo; bring it here and update} after removing vessels without corresponding VMS data,
 constituting the modeled DTS fleet. To account for total DTS fishing
 mortality, we considered three categories of DTS fishing: (1) directed
 DTS fishing by DTS vessels (i.e., DTS vessels catch during DTS trips;
 82\% of DTS catch on average from 2011-2023), (2) non-directed DTS
 fishing by DTS vessels (i.e., DTS vessels catch during non-DTS trips;
 8\% of DTS catch on average), and (3) DTS catch by non-DTS vessels (10\%
-of DTS catch on average). The majority of DTS species landings are from
+of DTS catch on average). The majority of DTS species landings\chk{82\%, 8\% and 10\% shares only in the analysis repo; bring it here and update} are from
 directed DTS fishing (\textbf{Figure S2}). Directed and non-directed DTS
 catches by DTS vessels were both modeled using explicit catch rates
 (i.e., catch rates at each node are determined by underlying fish
@@ -499,8 +509,8 @@ métier due to their minute contribution to total catch (\textbf{Figure
 S3 and Figure S4}). Gear selectivity at length for each métier was
 derived from stock assessment outputs (\textbf{Figure S5}). Ports
 included in the DISPLACE framework were those accounting for 99\% of DTS
-landings by the DTS fleet, resulting in 12 primary ports along the
-California coast (\textbf{Table S1}). Trips associated with other ports
+landings by the DTS fleet, \upd{resulting in 12 primary ports along the
+California coast}{resulting in 21 primary ports along the coasts of Washington, Oregon, and California} (\textbf{Table S1}). Trips associated with other ports
 were reassigned to the nearest primary port to ensure that all relevant
 trips were included in our analysis (\textbf{Table S2}). Data and fleet
 definition details are provided in the Supplementary Materials
@@ -567,12 +577,12 @@ modeled: instead, catch is modeled using fixed catch rates (kg/h) based
 on historical observations. We modelled the four DTS species explicitly,
 with fish abundance updated dynamically based on individual fish growth,
 natural mortality, annual recruitment, and simulated fishing mortality.
-We also included two implicitly modeled stocks: petrale sole
+\upd{We also included two implicitly modeled stocks: petrale sole
 (\emph{Eopsetta jordani}) and a catch-all ``other'' stock. Petrale sole
 was selected because it had substantial landings attributed to trips
 that fished within the lease areas based on the merged VMS-landings
 receipt dataset, actually exceeding landings of shortspine thornyhead in
-volume (\textbf{Table S3}). All other minor species caught by the DTS
+volume (\textbf{Table S3}).}{We also included one implicitly modeled stock, a catch-all ``other'' stock.}\chk{the westcoast model's stocks are SAB, MIP, SJZ, SJU and OTH (no petrale sole)} All other minor species caught by the DTS
 fleet were aggregated into a general ``other'' stock.
 
 For the four explicitly modeled species, we parameterized the biological
@@ -589,10 +599,10 @@ The life history parameters were extracted directly from the Stock
 Synthesis output files using the \emph{r4ss} R package
 \href{https://www.zotero.org/google-docs/?LmChRA}{(Taylor et al. 2021)}.
 We averaged sex-specific life history parameters given the absence of
-sex structure in DISPLACE. We scaled the initial population abundances
-and recruitment at unfished levels to represent the portion of each
+sex structure in DISPLACE. \upd{We scaled the initial population abundances}{Because the model covers the entire U.S. West Coast, we did not scale the initial population abundances}
+and recruitment at unfished levels \upd{to represent the portion of each
 stock residing off the coast of California using ratios derived from the
-West Coast Groundfish Bottom Trawl Survey
+West Coast Groundfish Bottom Trawl Survey}{}\chk{remove the survey citation and the Figure S21 reference}
 \href{https://www.zotero.org/google-docs/?vFEK3Y}{(Keller et al. 2017)}
 (\textbf{Figure S21}). We then used modeled current species
 distributions from
@@ -606,13 +616,13 @@ documented in the Supplementary Materials (\textbf{Section S5)}.
 
 DISPLACE includes a wide range of economic parameters that can be used
 to estimate the profitability and cost efficiency of each vessel.
-Ex-vessel prices for each species were calculated using CDFW landing
-receipts from 2011-2023, adjusted for inflation to 2023 dollars using
+Ex-vessel prices for each species were calculated \upd{using CDFW landing
+receipts from 2011-2023}{using PacFIN fish tickets from 2011-2023}, adjusted for inflation to 2023 dollars using
 the \emph{priceR} package
 \href{https://www.zotero.org/google-docs/?HTRToW}{(Condylios et al.
 2024)}. For each species, we used the average landing price for the 245
-pre-merged dataset DTS vessels (\textbf{Table S4}). We used a fuel cost
-of \$1.29 per liter based on fuel price data obtained from the Fisheries
+pre-merged dataset DTS vessels\chk{vessel count only in the analysis repo; bring it here and update} (\textbf{Table S4}). We used a fuel cost
+of \$1.29 per liter\chk{the westcoast model uses a fuel price per port (fuel\_price\_per\_port.csv); only in the analysis repo; bring it here and update} based on fuel price data obtained from the Fisheries
 Economics Data Program
 \href{https://www.zotero.org/google-docs/?28v8Sm}{(PSMFC, n.d.)}. We
 defined several other economic parameters, including variable costs,
@@ -691,7 +701,7 @@ period of 13 years (i.e., 2011-2023) and iteratively adjusting
 variable-specific correction factors to improve the ability of the model
 to reproduce observed metrics. Vessel fishing speed, steaming speed,
 storage capacity, and trip duration were calibrated by using the 70th
-percentile value from observed distributions. Higher speeds, times, and
+percentile value from observed distributions.\chk{westcoast calibration: speed q0.9, storage q0.8, trip duration q0.5 and a trip-time cap at each vessel's q70; catch rates as quantiles of the observed trip catch rates instead of correction factors; no L50, M or go-fishing multipliers; only in the analysis repo; bring it here and update} Higher speeds, times, and
 storage capacities, within the observed limits for each vessel, helped
 to balance times at sea with fishing effort, while still maintaining
 landing volumes consistent with the observed data. Following the
@@ -804,8 +814,8 @@ using unpaired t-tests.
 The model reproduces historical total fishing effort, catch, and number
 of trips across the 13-year validation period, with only slight
 differences in total fishing time and catch. It shows greater deviation
-from observed totals for time at sea and total distance traveled, both
-of which are overpredicted (\textbf{Table S6}). This is expected given
+from observed totals \upd{for time at sea and total distance traveled, both
+of which are overpredicted}{for time at sea, which is overpredicted} (\textbf{Table S6}). This is expected given
 that the distribution of vessel-specific fishing grounds based on
 historical distributions was parameterized by broader vessel-métier
 fishing ground layers rather than narrower vessel-métier-port layers,
@@ -818,19 +828,19 @@ implicit species (\textbf{Figure 2C}). Average annual fishing effort at
 the individual level is well captured by the model (\textbf{Figure 2A}),
 and individual landings are reproduced even more accurately
 (\textbf{Figure 2B}). We find good agreement in annual SSB variability
-across all explicit species (R² = 0.989) (\textbf{Figure S7}).
+\upd{across all explicit species (R² = 0.989) (\textbf{Figure S7}).}{across all explicit species (R² = 0.992) (\textbf{Figure S7}).}
 
 In terms of spatial fit, the simulation captures the main patterns of
-fishing activity along the California coast, with high-effort areas off
-Northern and Central California closely aligning with observed
+fishing activity \upd{along the California coast, with high-effort areas off
+Northern and Central California}{along the U.S. West Coast, with high-effort areas off Washington, Oregon, and Northern California} closely aligning with observed
 VMS-derived effort. While the spatial allocation of effort is generally
-well reproduced, some discrepancies remain, with generally lower values
+well reproduced, some discrepancies remain, \upd{with generally lower values
 offshore and higher values east of the Humboldt lease, closer to shore,
-and in the southern domain (\textbf{Figure 3} and \textbf{Figure S8}).
+and in the southern domain}{with generally higher simulated values off Washington and Oregon and lower values off Central and Southern California} (\textbf{Figure 3} and \textbf{Figure S8}).
 Despite these differences and the presence of some outlier nodes, the
 simulation reflects the broad spatial structure of cumulative fishing
 effort over the 13-year validation period, with a cell-level fit of
-simulated versus observed fishing effort of R² = 0.76, supporting its
+simulated versus observed fishing \upd{effort of R² = 0.76,}{effort of R² = 0.94,} supporting its
 use for spatially explicit scenario analysis (\textbf{Figure 3C}).
 Furthermore, the spatial distribution of simulated effort within the
 lease areas is well aligned with observed values, with similar relative
@@ -851,28 +861,28 @@ S9}). The main exception is the Humboldt area, where effort was
 projected to increase immediately shoreward of the OWF lease boundary
 (\textbf{Figure 4A)}. The BAG analysis for Humboldt shows a clear
 concentration of effort near the lease area boundary, reaching levels
-approximately twice as high as those further away and remaining
+\upd{approximately twice as high}{approximately 1.7 times as high} as those further away and remaining
 statistically significantly elevated up to 9 km from the impact zone
 (\textbf{Figure 4B)}. In contrast, no clear patterns of effort shifts
 were projected around Morro Bay (\textbf{Figure 4}).\\
 \strut \\
 We found no statistically significant changes in DTS trap fishing effort
-redistribution within the high-importance BIAs of the three whale
-species overlapping our study area (\textbf{Figure S10}). Median effort
-changes were slightly negative across all species.
+redistribution \upd{within the high-importance BIAs of the three whale
+species}{within the high-importance BIAs of the four whale species} overlapping our study area (\textbf{Figure S10}). \upd{Median effort
+changes were slightly negative across all species.}{Median effort changes were small and of mixed sign across species.}
 
-\subsubsection{3.3 Statewide impacts}\label{statewide-impacts}
+\subsubsection{\upd{3.3 Statewide impacts}{3.3 Coastwide impacts}}\label{statewide-impacts}
 
 The OWF area closures resulted in generally low to no impact on fishery
 outcomes relative to the BAU scenario (\textbf{Table 1}). Operational
 metrics (i.e., fishing effort, total time at sea, etc.) remained
-essentially unchanged, with only small changes below ±0.5\%. Net profit
-exhibited a decrease, but this remained below 5\%. Despite these
-directional shifts, none of these statewide aggregate changes were
-statistically distinguishable from zero. The only statistically
+essentially unchanged, with only small changes below ±0.5\%. \upd{Net profit
+exhibited a decrease, but this remained below 5\%.}{Net profit remained essentially unchanged (+0.03\%).}\chk{baseline net profit is negative} Despite these
+directional shifts, \upd{none of these statewide aggregate changes}{none of these coastwide aggregate changes} were
+statistically distinguishable from zero. \upd{The only statistically
 significant changes were associated with fish extraction metrics (i.e.,
 catch and revenue), which showed a small but statistically significant
-decrease (\textless2\%) for DTS. In contrast, non-DTS catch and revenue
+decrease (\textless2\%) for DTS.}{Fish extraction metrics (i.e., catch and revenue) showed a small, non-significant decrease (\textless1.5\%) for DTS.}\chk{no coastwide change is significant (Table 1)} In contrast, non-DTS catch and revenue
 showed a slight, non-significant increase (\textless1\%).
 
 When effects were disaggregated by métier, the percent change
@@ -882,16 +892,16 @@ shifts relative to BAU (\textbf{Figure 5}). Non-DTS trawl and non-DTS
 ``other'' stood out as the only métiers with consistent increases across
 all operational and extraction metrics (except DTS revenue and catch,
 respectively), potentially indicating a shift in participation from DTS
-to non-DTS métiers. Notably, non-DTS ``other'' was the only métier to
+to non-DTS métiers. \upd{Notably, non-DTS ``other'' was the only métier to
 show increased profitability, which may also reflect métier
-substitution.
+substitution.}{Net profit changes were small for all métiers (between −0.5\% and +0.7\%).}
 
-Despite the nominal differences in average values, only the DTS trawl
-exhibited statistically significant changes. The DTS trawl métier
+Despite the nominal differences in average values, \upd{only the DTS trawl
+exhibited statistically significant changes.}{only the DTS trawl and non-DTS ``other'' métiers exhibited statistically significant changes.} The DTS trawl métier
 distributions for all metrics except for fishing effort were shifted
-below zero, with statistically significant reductions in steaming effort
+below zero, \upd{with statistically significant reductions in steaming effort
 and distance traveled, along with declines in total catch and revenue,
-driven by a substantial reduction in DTS catch and DTS revenue
+driven by a substantial reduction in DTS catch and DTS revenue}{with statistically significant reductions in steaming effort, total time at sea, and distance traveled, along with declines in total catch, driven by a reduction in DTS catch}
 (\textbf{Figure 5}). Net profit was also projected to slightly decline,
 but these declines were indistinguishable from zero, suggesting that
 savings in operating costs may partially offset reduced revenues. This
@@ -903,19 +913,19 @@ constant fishing effort, results in lower DTS catch (\textbf{Figure 5}).
 
 \subsubsection{3.4 Port-specific impacts}\label{port-specific-impacts}
 
-When examining impacts by port, the only statistically significant
-changes were projected for DTS catch and revenue from Eureka, the
+When examining impacts by port, \upd{the only statistically significant
+changes were projected for DTS catch and revenue from Eureka}{the largest statistically significant changes were projected for DTS catch and revenue from Eureka}\chk{Brookings and Ilwaco now show significant increases in effort and non-DTS catch}, the
 closest port to the Humboldt lease area and the one with the highest
-relative effort within this area (\textbf{Table S8}), with reductions of
-about 3.5\% (\textbf{Figure 6}). As seen with the DTS trawling, the
+relative effort within this area (\textbf{Table S8}), \upd{with reductions of
+about 3.5\% (\textbf{Figure 6}).}{with reductions of about 10\% (\textbf{Figure 6}).} As seen with the DTS trawling, the
 significant reduction projected for revenues without a corresponding
 significant decline in profits suggests partial offset through operating
 cost savings, potentially reflected in decreased steaming effort and
 distance traveled. Given Eureka\textquotesingle s proximity to the
 Humboldt lease area, these patterns are consistent with the spatial
 reallocation toward closer grounds illustrated in \textbf{Figure 4}. At
-the same time, slight increases in fishing effort and total time at sea
-appear to be offset by modest gains in non-DTS catch and revenue, which
+the same time, \upd{slight increases in fishing effort and total time at sea
+appear to be offset by modest gains in non-DTS catch and revenue}{significant decreases in fishing effort and total time at sea (about 2\%) occur alongside modest, non-significant gains in non-DTS catch and revenue}, which
 may indicate some degree of target species substitution. Although not
 statistically significant, all ports with simulated fishing activity in
 the Humboldt area (\textbf{Table S8}) displayed greater variability
@@ -927,14 +937,14 @@ impacts}\label{vessel-specific-impacts}
 
 When grouping vessels that fished within the lease areas with those that
 did not and evaluating differences between scenario outcomes, we found
-statistically significant decreases in catch and revenues of DTS species
-for vessels historically operating inside the leases (\textbf{Figure
+\upd{statistically significant decreases in catch and revenues of DTS species
+for vessels historically operating inside the leases}{statistically significant decreases in catch of DTS species (−5.2\%) and a smaller, marginally significant decrease in DTS revenue (−3.5\%) for vessels historically operating inside the leases} (\textbf{Figure
 S11}). This change is largely driven by vessels historically associated
-with the Humboldt lease area, with an average decrease in extraction
-metrics of about 3.5\%, considerably larger than any other change
-observed across other metrics (\textbf{Figure S12}). This decrease was
+with the Humboldt lease area, \upd{with an average decrease in extraction
+metrics of about 3.5\%,}{with decreases of about 6\% in DTS catch and 5\% in DTS revenue,} considerably larger than any other change
+observed across other metrics (\textbf{Figure S12}). \upd{This decrease was
 projected to occur alongside non-statistically significant increases in
-non-DTS extraction. Projected profitability decreases were not
+non-DTS extraction.}{This decrease was projected to occur alongside statistically significant increases (+2.2\%) in non-DTS extraction.} Projected profitability decreases were not
 significant for any groups, potentially due to spatial displacement
 toward closer grounds and increased fishing effort targeted towards
 non-DTS species.
@@ -944,28 +954,28 @@ non-DTS species.
 
 Suppressing cross-boundary fish movement led to greater fish
 accumulation within both lease areas, particularly in Humboldt, where
-abundances reached up to 127.6\% above baseline compared to 57.9\% under
+\upd{abundances reached up to 127.6\% above baseline compared to 57.9\%}{abundances reached up to 57.5\% above baseline compared to 25.1\%} under
 the closure projection with exchange (\textbf{Figure S13}). At the state
 level, the changes were in the same direction as under the OWF closure
 projection relative to BAU, but the effects were more pronounced and
 statistically significant for more metrics (\textbf{Figure 7}).
-Increases in catch and revenue from non-DTS species, as well as in total
-fishing effort and time at sea, became statistically significant,
+\upd{Increases in catch and revenue from non-DTS species, as well as in total
+fishing effort and time at sea, became statistically significant,}{Increases in catch and revenue from non-DTS species, and the decrease in DTS catch, became statistically significant,}
 aligning with the target-species substitution described under the OWF
 closure projection. However, the gains in non-DTS catch did not
-compensate for the losses in DTS catch, resulting in a statistically
-significant and larger reduction in net profit of approximately 6.0\%
+compensate for the losses in DTS catch, \upd{resulting in a statistically
+significant and larger reduction in net profit of approximately 6.0\%}{resulting in a larger, though non-significant, reduction in net profit of approximately 0.9\%}
 (\textbf{Figure 7}, \textbf{Table 1} and \textbf{Table} \textbf{S9}).
 
 This pattern of amplified impacts was also apparent at disaggregated
 levels (\textbf{Figures S13-S15}). The non-DTS and DTS trawl métiers and
 vessels operating from Eureka showed offsetting changes in operational
 and extraction metrics, which translated into no significant change in
-net profit. The state-level reduction in net profit was instead driven
-by vessels historically operating inside the Humboldt lease area, which
+net profit.\chk{Eureka now shows a significant net profit decrease (−50.6\%, from a negative baseline) under no-exchange} \upd{The state-level reduction in net profit}{The coast-level reduction in net profit} was instead driven
+by vessels historically operating inside the Humboldt lease area, \upd{which
 showed significant changes across all metrics: DTS revenues fell by
-nearly 9\%, and gains in non-DTS extraction were insufficient to offset
-the additional fishing effort and time at sea required to obtain them
+nearly 9\%,}{which showed significant changes across all extraction metrics and net profit (−10.3\%): DTS revenues fell by nearly 12\%,} and gains in non-DTS extraction were insufficient to offset
+the additional fishing effort and time at sea required to obtain them\chk{changes in fishing effort and time at sea are not significant for this group (Table S10)}
 (\textbf{Table S10}). Further, without cross-border exchange, the
 relationship between effort and distance from the lease boundary
 weakens, with a less pronounced accumulation near the boundary and a
@@ -974,15 +984,15 @@ more diffuse distribution of effort across the surrounding area
 
 \subsection{4. Discussion}\label{discussion}
 
-The low projected economic impacts of the planned OWFs on California's
-DTS fishery likely result from effective siting and compensatory
+\upd{The low projected economic impacts of the planned OWFs on California's
+DTS fishery}{The low projected economic impacts of the planned OWFs on the U.S. West Coast DTS fishery} likely result from effective siting and compensatory
 effects. Through a multi-year data- and stakeholder-informed planning
 process, the OWF lease areas were strategically sited in waters of low
 historical importance to the DTS fleet. From 2011-2023, only 2.1\% and
 0.3\% of statewide fishing revenues were associated with trips that
 fished within the Humboldt and Morro Bay lease areas, respectively. Over
 the same period, no individual port relied on trips fishing in the
-combined lease areas for more than 6.8\% (Eureka) of its revenues. The
+combined lease areas for more than 6.8\% (Eureka) of its revenues.\chk{2.1\%, 0.3\% and 6.8\% are California shares; only in the analysis repo; bring it here and update} The
 low importance of these areas to the DTS fleet minimizes the economic
 impacts of the lease areas, increasing the potential for adaptive
 behavior and/or targeted mitigation strategies to fully offset negative
@@ -1161,8 +1171,8 @@ development.
 \subsection{5. Conclusions}\label{conclusions}
 
 Planned OWF off California are projected to have minimal economic
-impacts on the DTS fishery, with statewide reductions in profits and
-revenues remaining small and largely confined to vessels and ports
+impacts on the DTS fishery, \upd{with statewide reductions in profits and
+revenues}{with coastwide reductions in profits and revenues} remaining small and largely confined to vessels and ports
 operating near the Humboldt lease area. These limited impacts reflect
 the success of a multi-year, data- and stakeholder-informed siting
 process that progressively shifted lease boundaries away from important
@@ -1804,8 +1814,8 @@ differences are shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤
 \paperfig{figures/fig1-lease_area_adjustments.png}
 \textbf{Figure
 1.} Study area and OWF lease area adjustments. The DISPLACE network
-detail shows nodes spaced 4 km apart. The twelve ports shown are the
-primary ports included in the simulations. Final OWF areas are shaded in
+detail shows nodes spaced 4 km apart. \upd{The twelve ports shown are the
+primary ports}{The 21 ports shown are the primary ports} included in the simulations. Final OWF areas are shaded in
 grey. Insets zoom into the Humboldt and Morro Bay OWF, illustrating
 adjustments made to the lease areas during the 5-year planning process.
 
@@ -1895,8 +1905,8 @@ asterisk. Significance is defined using an unpaired Student's t-test (α
 \paperfig{figures/movement_scenarios/fig7-comparison_slope_scenario_vs_nodiff_scenario.png}
 
 
-\textbf{Figure 7.} Mean statewide percent change in metrics relative to
-BAU, for the OWF closure (darker circles) and no-exchange (lighter
+\textbf{Figure 7.} \upd{Mean statewide percent change in metrics relative to
+BAU}{Mean coastwide percent change in metrics relative to BAU}, for the OWF closure (darker circles) and no-exchange (lighter
 circles) scenarios. Line color indicates the direction of change from
 the closure to the no-exchange scenario (blue: decrease and red:
 increase). Asterisks denote metrics with statistically significant
@@ -1971,7 +1981,7 @@ receipts (``fish tickets''), which are collected and submitted by fish
 buyers and processors. These receipts include information on species,
 weight, price, landing location, and gear type used in fish capture
 (Free et al. 2022). We obtained this confidential dataset from CDFW for
-the period 1987-2023. Vessel Monitoring System (VMS) is a
+the period 1987-2023.\chk{the westcoast analysis uses PacFIN fish tickets for Washington, Oregon and California; update this paragraph} Vessel Monitoring System (VMS) is a
 satellite-based surveillance tool used to track the location and
 movement of commercial fishing vessels and is required for certain
 ocean-going fishing vessels operating off the U.S. West Coast (i.e., in
@@ -1995,18 +2005,18 @@ all trips are tracked using VMS.
 \paragraph{S3. Fleet definition, métiers, and port
 selection}\label{s3.-fleet-definition-muxe9tiers-and-port-selection}
 
-In this study, we focused on vessels participating in the DTS fishery
-off the coast of California (``DTS vessels''). Here, we categorized a
+In this study, we focused on vessels participating \upd{in the DTS fishery
+off the coast of California (``DTS vessels'')}{in the DTS fishery off the U.S. West Coast (``DTS vessels'')}. Here, we categorized a
 vessel as a DTS vessel based on its participation in the DTS fishery
-from 2011-2023 using the CDFW landing receipts, assuming that each
+\upd{from 2011-2023 using the CDFW landing receipts, assuming}{from 2011-2023 using the PacFIN fish tickets, assuming} that each
 receipt documents a unique trip. A vessel was classified as a DTS vessel
-if ≥25\% of its trips were labeled as DTS trips, where a DTS trip was
+if ≥\upd{25}{10}\% of its trips were labeled as DTS trips, where a DTS trip was
 defined as a trip where ≥50\% of the landings were DTS species. This
 threshold reflects substantial participation in the directed DTS fishery
 and captures approximately 90\% of all DTS landings (Figure S1B). Using
 this method, we identified 245 DTS vessels, 214 of which remained after
 the merging process and included DTS catch for merged trips. We defined
-the modeled DTS fleet as these 214 DTS vessels.
+the modeled DTS fleet as these 214 DTS vessels.\chk{vessel counts only in the analysis repo; bring it here and update}
 
 To fully account for DTS fishing mortality, we included the following
 three sources of DTS mortality: (1) directed DTS fishing by DTS vessels
@@ -2021,14 +2031,14 @@ and non-directed DTS landings are modeled using explicit catch rates,
 and non-directed DTS landings by non-DTS vessels are modeled as fixed
 removals.
 
-Métiers were determined for the DTS fleet (i.e., DTS vessels) using the
-CDFW landings receipt data from 2011-2023. We identified métiers
+\upd{Métiers were determined for the DTS fleet (i.e., DTS vessels) using the
+CDFW landings receipt data}{Métiers were determined for the DTS fleet (i.e., DTS vessels) using the PacFIN fish ticket data} from 2011-2023. We identified métiers
 targeting DTS species as well as métiers targeting non-DTS species. The
 métiers were designated based on expert knowledge of state and federal
 permit structure and were assigned to receipts based on \textbf{Table
 S11}. Ideally, these designations would be based on the permit that
 allows the capture of the landings recorded on each landing receipt, but
-this information is not recorded on the California landing receipts.
+this information is not recorded on the California landing receipts.\chk{check for PacFIN fish tickets}
 
 Ultimately, we modeled three gear-based DTS métiers and two gear-based
 non-DTS métiers. The DTS métiers correspond to the three main gear types
@@ -2038,7 +2048,7 @@ for only 51 trips and 0.03\% of total catch. The non-DTS métiers (i.e.,
 those engaged in non-DTS directed fishing) included non-DTS trawl, which
 represents, on average, approximately 9\% of total DTS catch, while the
 remaining minor métiers were grouped into an ``other'' category, as they
-collectively account for less than 0.3\% of DTS catch. Nearly all Dover
+collectively account for less than 0.3\% of DTS catch.\chk{51 trips, 0.03\%, 9\% and 0.3\% only in the analysis repo; bring it here and update} Nearly all Dover
 sole and longspine thornyhead catch by DTS vessels comes from the DTS
 trawl métier, while other métiers contribute substantially to shortspine
 thornyhead (longline) and sablefish (longline and trap) DTS catch
@@ -2055,12 +2065,12 @@ métier based on outputs from the corresponding stock assessment models
 To select ports to include in the DISPLACE framework, we focused on
 those that have historically accounted for the majority of DTS landings
 from the DTS fleet. We determined this set of ports by ranking
-cumulative 2011-2023 DTS complex landings from the DTS fleet using the
-CDFW landing receipts data. We selected the ports that cumulatively
-represented 99\% of DTS landings, resulting in a list of 12 primary
+cumulative 2011-2023 \upd{DTS complex landings from the DTS fleet using the
+CDFW landing receipts data.}{DTS complex landings from the DTS fleet using the PacFIN fish ticket data.} We selected the ports that cumulatively
+represented 99\% of DTS landings, \upd{resulting in a list of 12 primary
 ports (Crescent City, Eureka, Fort Bragg, Bodega Bay, San Francisco,
 Moss Landing, Monterey, Morro Bay, Santa Barbara, Oxnard, Newport Beach,
-and Oceanside) (\textbf{Table S1}). We then reclassified any other port
+and Oceanside)}{resulting in a list of 21 primary ports (Bellingham Bay, Lapush, Westport, Ilwaco, Astoria, Newport, Winchester Bay, Charleston (Coos Bay), Port Orford, Brookings, Crescent City, Eureka, Fort Bragg, Bodega Bay, San Francisco, Moss Landing, Monterey, Morro Bay, Santa Barbara, Newport Beach, and Oceanside)} (\textbf{Table S1}). We then reclassified any other port
 associated with a trip in our merged vessel trips dataset to the nearest
 primary port based on geographic proximity in order to ensure that all
 relevant trips are included in our analysis (\textbf{Table S2}).
@@ -2074,7 +2084,7 @@ management or economic conditions. Specified vessel parameters include
 trip-related characteristics (e.g., spatially explicit fishing effort,
 catch rate, vessel range, trip duration) as well as vessel-specific
 attributes (e.g., length, tonnage, engine power, fuel capacity). In our
-study, trip characteristics for the 214 DTS vessels were derived from
+study, trip characteristics for the 214 DTS vessels were derived\chk{vessel count only in the analysis repo; bring it here and update} from
 the merged trip dataset.
 
 DISPLACE requires spatially explicit input maps of fishing effort to
@@ -2101,7 +2111,7 @@ estimated using the vessel-specific distributions of trip-level total
 landings (\href{https://www.zotero.org/google-docs/?m9gxB6}{(Bastardie
 Francois, Nielsen, Andersen \emph{et al.} 2010)}. For each vessel, we
 used the 70th percentile fishing speed, cruising speed, storage values
-and average trip duration. Vessel range, representing how far a vessel
+and average trip duration.\chk{westcoast quantiles: speed 0.9, storage 0.8, trip duration 0.5; only in the analysis repo; bring it here and update} Vessel range, representing how far a vessel
 can travel from port, was defined as half of the maximum distance
 traveled across all trips for a given vessel, to account for round-trip
 travel. For each port-métier combination in which a vessel historically
@@ -2117,7 +2127,7 @@ NOAA Limited Entry dataset
 \href{https://www.zotero.org/google-docs/?gawWDd}{(NOAA Fisheries 2026)}
 by applying web-scraping techniques to vessels' unique identifiers. For
 vessels with missing tonnage and length values (89 and 38 of the 214 DTS
-vessels, respectively), we built two models to estimate the missing
+vessels, respectively)\chk{counts and the registry model fits only in the analysis repo; bring it here and update}, we built two models to estimate the missing
 values. The models were trained using vessels for which both registry
 information and trip-level specifications were available. A Generalized
 Additive Model (GAM) provided the best fit (R² = 0.827 for tonnage and
@@ -2239,9 +2249,9 @@ Lorenzen, Camp, and Garlock 2022)}, whereby \emph{M} decreases with body
 length according to a power function scaled to a target average \emph{M}
 across size bins.
 
-Because we model only a portion of these stocks, which span the entirety
+\upd{Because we model only a portion of these stocks, which span the entirety
 of the U.S. West Coast, we scale the population size and productivity to
-that represented in California. We determined the average percent of the
+that represented in California.}{Because we model the entire U.S. West Coast, which these stocks span, we do not scale the population size and productivity.}\chk{remove the rest of this paragraph (survey shares, Figure S21)} We determined the average percent of the
 population falling within these areas using the proportions derived from
 the West Coast Groundfish Bottom Trawl Survey
 \href{https://www.zotero.org/google-docs/?Qbp1BQ}{(Keller, Wallace, and
@@ -2252,8 +2262,8 @@ longspine thornyhead (72.3\%), sablefish (50\%), shortspine thornyhead
 (46.7\%) (\textbf{Figure S21}).
 
 The model is started at the estimate of 2011 spawning stock biomass from
-the stock assessment models Both the unscaled (coastwide) and scaled
-(California only) SSB time series and 2011 SSB estimates are shown in
+the stock assessment models \upd{Both the unscaled (coastwide) and scaled
+(California only) SSB time series and 2011 SSB estimates are shown in}{The coastwide SSB time series and 2011 SSB estimates are shown in}
 \textbf{Figure S22}.
 
 The shortspine thornyhead stock assessment estimates SSB in terms of
@@ -2293,7 +2303,7 @@ the following two equations:
 \(b = \frac{5h - 1}{{SSB}_{0}(1 - h)}\)
 
 We used the SSB\textsubscript{0} estimate directly estimated by the
-stock assessment except for shortspine thornyhead and petrale sole. The
+stock assessment \upd{except for shortspine thornyhead and petrale sole.}{except for shortspine thornyhead.} The
 stock assessments for these species estimate spawners in terms of eggs
 rather than biomass. We derived SSB\textsubscript{0} for these stocks as
 the first estimate of spawning stock biomass derived following the
@@ -2316,7 +2326,7 @@ in \textbf{Figure S24} below.
 parametrization}\label{s6.-economic-parametrization}
 
 \ul{Fish prices}: We use prices from landing receipts for the pre-merge
-DTS vessel selection (245 vessels) to ensure they reflect actual values
+DTS vessel selection (245 vessels)\chk{vessel count only in the analysis repo; bring it here and update} to ensure they reflect actual values
 rather than being affected by losses during the VMS-landing receipt
 merging process. Prices were adjusted for inflation to 2023 using the
 priceR package
@@ -2339,7 +2349,7 @@ Mioto, and Shalloway 2024)}. The inflation-adjusted average price was
 tax. The same dataset references a 8.5\% fuel tax applied in Eureka in
 2011. We use this value as our reference, since other tax information
 refers to periods prior to 2010. Applying this tax results in a final
-fuel cost of \$1.29 per liter, which we use to represent the
+fuel cost of \$1.29 per liter, which we use to represent\chk{the westcoast model uses a fuel price per port; update this paragraph from the analysis repo} the
 fuel-related cost in the model for both the validation period and
 projection.
 
@@ -2349,7 +2359,7 @@ to those ``required to be licensed to receive fish from commercial
 fishermen and, commercial fishermen licensed as a Fisherman's Retailer,
 must pay Quarterly Fish Landing Fees, for fish landed, to the CDFW,''
 meaning the landing fee is paid by the buyer or intermediaries, and not
-by the fishermen \href{https://www.zotero.org/google-docs/?L9FrKE}{(CDFW
+by the fishermen\chk{California rule; check Washington and Oregon landing fees} \href{https://www.zotero.org/google-docs/?L9FrKE}{(CDFW
 2025)}.
 
 \ul{Opportunity interest rate:} We define the opportunity interest rate
@@ -2388,7 +2398,7 @@ characteristics or detailed group-level information. Nonetheless, it
 provides average estimates by broader categories. For our study, we use
 the following available aggregation categories: economic metrics by
 available ports of interest (i.e., Crescent City, Eureka, Fort Bragg,
-San Francisco, and Morro Bay/Monterey), vessel size categories (i.e.,
+San Francisco, and Morro Bay/Monterey)\chk{California ports only; check the Washington and Oregon ports used}, vessel size categories (i.e.,
 less than 60 ft, between 60 and 80 ft, and greater than 80 ft), and
 fishery type (i.e., groundfish using trawl gear, and groundfish fixed
 gear vessels with a trawl endorsement). We then match these economic
@@ -2426,8 +2436,8 @@ different fishery context by Vastenhoud et al. (2023).
 
 \paragraph{S7. Model fit}\label{s7.-model-fit}
 
-Despite good agreement in annual SSB variability across all explicit
-species (R² = 0.989), the simulated SSB trajectories for each individual
+\upd{Despite good agreement in annual SSB variability across all explicit
+species (R² = 0.989),}{Despite good agreement in annual SSB variability across all explicit species (R² = 0.992),} the simulated SSB trajectories for each individual
 species slightly deviate from those reported in the stock assessments
 (\textbf{Figure S7}). While the model does not reproduce exactly the SSB
 trends observed in the assessments, we capture the near-static
@@ -2450,8 +2460,8 @@ relevant at the node or specific fishing-ground level.
 
 \subsubsection{Supplemental tables}\label{supplemental-tables}
 
-\textbf{Table S1.} \emph{Total port-level DTS landings from DTS fleet
-using CDFW landings receipts 2011-2023. Only ports accounting for 99\%
+\textbf{Table S1.} \emph{Total port-level DTS \upd{landings from DTS fleet
+using CDFW landings receipts 2011-2023.}{landings from DTS fleet using PacFIN fish tickets 2011-2023.} Only ports accounting for 99\%
 of cumulative landings are shown.}
 
 {\csvdigits{2}\csvtable[l]{portsummary}{tblS1-dts_port_summary}{port,t,pct,cum}{Port name,Landings (mt),\% of total landings,Cumulative \% of total landings}{}}
@@ -2670,8 +2680,8 @@ DTS trips) and (B) the percentage of DTS landings from 2011-2023
 represented by vessels meeting different levels of specialization. In
 both plots, a point represents a single fishing vessel. In (B), red
 points show that vessels whose trips are more than 50\% DTS trips
-constitute 53.6\% of all DTS landings and vessels whose trips are more
-than 25\% DTS trips constitute 89.9\% of DTS landings. These reference
+\upd{constitute 53.6\% of all DTS landings and vessels whose trips are more
+than 25\% DTS trips constitute 89.9\% of DTS landings.}{constitute 23.4\% of all DTS landings, vessels whose trips are more than 25\% DTS trips constitute 66.7\%, and vessels whose trips are more than 10\% DTS trips constitute 90.1\% of DTS landings.} These reference
 values are marked by gray dotted lines in both panels.}
 
 \emph{\hfill\break
@@ -2762,7 +2772,7 @@ activity from at least three vessels are displayed.
 \textbf{Figure S10.} Spatial redistribution of DTS trap fishing effort
 within high-importance cetacean BIAs (Importance Score 3 from Harrison
 et al. (2023)) under OWF scenario relative to BAU. (A) High-importance
-BIAs intersecting the study area for blue, gray, and humpback whales.
+\upd{BIAs intersecting the study area for blue, gray, and humpback whales.}{BIAs intersecting the study area for blue, gray, humpback, and killer whales.}
 (B) Cell-level difference in average annual fishing effort (Δ effort, h
 = OWF − BAU) for the 10-year simulations. Colors are truncated to the
 1st and 99th percentiles (Q1--Q99) to reduce the influence of extreme
@@ -2803,7 +2813,7 @@ an unpaired Student's t-test (α = 0.05). Outliers not shown.
 closure scenario and the no-exchange diagnostic scenario, in which fish
 cannot move into or out of the lease areas. Data are shown for
 simulation time step 70129 of 87673, corresponding to the latest point
-at which species spatial results are available from DISPLACE outputs.
+at which species spatial results are available from DISPLACE outputs.\chk{time steps only in the analysis repo; bring it here and update}
 
 \paperfig{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
 
@@ -2835,7 +2845,7 @@ Student's t-test (α = 0.05). Outliers not shown.
 
 
 \textbf{Figure S16.} Differences in key metrics between the BAU and
-no-exchange diagnostic scenario, disaggregated by port. Boxplots show
+\upd{no-exchange diagnostic scenario, disaggregated by port. Boxplots}{no-exchange diagnostic scenario, disaggregated by lease area. Boxplots} show
 the distribution across simulation replicates of percent change
 (no-exchange vs. BAU) for each metric. The colored circle shows the
 difference between scenario means (averaged across replicates), with
@@ -2861,9 +2871,9 @@ Solid lines indicate distances where the lease area significantly
 influences how effort changes with distance. Dotted lines indicate the
 distances beyond which no significant influence is detected, defining
 the reference level. These distances define the reference level. Grey
-shading represents 95\% confidence intervals. Red curve corresponds to
+shading represents 95\% confidence intervals. \upd{Red curve corresponds to
 the original OWF closure scenario while black lines indicate the
-no-exchange diagnostic scenario.
+no-exchange diagnostic scenario.}{Black lines and grey shading correspond to the original OWF closure scenario, while the red curve indicates the no-exchange diagnostic scenario.}
 
 \paperfig{figures/figS18-dts_growth_relationship.png}
 
@@ -2902,8 +2912,8 @@ the modelling.
 
 \paperfig{figures/figS23-dts_number_at_length.png}
 
-\textbf{Figure S23}. The unscaled (coastwide) and scaled (California
-only) number of fish at length in 2011 by species.
+\textbf{Figure S23}. \upd{The unscaled (coastwide) and scaled (California
+only) number of fish at length in 2011 by species.}{The coastwide number of fish at length in 2011 by species.}
 
 \paperfig{figures/figS24-dts_stock_recruit_curves.png}
 
@@ -2915,6 +2925,6 @@ millions of recruits and 1000s of metric tons of spawners for visual
 ease. The unscaled curve represents the stock-recruit relationship for
 the coastwide population and the scaled curve represents the
 stock-recruit relationship for the portion of the population in
-California.
+California.\chk{the whole coast is modelled, so the scaled and unscaled curves are the same}
 
 \end{document}
