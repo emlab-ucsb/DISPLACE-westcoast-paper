@@ -10,6 +10,18 @@ landings_explicit_species_color_palette <- c(
   "Shortspine thornyhead" = paletteer::paletteer_d("colorblindr::OkabeIto")[[7]]
 )
 
+### Colours of the effort-difference maps (validation, scenario, BIA): blue
+# for decreases (the five blues of ColorBrewer RdBu), white at 0, and white to
+# red for increases (interpolated in Lab, as ggplot2's scale_fill_gradient2).
+# 0 is kept at white by rescale_mid() where the scale is used.
+diff_map_colours <- function() {
+  c(
+    rev(RColorBrewer::brewer.pal(11, "RdBu"))[1:5],
+    "white",
+    scales::seq_gradient_pal("white", "red", "Lab")(seq(0.2, 1, length.out = 5))
+  )
+}
+
 landings_implicit_species_color_palette <- c(
   "Petrale sole" = paletteer::paletteer_d("colorblindr::OkabeIto")[[5]],
   "Other" = paletteer::paletteer_d("colorblindr::OkabeIto")[[4]]
@@ -1877,11 +1889,9 @@ generate_validation_fe_differences_map <- function(
       bg.color = scales::alpha("white", 0.6),
       bg.r = 0.1
     ) +
-    ggplot2::scale_fill_gradient2(
-      low = "black",
-      mid = "white",
-      high = "red",
-      midpoint = 0,
+    ggplot2::scale_fill_gradientn(
+      colours = diff_map_colours(),
+      rescaler = ~ scales::rescale_mid(.x, mid = 0),
       name = "Δ Average annual fishing effort (h)\nSimulated - Observed",
       trans = "identity",
       breaks = {
@@ -2809,11 +2819,9 @@ generate_scenario_diff_maps <- function(
   mid_step <- 10^floor(log10(mid_raw))
   mid <- round(mid_raw / mid_step) * mid_step
 
-  shared_scale <- ggplot2::scale_fill_gradient2(
-    low = "black",
-    mid = "white",
-    high = "red",
-    midpoint = 0,
+  shared_scale <- ggplot2::scale_fill_gradientn(
+    colours = diff_map_colours(),
+    rescaler = ~ scales::rescale_mid(.x, mid = 0),
     name = "Δ Average annual\nfishing effort (h) OWF - BAU",
     trans = "identity",
     breaks = c(q[[1]], -mid, 0, mid, q[[2]]),
@@ -7207,7 +7215,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
   }
 
   box_caption <- if (grouping_by == "harbour") {
-    "\u2731 Significant differences\n\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area"
+    "\u2731 Significant differences\n\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area\nShaded: ports with at least one significant metric"
   } else {
     "\u2731 Significant differences"
   }
@@ -7328,13 +7336,46 @@ generate_change_report_table_disaggregated_boxplot <- function(
       legend.key.height = grid::unit(0.4, "cm"),
       legend.key.spacing.y = grid::unit(0.1, "cm"),
       legend.text = ggplot2::element_text(size = 9),
-      legend.title = ggplot2::element_text(size = 9)
+      # space between the keys and a title placed to their right (ports)
+      legend.title = ggplot2::element_text(size = 9, margin = ggplot2::margin(l = 12))
     )
+
+  # Ports with at least one significant metric: a shaded column behind every
+  # panel of each panel column, through the facet titles (port boxplots only)
+  shade_groups <- if (grouping_by == "harbour") {
+    unique(as.character(sig_box_annotations[[grouping_by]]))
+  } else {
+    character()
+  }
 
   # If odd number of facets, remove x-axis labels from the lone bottom-left panel
   n_facets <- length(unique(na.omit(pct_change_sims$metric)))
-  if (n_facets %% 2 == 1) {
+  if (n_facets %% 2 == 1 || length(shade_groups) > 0) {
     gt <- ggplot2::ggplotGrob(diff_plot)
+  }
+  if (length(shade_groups) > 0) {
+    # x positions on the discrete axis; the default expansion (0.6 on each
+    # side) puts position i at (i - 0.4) / (n + 0.2) of the panel width
+    x_levels <- levels(droplevels(pct_change_sims[[grouping_by]]))
+    n_x <- length(x_levels)
+    pos <- match(shade_groups, x_levels)
+    pos <- pos[!is.na(pos)]
+    shade <- grid::rectGrob(
+      x = grid::unit((pos - 0.9) / (n_x + 0.2), "npc"),
+      width = grid::unit(1 / (n_x + 0.2), "npc"),
+      y = 0, height = 1, just = c("left", "bottom"),
+      gp = grid::gpar(fill = "grey92", col = NA)
+    )
+    panels <- gt$layout[grepl("^panel", gt$layout$name), ]
+    for (l in unique(panels$l)) {
+      gt <- gtable::gtable_add_grob(
+        gt, shade,
+        t = min(panels$t[panels$l == l]), b = max(panels$b[panels$l == l]),
+        l = l, z = 0.5, clip = "on", name = paste0("shade-", l)
+      )
+    }
+  }
+  if (n_facets %% 2 == 1) {
     panels <- gt$layout[grepl("^panel", gt$layout$name), ]
     last_row_t <- max(panels$t)
     lone_l <- min(panels$l[panels$t == last_row_t])
@@ -7344,6 +7385,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
       target <- target[which.min(target$t), ]
       gt$grobs[[which(gt$layout$name == target$name[1])]] <- grid::nullGrob()
     }
+  }
+  if (n_facets %% 2 == 1 || length(shade_groups) > 0) {
     diff_plot <- cowplot::ggdraw() + cowplot::draw_grob(gt)
   }
 
@@ -8648,6 +8691,179 @@ generate_abundance_change_comparison <- function(
   )
 }
 
+# Port-to-port transfers of catch (Sankey) ----
+#
+# Where vessels' landings move between ports under the closure. For each
+# vessel, its catch landed at each port (mean over replicates, closure - BAU):
+# ports where it lands less are sources, ports where it lands more are
+# destinations, and the smaller of its total loss and total gain is split
+# between them in proportion to the losses and gains. Summed over vessels, by
+# vessel group (Humboldt-lease, Morro Bay-lease, other vessels), this gives
+# port-to-port flows. The flows are an accounting of where each vessel's
+# landings shift, not fish moved between ports: what a vessel lands less at
+# one port can be other species caught on other grounds where it lands more.
+# Ports are ordered north to south; labels give each port's total (t) and, in
+# brackets, its share of all catch landed at the port in BAU. Flows under
+# `min_flow` t are not drawn (both of their ends, so the two sides stay equal).
+generate_port_transfer_sankey <- function(
+  loglike_baseline,
+  loglike_closure,
+  vessels_fishing_in_closures,
+  names_harbours_file,
+  min_flow = 1
+) {
+  harbours <- utils::read.table(names_harbours_file, header = TRUE)
+  port_of <- stats::setNames(harbours$name, harbours$node)
+  read_catch <- function(d, scenario) {
+    d <- data.table::as.data.table(d)
+    d[, .(
+      simulation, VE_REF,
+      port = port_of[as.character(idx_node)],
+      catch = (pop.0 + pop.1 + pop.2 + pop.3 + pop.4) / 1000,
+      scenario = scenario
+    )]
+  }
+  d <- rbind(read_catch(loglike_baseline, "baseline"), read_catch(loglike_closure, "closure"))
+  n_sim <- d[, .(n = data.table::uniqueN(simulation)), by = scenario]
+
+  # mean catch per vessel and port, BAU and closure
+  v <- d[, .(catch = sum(catch)), by = .(scenario, VE_REF, port)]
+  v <- merge(v, n_sim, by = "scenario")[, catch := catch / n]
+  v <- data.table::dcast(v, VE_REF + port ~ scenario, value.var = "catch", fill = 0)
+  v[, delta := closure - baseline]
+  v[, group := data.table::fifelse(
+    VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_humboldt,
+    "Humboldt-lease vessels",
+    data.table::fifelse(
+      VE_REF %in% vessels_fishing_in_closures$vessels_fishing_in_closures,
+      "Morro Bay-lease vessels", "Other vessels"
+    )
+  )]
+
+  # per vessel: its losses split over its gains
+  flows <- v[, {
+    L <- .SD[delta < 0]
+    G <- .SD[delta > 0]
+    if (!nrow(L) || !nrow(G)) {
+      NULL
+    } else {
+      V <- min(sum(-L$delta), sum(G$delta))
+      data.table::CJ(i = seq_len(nrow(L)), j = seq_len(nrow(G)))[, .(
+        from = L$port[i], to = G$port[j],
+        t = V * (-L$delta[i] / sum(-L$delta)) * (G$delta[j] / sum(G$delta))
+      )]
+    }
+  }, by = .(VE_REF, group)]
+  fs <- flows[, .(t = sum(t)), by = .(group, from, to)][t >= min_flow]
+
+  # port BAU catch (all vessels), for the percentages
+  bau <- d[scenario == "baseline", .(bau = sum(catch)), by = port]
+  bau[, bau := bau / n_sim$n[n_sim$scenario == "baseline"]]
+
+  order_ns <- c(
+    "BELLINGHAM_BAY", "LAPUSH", "WESTPORT", "ILWACO", "ASTORIA", "NEWPORT",
+    "WINCHESTER_BAY", "CHARLESTON_(COOS_BAY)", "PORT_ORFORD", "BROOKINGS",
+    "CRESCENT_CITY", "EUREKA", "FORT_BRAGG", "BODEGA_BAY", "SAN_FRANCISCO",
+    "MOSS_LANDING", "MONTEREY", "MORRO_BAY", "SANTA_BARBARA", "NEWPORT_BEACH",
+    "OCEANSIDE"
+  )
+  gap <- 0.06 * sum(fs$t) / 10
+  # node positions, north at the top; ymin holds each node's top edge
+  node_pos <- function(side) {
+    n <- fs[, .(tot = sum(t)), by = c(side)]
+    data.table::setnames(n, side, "port")
+    n <- n[order(match(port, order_ns))]
+    n[, ymax := cumsum(tot) + (seq_len(.N) - 1) * gap]
+    n[, ymin := ymax - tot]
+    n[, `:=`(ymin = max(ymax) - ymin, ymax = max(ymax) - ymax)]
+    n[, pct := 100 * tot / bau$bau[match(port, bau$port)]]
+    n[]
+  }
+  L <- node_pos("from")
+  R <- node_pos("to")
+  # label positions: node centres, pushed apart where small nodes sit close
+  # together (top to bottom), with a leader line when a label moves
+  spread_labels <- function(n) {
+    sep <- 0.022 * max(c(L$ymin, R$ymin))
+    y <- (n$ymin + n$ymax) / 2
+    for (i in seq_along(y)[-1]) y[i] <- min(y[i], y[i - 1] - sep)
+    n[, label_y := y][]
+  }
+  L <- spread_labels(L)
+  R <- spread_labels(R)
+  fs <- fs[order(match(from, order_ns), match(to, order_ns), group)]
+  fs[, l_top := L$ymin[match(from, L$port)] - cumsum(t) + t, by = from]
+  fs <- fs[order(match(to, order_ns), match(from, order_ns), group)]
+  fs[, r_top := R$ymin[match(to, R$port)] - cumsum(t) + t, by = to]
+  ribbon <- data.table::rbindlist(lapply(seq_len(nrow(fs)), function(k) {
+    x <- seq(0, 1, length.out = 50)
+    s <- (1 - cos(pi * x)) / 2
+    top <- fs$l_top[k] + (fs$r_top[k] - fs$l_top[k]) * s
+    data.table::data.table(
+      id = k, group = fs$group[k],
+      x = c(x, rev(x)), y = c(top, rev(top - fs$t[k]))
+    )
+  }))
+  lab <- function(p) tools::toTitleCase(tolower(gsub("_", " ", p)))
+  # vessel groups: Okabe-Ito orange and purple, others grey (red and blue mean
+  # increase and decrease elsewhere in the paper)
+  cols <- c(
+    "Humboldt-lease vessels" = "#E69F00",
+    "Morro Bay-lease vessels" = "#CC79A7",
+    "Other vessels" = "grey60"
+  )
+  ggplot2::ggplot() +
+    ggplot2::geom_polygon(
+      data = ribbon,
+      ggplot2::aes(x, y, group = id, fill = group),
+      alpha = 0.55, colour = NA
+    ) +
+    ggplot2::geom_rect(
+      data = L, ggplot2::aes(xmin = -0.03, xmax = 0, ymin = ymax, ymax = ymin),
+      fill = "grey30"
+    ) +
+    ggplot2::geom_rect(
+      data = R, ggplot2::aes(xmin = 1, xmax = 1.03, ymin = ymax, ymax = ymin),
+      fill = "grey30"
+    ) +
+    ggplot2::geom_segment(
+      data = L,
+      ggplot2::aes(x = -0.035, xend = -0.05, y = (ymin + ymax) / 2, yend = label_y),
+      linewidth = 0.2, colour = "grey50"
+    ) +
+    ggplot2::geom_segment(
+      data = R,
+      ggplot2::aes(x = 1.035, xend = 1.05, y = (ymin + ymax) / 2, yend = label_y),
+      linewidth = 0.2, colour = "grey50"
+    ) +
+    ggplot2::geom_text(
+      data = L,
+      ggplot2::aes(x = -0.055, y = label_y,
+                   label = sprintf("%s  -%.0f t (-%.1f%%)", lab(port), tot, pct)),
+      hjust = 1, size = 3
+    ) +
+    ggplot2::geom_text(
+      data = R,
+      ggplot2::aes(x = 1.055, y = label_y,
+                   label = sprintf("%s  +%.0f t (+%.1f%%)", lab(port), tot, pct)),
+      hjust = 0, size = 3
+    ) +
+    ggplot2::annotate(
+      "text", x = c(-0.015, 1.015), y = max(c(L$ymin, R$ymin)) * 1.04,
+      label = c("Lands less", "Lands more"), fontface = "bold", size = 3.4
+    ) +
+    ggplot2::scale_fill_manual(values = cols, name = NULL) +
+    ggplot2::scale_x_continuous(limits = c(-0.65, 1.65)) +
+    ggplot2::labs(
+      subtitle = paste0(
+        "Total catch (t) over the 10 simulated years (mean of replicates); flows of at least ",
+        min_flow, " t.\nIn brackets: % of all catch landed at the port in BAU"
+      )
+    ) +
+    ggplot2::theme_void(base_size = 10) +
+    ggplot2::theme(legend.position = "bottom")
+}
+
 generate_lease_contribution_table <- function(
   vmslike_baseline,
   loglike_baseline,
@@ -9463,11 +9679,9 @@ generate_fe_significance_bia_maps <- function(
   mid_step <- 10^floor(log10(mid_raw))
   mid <- round(mid_raw / mid_step) * mid_step
 
-  shared_scale <- ggplot2::scale_fill_gradient2(
-    low = "black",
-    mid = "white",
-    high = "red",
-    midpoint = 0,
+  shared_scale <- ggplot2::scale_fill_gradientn(
+    colours = diff_map_colours(),
+    rescaler = ~ scales::rescale_mid(.x, mid = 0),
     name = "Δ Average annual DTS trap\nfishing effort (h) OWF - BAU",
     trans = "identity",
     breaks = c(q[[1]], -mid, 0, mid, q[[2]]),

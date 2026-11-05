@@ -1106,6 +1106,22 @@ list(
     )),
     format = "file"
   ),
+  # Where vessels' landings (catch) move between ports under the closure, by
+  # vessel group (Sankey)
+  tar_target(
+    port_transfers_sankey_catch_all,
+    save_figure(
+      generate_port_transfer_sankey(
+        readRDS(loglike_baseline_file),
+        readRDS(loglike_closure_file),
+        vessels_fishing_in_closures,
+        names_harbours_file,
+        min_flow = 1
+      ),
+      "fig-port_transfers_sankey_catch_all.png", w = 9, h = 10
+    ),
+    format = "file"
+  ),
 
   # Popnodes (popnodes_inc, written at steps 26281 and 70129): one
   # data.table per (run, scenario). The two runs share a baseline, so there
