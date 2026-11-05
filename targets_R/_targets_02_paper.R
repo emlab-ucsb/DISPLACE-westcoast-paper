@@ -1422,6 +1422,37 @@ list(
     )),
     format = "file"
   ),
+  # Fuel price used in the simulations: one price for every harbour
+  # (fuel_price_liter of the vessel table in the DISPLACE inputs, written by
+  # the analysis repo's fisheries pipeline: mean EFIN quote over the model's
+  # harbours, 2023 USD, plus the 8.5% fuel tax). The pre-tax values are
+  # derived with the same tax and the US gallon (3.78541 l).
+  tar_target(
+    vessels_specifications_input_file,
+    file.path(
+      displace_inputs_dir, "DISPLACE_raw_inputs", "westcoast_validation",
+      "FISHERIES", "vessels_specifications_per_harbour_metiers.csv"
+    ),
+    format = "file"
+  ),
+  tar_target(
+    fuel_price_table,
+    {
+      price <- unique(readr::read_csv(
+        vessels_specifications_input_file,
+        col_select = "fuel_price_liter", show_col_types = FALSE
+      )$fuel_price_liter)
+      stopifnot(length(price) == 1)
+      fuel_tax <- 0.085
+      save_tables(list("fuel_price" = tibble::tibble(
+        usd_per_liter_after_tax = price,
+        usd_per_liter_before_tax = price / (1 + fuel_tax),
+        usd_per_gallon_before_tax = price / (1 + fuel_tax) * 3.78541,
+        fuel_tax = fuel_tax
+      )))
+    },
+    format = "file"
+  ),
   # Calibration settings of the runs (analysis repo inputs/run_parameters.csv,
   # copied to data/model_settings): one row per run (validation, scenario,
   # scenario_nodiff)

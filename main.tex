@@ -452,14 +452,14 @@ case-specific wind farm scenarios
 2015)}. This paper represents the first application of DISPLACE outside
 of Europe and the first to incorporate species-specific adult movement.
 
-We used DISPLACE version \upd{1.6.1}{1.9.3}\chk{a west-coast build of 1.9.3 (run notes in data/model\_settings/run\_parameters.csv)} and defined two main scenarios: (1) a
+We used DISPLACE version \upd{1.6.1}{1.9.5} and defined two main scenarios: (1) a
 baseline scenario representing business-as-usual (BAU) fishing activity
 (i.e., no OWF development), and (2) a closure scenario in which no
 fishing occurs within OWFs. The spatial domain encompasses waters off
 \upd{the coast of California, extending latitudinally from the U.S.-Mexico
 border to Cape Blanco, Oregon (32.0°- 42.6° N) and longitudinally from
 125.1° W to 117.3° W, based on the historical fishing grounds of the
-California DTS fleet.}{the U.S. West Coast (Washington, Oregon, and California), extending latitudinally from the U.S.-Mexico border to the U.S.-Canada border (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on the historical fishing grounds of the West Coast DTS fleet.}\chk{extent of the westcoast graph nodes (coord2.dat), harbour nodes included} The fishing arena is defined as a network of
+California DTS fleet.}{the U.S. West Coast (Washington, Oregon, and California), extending latitudinally from the U.S.-Mexico border to the U.S.-Canada border (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on the historical fishing grounds of the West Coast DTS fleet.} The fishing arena is defined as a network of
 nodes, equidistant and spaced 4 km apart (\textbf{Figure 1}). All data
 processing was done using R \upd{4.5.0}{4.6.1} (R Core Team, 2026).
 
@@ -582,8 +582,8 @@ natural mortality, annual recruitment, and simulated fishing mortality.
 was selected because it had substantial landings attributed to trips
 that fished within the lease areas based on the merged VMS-landings
 receipt dataset, actually exceeding landings of shortspine thornyhead in
-volume (\textbf{Table S3}).}{We also included one implicitly modeled stock, a catch-all ``other'' stock.}\chk{the westcoast model's stocks are SAB, MIP, SJZ, SJU and OTH (no petrale sole)} All other minor species caught by the DTS
-fleet were aggregated into a general ``other'' stock.
+volume (\textbf{Table S3}).}{} All other minor species caught by the DTS
+fleet were aggregated into a general ``other'' stock\upd{.}{ and modeled implicitly.}
 
 For the four explicitly modeled species, we parameterized the biological
 traits in DISPLACE using the following recent stock assessments: the
@@ -599,12 +599,12 @@ The life history parameters were extracted directly from the Stock
 Synthesis output files using the \emph{r4ss} R package
 \href{https://www.zotero.org/google-docs/?LmChRA}{(Taylor et al. 2021)}.
 We averaged sex-specific life history parameters given the absence of
-sex structure in DISPLACE. \upd{We scaled the initial population abundances}{Because the model covers the entire U.S. West Coast, we did not scale the initial population abundances}
-and recruitment at unfished levels \upd{to represent the portion of each
+sex structure in DISPLACE. \upd{We scaled the initial population abundances
+and recruitment at unfished levels to represent the portion of each
 stock residing off the coast of California using ratios derived from the
-West Coast Groundfish Bottom Trawl Survey}{}\chk{remove the survey citation and the Figure S21 reference}
-\href{https://www.zotero.org/google-docs/?vFEK3Y}{(Keller et al. 2017)}
-(\textbf{Figure S21}). We then used modeled current species
+West Coast Groundfish Bottom Trawl Survey
+\mbox{\href{https://www.zotero.org/google-docs/?vFEK3Y}{(Keller et al. 2017)}}
+(\textbf{Figure S21}).}{} We then used modeled current species
 distributions from
 \href{https://www.zotero.org/google-docs/?uT8Qmr}{(Liu OR \emph{et al.}
 2023)} to initialize the spatial distributions of the four DTS species.
@@ -622,7 +622,7 @@ the \emph{priceR} package
 \href{https://www.zotero.org/google-docs/?HTRToW}{(Condylios et al.
 2024)}. For each species, we used the average landing price for the \upd{245}{535}
 pre-merged dataset DTS vessels (\textbf{Table S4}). We used a fuel cost
-of \$1.29 per liter\chk{the westcoast model uses one price for all harbours: \$1.14 per liter after the 8.5\% tax, the mean EFIN quote over the model\textquotesingle s Washington, Oregon and California harbours (analysis repo); porting it needs the priceR package in renv} based on fuel price data obtained from the Fisheries
+of \$\upd{1.29}{1.14} per liter based on fuel price data obtained from the Fisheries
 Economics Data Program
 \href{https://www.zotero.org/google-docs/?28v8Sm}{(PSMFC, n.d.)}. We
 defined several other economic parameters, including variable costs,
@@ -699,20 +699,20 @@ ensure alignment with observed values in the merged trip dataset. The
 calibration was performed by simulating the system over a validation
 period of 13 years (i.e., 2011-2023) and iteratively adjusting
 variable-specific correction factors to improve the ability of the model
-to reproduce observed metrics. Vessel fishing speed, steaming speed,
-storage capacity, and trip duration were calibrated by using the \upd{70th
-percentile value from observed distributions}{90th (fishing and steaming speed), 80th (storage capacity), and 50th (trip duration) percentiles of the observed distributions, with trip time capped at each vessel\textquotesingle s 70th percentile}.\chk{the next sentences no longer match the westcoast calibration: catch rates are quantiles of the observed trip catch rates (sablefish 0.95, Dover sole 0.8, longspine 0.99, shortspine 0.8) instead of correction factors, and there are no L50, M or go-fishing multipliers (tables/tbl-calibration\_settings.csv)} Higher speeds, times, and
+to reproduce observed metrics. \upd{Vessel fishing speed, steaming speed,
+storage capacity, and trip duration were calibrated by using the 70th
+percentile value from observed distributions.}{Vessel speeds (fishing and steaming), storage capacity, and trip duration were calibrated using the 90th, 80th, and 70th percentile values, respectively, of their observed distributions.} Higher speeds, times, and
 storage capacities, within the observed limits for each vessel, helped
 to balance times at sea with fishing effort, while still maintaining
-landing volumes consistent with the observed data. Following the
+landing volumes consistent with the observed data. \upd{Following the
 calibration approach of previous DISPLACE applications
-\href{https://www.zotero.org/google-docs/?qnsaKN}{(Bastardie et al.
-2015, Bastardie et al. 2017)}, species-specific correction factors were
+\mbox{\href{https://www.zotero.org/google-docs/?qnsaKN}{(Bastardie et al.
+2015, Bastardie et al. 2017)}}, species-specific correction factors were
 also applied to catch rates to improve agreement between simulated and
-observed landings. Species-specific correction factors were further
+observed landings.}{To improve agreement between simulated and observed landings, the catch rate of each vessel, métier, and port for each explicitly modeled species was set to a species-specific percentile of the observed catch per fishing hour on the trips that landed the species (95th for sablefish, 80th for Dover sole, 99th for longspine thornyhead, and 80th for shortspine thornyhead), multiplied by the proportion of trips that landed it; the ``other'' stock kept its average catch rate.} Species-specific correction factors were further
 applied to the fish length at 50\% maturity (L\textsubscript{50}) and
 instantaneous mortality (\emph{M}) rates to align population dynamics
-with observed spawning stock biomass (SSB). See \textbf{Table S5} for a
+with observed spawning stock biomass (SSB).\chk{no L50 or M multipliers in the westcoast calibration (the stock assessments\textquotesingle{} values are used), and no go-fishing multiplier (next paragraph)} See \textbf{Table S5} for a
 summary of the calibrated parameters.
 
 Some of the discrepancy between the number of simulated and observed
@@ -2338,18 +2338,18 @@ Data Program (PSMFC 2025). Since fuel price values and trends are
 consistent across ports, we applied a uniform price across all primary
 ports included in our study based on the data for the primary ports
 available in the fuel dataset (i.e., Fort Bragg, Crescent City, Eureka,
-Moss Landing, Morro Bay, San Francisco, and Santa Barbara). For our
+Moss Landing, Morro Bay, San Francisco, and Santa Barbara).\chk{the price is now the mean over the EFIN quotes of the model\textquotesingle s harbours in Washington, Oregon and California; list those ports (analysis repo)} For our
 analysis, we assigned the same average fuel price across all ports and
 vessels from 2011 to 2023, converted from dollars per gallon to dollars
 per liter. These prices reflect the values at the time they were
 collected, so we adjusted them for inflation to 2023 using the priceR
 package \href{https://www.zotero.org/google-docs/?WwhwO3}{(Condylios,
 Mioto, and Shalloway 2024)}. The inflation-adjusted average price was
-\$4.47 per gallon, or \$1.18 per liter. These prices are reported before
+\$\upd{4.47}{3.98} per gallon, or \$\upd{1.18}{1.05} per liter. These prices are reported before
 tax. The same dataset references a 8.5\% fuel tax applied in Eureka in
 2011. We use this value as our reference, since other tax information
 refers to periods prior to 2010. Applying this tax results in a final
-fuel cost of \$1.29 per liter, which we use to represent\chk{\$1.14 per liter after tax, from EFIN quotes for Washington, Oregon and California (analysis repo); update this paragraph} the
+fuel cost of \$\upd{1.29}{1.14} per liter, which we use to represent the
 fuel-related cost in the model for both the validation period and
 projection.
 
