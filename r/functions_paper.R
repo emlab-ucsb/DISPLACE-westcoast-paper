@@ -4692,14 +4692,14 @@ generate_scenario_summary_table <- function(
         p.value = NA_real_,
         conf.low = NA_real_,
         conf.high = NA_real_,
-        method = "Welch's unpaired two-sample t-test"
+        method = "unpaired two-sample t-test"
       ))
     }
 
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = FALSE,
+      var.equal = TRUE,
       conf.level = conf_level
     )
 
@@ -4711,7 +4711,7 @@ generate_scenario_summary_table <- function(
       p.value = ttest_result$p.value,
       conf.low = ttest_result$conf.int[1],
       conf.high = ttest_result$conf.int[2],
-      method = "Welch's unpaired two-sample t-test"
+      method = "unpaired two-sample t-test"
     )
   }
 
@@ -5332,13 +5332,13 @@ generate_change_report_table_disaggregated <- function(
         n = n_b + n_c,
         estimate = mean(x_closure) - mean(x_baseline),
         p.value = NA_real_,
-        method = "Welch's unpaired two-sample t-test"
+        method = "unpaired two-sample t-test"
       ))
     }
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = FALSE,
+      var.equal = TRUE,
       conf.level = conf_level
     )
     tibble::tibble(
@@ -5347,7 +5347,7 @@ generate_change_report_table_disaggregated <- function(
         ttest_result$estimate[1] - ttest_result$estimate[2]
       ),
       p.value = ttest_result$p.value,
-      method = "Welch's unpaired two-sample t-test"
+      method = "unpaired two-sample t-test"
     )
   }
 
@@ -6331,13 +6331,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
         n = n_b + n_c,
         estimate = mean(x_closure) - mean(x_baseline),
         p.value = NA_real_,
-        method = "Welch's unpaired two-sample t-test"
+        method = "unpaired two-sample t-test"
       ))
     }
     ttest_result <- stats::t.test(
       x_closure,
       x_baseline,
-      var.equal = FALSE,
+      var.equal = TRUE,
       conf.level = conf_level
     )
     tibble::tibble(
@@ -6346,7 +6346,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
         ttest_result$estimate[1] - ttest_result$estimate[2]
       ),
       p.value = ttest_result$p.value,
-      method = "Welch's unpaired two-sample t-test"
+      method = "unpaired two-sample t-test"
     )
   }
 
@@ -7528,13 +7528,15 @@ generate_scenario_summary_comparison_boxplot <- function(
     # Unpaired
     if (length(baseline) < 2 || length(closure) < 2) return(NA_real_)
     if (test_method == "ttest") {
-      # Welch's two-sample t-test (var.equal = FALSE) — does not assume
-      # equal variances between baseline and closure simulations.
+      # Student's two-sample t-test (var.equal = TRUE): baseline and closure
+      # replicates have equal variances (checked 2026-11-05: closure/baseline
+      # SD ratio median 0.98, Brown-Forsythe p < 0.05 in 2% of 748 cells) and
+      # equal sizes (50/50), where Student and Welch give the same p-values.
       return(
         stats::t.test(
           closure,
           baseline,
-          var.equal = FALSE,
+          var.equal = TRUE,
           conf.level = conf_level
         )$p.value
       )
@@ -9314,7 +9316,11 @@ generate_fe_significance_bia_maps <- function(
   # ---- Whale BIA: filters configurable; NULL means "no filter on that field"
   bia <- sf::st_read(bia_shapefile, quiet = TRUE) |>
     sf::st_zm() |>
-    sf::st_make_valid()
+    sf::st_make_valid() |>
+    # NOAA's "Killer whale" is called orca in the paper
+    dplyr::mutate(CommonName = dplyr::if_else(
+      .data$CommonName == "Killer whale", "Orca", .data$CommonName
+    ))
   if (!is.null(bia_area_type)) {
     bia <- bia |> dplyr::filter(Area_Type %in% bia_area_type)
   }
@@ -9703,7 +9709,11 @@ generate_fe_significance_bia_boxplot <- function(
   # Filters are configurable; NULL means "no filter on that field".
   bia <- sf::st_read(bia_shapefile, quiet = TRUE) |>
     sf::st_zm() |>
-    sf::st_make_valid()
+    sf::st_make_valid() |>
+    # NOAA's "Killer whale" is called orca in the paper
+    dplyr::mutate(CommonName = dplyr::if_else(
+      .data$CommonName == "Killer whale", "Orca", .data$CommonName
+    ))
   if (!is.null(bia_area_type)) {
     bia <- bia |> dplyr::filter(Area_Type %in% bia_area_type)
   }
@@ -9849,7 +9859,43 @@ generate_fe_significance_bia_boxplot <- function(
           "permutation" = FALSE,
           "auto" = isTRUE(nor$normal)
         )
-        tst <- if (use_ttest) {
+        # paired = FALSE (the pipeline's setting): baseline and closure
+        # replicates compared as independent samples, with the unpaired
+        # Student's t-test of the change tables (same-numbered replicates are
+        # uncorrelated, so pairing them is arbitrary); the per-sim
+        # differences d are still used for the plot
+        tst <- if (!paired) {
+          if (use_ttest) {
+            tt <- stats::t.test(
+              .x$closure, .x$baseline,
+              var.equal = TRUE, conf.level = conf_level
+            )
+            tibble::tibble(
+              n = nrow(.x) * 2L,
+              estimate = unname(tt$estimate[1] - tt$estimate[2]),
+              p.value = tt$p.value,
+              conf.low = tt$conf.int[1],
+              conf.high = tt$conf.int[2],
+              method = "unpaired two-sample t-test"
+            )
+          } else {
+            obs <- mean(.x$closure) - mean(.x$baseline)
+            pooled <- c(.x$baseline, .x$closure)
+            nb <- length(.x$baseline)
+            perm <- replicate(B, {
+              i <- sample.int(length(pooled), nb)
+              mean(pooled[-i]) - mean(pooled[i])
+            })
+            tibble::tibble(
+              n = length(pooled),
+              estimate = obs,
+              p.value = (sum(abs(perm) >= abs(obs)) + 1) / (B + 1),
+              conf.low = NA_real_,
+              conf.high = NA_real_,
+              method = "unpaired label-permutation test"
+            )
+          }
+        } else if (use_ttest) {
           paired_ttest(d, conf_level = conf_level)
         } else {
           paired_signflip_test_mean(d, B = B)

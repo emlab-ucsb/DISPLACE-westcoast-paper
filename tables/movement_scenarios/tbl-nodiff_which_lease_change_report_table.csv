@@ -1,34 +1,34 @@
 which_lease,metric,baseline_ci,closure_ci,percent_diff_pm,normality,p_adjustment,method
-Humboldt,Fishing effort (h),"190,640 ± 903","191,451 ± 907",+0.43±0.7%,No,BY,Welch's unpaired two-sample t-test
-Humboldt,Steaming effort (h),"85,125 ± 363","85,191 ± 373",+0.08±0.6%,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Total time at sea (h),"275,765 ± 1,033","276,642 ± 1,120",+0.32±0.5%,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Distance traveled (km),"1,227,736 ± 5,267","1,229,606 ± 5,390",+0.15±0.6%,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Total catch (mt),"69,249 ± 333","67,066 ± 302",-3.15±0.6%***,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Catch of DTS species (mt),"31,658 ± 257","28,630 ± 249",-9.56±1.1%***,No,BY,Welch's unpaired two-sample t-test
-Humboldt,Catch of non-DTS species (mt),"37,591 ± 207","38,437 ± 219",+2.25±0.8%***,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Total revenue (USD),"221,119,055 ± 2,058,142","212,174,872 ± 1,658,184",-4.04±1.2%***,No,BY,Welch's unpaired two-sample t-test
-Humboldt,Revenue from DTS species (USD),"99,156,403 ± 1,948,096","87,469,078 ± 1,635,306",-11.79±2.5%***,No,BY,Welch's unpaired two-sample t-test
-Humboldt,Revenue from non-DTS species (USD),"121,962,652 ± 672,664","124,705,793 ± 710,383",+2.25±0.8%***,Yes,BY,Welch's unpaired two-sample t-test
-Humboldt,Net profit (M USD),"33,147,873 ± 808,268","29,747,041 ± 653,147",-10.26±3.1%***,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Fishing effort (h),"89,304 ± 895","90,413 ± 877",+1.24±1.4%,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Steaming effort (h),"108,520 ± 692","107,809 ± 583",-0.66±0.8%,Yes,BY,Welch's unpaired two-sample t-test
-Morro Bay,Total time at sea (h),"197,824 ± 1,083","198,222 ± 1,047",+0.20±0.8%,Yes,BY,Welch's unpaired two-sample t-test
-Morro Bay,Distance traveled (km),"1,680,440 ± 10,274","1,667,044 ± 8,586",-0.80±0.8%,Yes,BY,Welch's unpaired two-sample t-test
-Morro Bay,Total catch (mt),"11,278 ± 119","11,365 ± 112",+0.78±1.4%,Yes,BY,Welch's unpaired two-sample t-test
-Morro Bay,Catch of DTS species (mt),"6,208 ± 105","6,226 ± 111",+0.29±2.4%,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Catch of non-DTS species (mt),"5,070 ± 54","5,139 ± 57",+1.36±1.5%,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Total revenue (USD),"53,746,943 ± 739,196","54,128,470 ± 687,714",+0.71±1.9%,Yes,BY,Welch's unpaired two-sample t-test
-Morro Bay,Revenue from DTS species (USD),"37,296,878 ± 711,595","37,454,140 ± 710,705",+0.42±2.7%,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Revenue from non-DTS species (USD),"16,450,064 ± 174,988","16,674,330 ± 186,187",+1.36±1.5%,No,BY,Welch's unpaired two-sample t-test
-Morro Bay,Net profit (M USD),"-29,328,030 ± 291,223","-29,150,285 ± 276,898",+0.61±1.4%,No,BY,Welch's unpaired two-sample t-test
-None,Fishing effort (h),"1,104,343 ± 6,187","1,109,275 ± 5,202",+0.45±0.7%,No,BY,Welch's unpaired two-sample t-test
-None,Steaming effort (h),"536,939 ± 848","537,294 ± 949",+0.07±0.2%,Yes,BY,Welch's unpaired two-sample t-test
-None,Total time at sea (h),"1,641,283 ± 6,383","1,646,568 ± 5,265",+0.32±0.5%,No,BY,Welch's unpaired two-sample t-test
-None,Distance traveled (km),"8,939,205 ± 14,337","8,942,299 ± 15,723",+0.03±0.2%,Yes,BY,Welch's unpaired two-sample t-test
-None,Total catch (mt),"247,229 ± 800","247,771 ± 812",+0.22±0.5%,No,BY,Welch's unpaired two-sample t-test
-None,Catch of DTS species (mt),"84,481 ± 918","84,527 ± 932",+0.05±1.5%,No,BY,Welch's unpaired two-sample t-test
-None,Catch of non-DTS species (mt),"162,748 ± 545","163,244 ± 424",+0.30±0.4%,No,BY,Welch's unpaired two-sample t-test
-None,Total revenue (USD),"875,211,242 ± 6,167,920","874,761,041 ± 6,489,846",-0.05±1.0%,No,BY,Welch's unpaired two-sample t-test
-None,Revenue from DTS species (USD),"347,181,598 ± 6,958,419","345,122,558 ± 7,014,976",-0.59±2.8%,No,BY,Welch's unpaired two-sample t-test
-None,Revenue from non-DTS species (USD),"528,029,644 ± 1,769,721","529,638,483 ± 1,374,305",+0.30±0.4%,No,BY,Welch's unpaired two-sample t-test
-None,Net profit (M USD),"-357,730,321 ± 2,566,137","-357,772,258 ± 2,604,028",-0.01±1.0%,No,BY,Welch's unpaired two-sample t-test
+Humboldt,Fishing effort (h),"190,640 ± 903","191,451 ± 907",+0.43±0.7%,No,BY,unpaired two-sample t-test
+Humboldt,Steaming effort (h),"85,125 ± 363","85,191 ± 373",+0.08±0.6%,Yes,BY,unpaired two-sample t-test
+Humboldt,Total time at sea (h),"275,765 ± 1,033","276,642 ± 1,120",+0.32±0.5%,Yes,BY,unpaired two-sample t-test
+Humboldt,Distance traveled (km),"1,227,736 ± 5,267","1,229,606 ± 5,390",+0.15±0.6%,Yes,BY,unpaired two-sample t-test
+Humboldt,Total catch (mt),"69,249 ± 333","67,066 ± 302",-3.15±0.6%***,Yes,BY,unpaired two-sample t-test
+Humboldt,Catch of DTS species (mt),"31,658 ± 257","28,630 ± 249",-9.56±1.1%***,No,BY,unpaired two-sample t-test
+Humboldt,Catch of non-DTS species (mt),"37,591 ± 207","38,437 ± 219",+2.25±0.8%***,Yes,BY,unpaired two-sample t-test
+Humboldt,Total revenue (USD),"221,119,055 ± 2,058,142","212,174,872 ± 1,658,184",-4.04±1.2%***,No,BY,unpaired two-sample t-test
+Humboldt,Revenue from DTS species (USD),"99,156,403 ± 1,948,096","87,469,078 ± 1,635,306",-11.79±2.5%***,No,BY,unpaired two-sample t-test
+Humboldt,Revenue from non-DTS species (USD),"121,962,652 ± 672,664","124,705,793 ± 710,383",+2.25±0.8%***,Yes,BY,unpaired two-sample t-test
+Humboldt,Net profit (M USD),"33,147,873 ± 808,268","29,747,041 ± 653,147",-10.26±3.1%***,No,BY,unpaired two-sample t-test
+Morro Bay,Fishing effort (h),"89,304 ± 895","90,413 ± 877",+1.24±1.4%,No,BY,unpaired two-sample t-test
+Morro Bay,Steaming effort (h),"108,520 ± 692","107,809 ± 583",-0.66±0.8%,Yes,BY,unpaired two-sample t-test
+Morro Bay,Total time at sea (h),"197,824 ± 1,083","198,222 ± 1,047",+0.20±0.8%,Yes,BY,unpaired two-sample t-test
+Morro Bay,Distance traveled (km),"1,680,440 ± 10,274","1,667,044 ± 8,586",-0.80±0.8%,Yes,BY,unpaired two-sample t-test
+Morro Bay,Total catch (mt),"11,278 ± 119","11,365 ± 112",+0.78±1.4%,Yes,BY,unpaired two-sample t-test
+Morro Bay,Catch of DTS species (mt),"6,208 ± 105","6,226 ± 111",+0.29±2.4%,No,BY,unpaired two-sample t-test
+Morro Bay,Catch of non-DTS species (mt),"5,070 ± 54","5,139 ± 57",+1.36±1.5%,No,BY,unpaired two-sample t-test
+Morro Bay,Total revenue (USD),"53,746,943 ± 739,196","54,128,470 ± 687,714",+0.71±1.9%,Yes,BY,unpaired two-sample t-test
+Morro Bay,Revenue from DTS species (USD),"37,296,878 ± 711,595","37,454,140 ± 710,705",+0.42±2.7%,No,BY,unpaired two-sample t-test
+Morro Bay,Revenue from non-DTS species (USD),"16,450,064 ± 174,988","16,674,330 ± 186,187",+1.36±1.5%,No,BY,unpaired two-sample t-test
+Morro Bay,Net profit (M USD),"-29,328,030 ± 291,223","-29,150,285 ± 276,898",+0.61±1.4%,No,BY,unpaired two-sample t-test
+None,Fishing effort (h),"1,104,343 ± 6,187","1,109,275 ± 5,202",+0.45±0.7%,No,BY,unpaired two-sample t-test
+None,Steaming effort (h),"536,939 ± 848","537,294 ± 949",+0.07±0.2%,Yes,BY,unpaired two-sample t-test
+None,Total time at sea (h),"1,641,283 ± 6,383","1,646,568 ± 5,265",+0.32±0.5%,No,BY,unpaired two-sample t-test
+None,Distance traveled (km),"8,939,205 ± 14,337","8,942,299 ± 15,723",+0.03±0.2%,Yes,BY,unpaired two-sample t-test
+None,Total catch (mt),"247,229 ± 800","247,771 ± 812",+0.22±0.5%,No,BY,unpaired two-sample t-test
+None,Catch of DTS species (mt),"84,481 ± 918","84,527 ± 932",+0.05±1.5%,No,BY,unpaired two-sample t-test
+None,Catch of non-DTS species (mt),"162,748 ± 545","163,244 ± 424",+0.30±0.4%,No,BY,unpaired two-sample t-test
+None,Total revenue (USD),"875,211,242 ± 6,167,920","874,761,041 ± 6,489,846",-0.05±1.0%,No,BY,unpaired two-sample t-test
+None,Revenue from DTS species (USD),"347,181,598 ± 6,958,419","345,122,558 ± 7,014,976",-0.59±2.8%,No,BY,unpaired two-sample t-test
+None,Revenue from non-DTS species (USD),"528,029,644 ± 1,769,721","529,638,483 ± 1,374,305",+0.30±0.4%,No,BY,unpaired two-sample t-test
+None,Net profit (M USD),"-357,730,321 ± 2,566,137","-357,772,258 ± 2,604,028",-0.01±1.0%,No,BY,unpaired two-sample t-test
