@@ -8294,6 +8294,157 @@ generate_scenario_summary_slope_plot <- function(
   )
 }
 
+# Slope plot of one port: % change relative to BAU of each metric under the
+# closure with exchange and the closure with no-exchange, in the style of
+# generate_scenario_summary_slope_plot. Reads the two port change tables
+# (harbour_change_report_table and nodiff_harbour_change_report_table), so the
+# points are the tables' percent changes of the scenario means (all
+# replicates of each run). All metrics share one x scale; no significance
+# marks. Colour: direction of the gap from the first to the second run.
+generate_port_slope_plot <- function(
+  exchange_table_file,
+  nodiff_table_file,
+  port = "EUREKA",
+  run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
+  palette = list(
+    positive = list(color = "#bb4949", alpha = 0.45),
+    negative = list(color = "#2166AC", alpha = 0.20)
+  )
+) {
+  metric_order <- c(
+    "Fishing effort", "Steaming effort", "Total time at sea",
+    "Distance traveled", "Total catch", "Total revenue",
+    "Catch of DTS species", "Revenue from DTS species",
+    "Catch of non-DTS species", "Revenue from non-DTS species", "Net profit"
+  )
+  files <- c(exchange_table_file, nodiff_table_file)
+  point_df <- do.call(rbind, lapply(seq_along(files), function(i) {
+    d <- utils::read.csv(files[i], stringsAsFactors = FALSE, check.names = FALSE)
+    d <- d[d$harbour == port, ]
+    if (!nrow(d)) {
+      stop("Port not in ", files[i], ": ", port, call. = FALSE)
+    }
+    data.frame(
+      run_type = run_labels[i],
+      # Metric names without their unit ("Net profit (M USD)" -> "Net profit")
+      metric_label = trimws(sub("\\s*\\(.*\\)$", "", d$metric)),
+      # "-15.80±12.6%*" -> -15.80
+      mean_pct = as.numeric(sub("^([+-]?[0-9.]+)±.*$", "\\1", d$percent_diff_pm)),
+      stringsAsFactors = FALSE
+    )
+  }))
+  point_df <- point_df[point_df$metric_label %in% metric_order, ]
+  point_df$metric_label <- factor(point_df$metric_label, levels = rev(metric_order))
+
+  segment_df <- data.frame(
+    metric_label = factor(metric_order, levels = rev(metric_order)),
+    x_first = point_df$mean_pct[point_df$run_type == run_labels[1]][
+      match(metric_order, point_df$metric_label[point_df$run_type == run_labels[1]])
+    ],
+    x_second = point_df$mean_pct[point_df$run_type == run_labels[2]][
+      match(metric_order, point_df$metric_label[point_df$run_type == run_labels[2]])
+    ]
+  )
+  segment_df$gap_direction <- ifelse(
+    segment_df$x_second - segment_df$x_first >= 0, "positive", "negative"
+  )
+
+  # Light shade for the segment and the first run, dark for the second run,
+  # as in generate_scenario_summary_slope_plot
+  lighten_hex <- function(hex, amount = 0.65) {
+    rgb_mat <- grDevices::col2rgb(hex) / 255
+    light <- rgb_mat + (1 - rgb_mat) * amount
+    grDevices::rgb(light[1], light[2], light[3])
+  }
+  light <- c(
+    positive = lighten_hex(palette$positive$color),
+    negative = lighten_hex(palette$negative$color)
+  )
+  dark <- c(positive = palette$positive$color, negative = palette$negative$color)
+  point_df$gap_direction <- segment_df$gap_direction[
+    match(point_df$metric_label, segment_df$metric_label)
+  ]
+  point_df$is_endpoint <- point_df$run_type == run_labels[2]
+  point_df$pt_fill <- ifelse(
+    point_df$is_endpoint, dark[point_df$gap_direction], light[point_df$gap_direction]
+  )
+  first_df <- point_df[!point_df$is_endpoint, ]
+  end_df <- point_df[point_df$is_endpoint, ]
+
+  port_name <- tools::toTitleCase(tolower(gsub("_", " ", port)))
+  scenario_legend_df <- data.frame(run_type = factor(run_labels, levels = run_labels))
+
+  ggplot2::ggplot() +
+    ggplot2::geom_vline(
+      xintercept = 0, linewidth = 0.3, color = "grey60", linetype = "dashed"
+    ) +
+    ggplot2::geom_segment(
+      data = segment_df,
+      ggplot2::aes(
+        y = .data$metric_label, yend = .data$metric_label,
+        x = .data$x_first, xend = .data$x_second, color = .data$gap_direction
+      ),
+      linewidth = 2.5, lineend = "round"
+    ) +
+    ggplot2::geom_point(
+      data = first_df,
+      ggplot2::aes(y = .data$metric_label, x = .data$mean_pct),
+      colour = first_df$pt_fill, shape = 19, size = 3.8
+    ) +
+    ggplot2::geom_point(
+      data = end_df,
+      ggplot2::aes(y = .data$metric_label, x = .data$mean_pct),
+      colour = end_df$pt_fill, shape = 19, size = 4
+    ) +
+    # Scenario legend: an invisible layer whose legend keys are revived
+    # through override.aes
+    ggplot2::geom_point(
+      data = scenario_legend_df,
+      ggplot2::aes(x = 0, y = metric_order[1], alpha = .data$run_type),
+      size = 0, shape = NA, inherit.aes = FALSE
+    ) +
+    ggplot2::scale_alpha_manual(
+      values = stats::setNames(c(1, 1), run_labels),
+      name = "Scenario:",
+      guide = ggplot2::guide_legend(
+        order = 1,
+        override.aes = list(
+          size = 3.4, shape = 21, color = NA, fill = c("grey75", "grey25")
+        )
+      )
+    ) +
+    ggplot2::scale_color_manual(
+      values = light,
+      limits = c("negative", "positive"),
+      labels = c(positive = "Increase", negative = "Decrease"),
+      name = "Change direction:"
+    ) +
+    ggplot2::guides(
+      color = ggplot2::guide_legend(order = 2, override.aes = list(linewidth = 3))
+    ) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.08))) +
+    ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = c(0.7, 0.7))) +
+    ggplot2::labs(
+      x = paste0("Mean change relative to BAU (%), ", port_name), y = NULL
+    ) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_line(color = "grey92", linewidth = 0.3),
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.text = ggplot2::element_text(size = 10),
+      axis.ticks.length.x = grid::unit(0, "pt"),
+      axis.title.x = ggplot2::element_text(size = 12, face = "bold"),
+      legend.position = "top",
+      legend.box = "vertical",
+      legend.box.just = "center",
+      legend.spacing.y = grid::unit(2, "pt"),
+      legend.title = ggplot2::element_text(size = 9),
+      legend.text = ggplot2::element_text(size = 9),
+      plot.margin = ggplot2::margin(4, 8, 4, 4)
+    )
+}
+
 # Study area figures ----
 
 generate_abundance_change_comparison <- function(
@@ -8981,7 +9132,11 @@ generate_lease_area_adjustments_figure <- function(
   lease_area_versions_file,
   general_directories_updated,
   generate_harbors_oi,
-  dis_graph_area_sf
+  dis_graph_area_sf,
+  # Degrees of longitude added east of the states' inland extent: the empty
+  # band of land that holds the inset maps and their legend, clear of the port
+  # labels
+  east_extension = 6
 ) {
   land <- rnaturalearth::ne_states(
     country = c("United States of America", "Mexico", "Canada"),
@@ -9089,15 +9244,16 @@ generate_lease_area_adjustments_figure <- function(
   )
 
   # Panel A extent: frame on the DISPLACE graph mesh, which spans the whole
-  # west coast (CA, OR, WA), with the eastern edge at the states' inland
-  # extent and a small vertical margin so the lease-area labels fit.
+  # west coast (CA, OR, WA), with the eastern edge `east_extension` degrees
+  # past the states' inland extent (room for the insets and their legend) and
+  # a small vertical margin so the lease-area labels fit.
   segments_bbox <- sf::st_bbox(segments_sf)
   states_sf <- land |>
     dplyr::filter(name %in% c("California", "Oregon", "Washington"))
   states_bbox <- sf::st_bbox(states_sf)
   panel_a_xlim <- c(
     as.numeric(segments_bbox["xmin"]) - 2.0,
-    as.numeric(states_bbox["xmax"])
+    as.numeric(states_bbox["xmax"]) + east_extension
   )
   panel_a_ymargin <- 0.4
   panel_a_ylim <- c(
@@ -9315,12 +9471,14 @@ generate_lease_area_adjustments_figure <- function(
 
   # Composition: inset maps + shared legend placed as patchwork insets
   # positioned relative to PANEL A's plotting area (align_to = "panel"),
-  # so coordinates are always inside the main map's frame.
-  inset_w <- 0.47
+  # so coordinates are always inside the main map's frame. The insets fill the
+  # eastern band opened by `east_extension`, stacked from the top, with the
+  # legend below them.
+  inset_w <- 0.40
   inset_h <- 0.36
-  right_pad <- -0.01
+  right_pad <- 0.04
   top_pad <- 0.01
-  v_gap <- 0
+  v_gap <- 0.03
   legend_w <- 0.15
 
   hum_right <- 1 - right_pad
@@ -9333,13 +9491,12 @@ generate_lease_area_adjustments_figure <- function(
   morro_top <- hum_bottom - v_gap
   morro_bottom <- morro_top - inset_h
 
-  # Bottom-left, in the open ocean: at the top it covered the Bellingham Bay
-  # label
-  legend_h <- 0.2
-  legend_left <- 0.02
-  legend_right <- legend_left + legend_w
-  legend_bottom <- 0.03
-  legend_top <- legend_bottom + legend_h
+  # Below the Morro Bay inset, right-aligned with the insets
+  legend_h <- 0.15
+  legend_right <- hum_right - 0.02
+  legend_left <- legend_right - legend_w
+  legend_top <- morro_bottom - v_gap
+  legend_bottom <- legend_top - legend_h
 
   g_main +
     patchwork::inset_element(

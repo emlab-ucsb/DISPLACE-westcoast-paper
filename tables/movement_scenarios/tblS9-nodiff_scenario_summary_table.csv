@@ -1,12 +1,12 @@
 metric,mean_baseline,mean_closure,percent_diff_pm,method
-Fishing Effort (h),"1,384,933 ± 7,594","1,391,783 ± 6,439",+0.49±0.7%,unpaired two-sample t-test
-Steaming Effort (h),"729,937 ± 1,123","729,647 ± 1,057",-0.04±0.2%,unpaired two-sample t-test
-Total Time at Sea (h),"2,114,869 ± 7,632","2,121,430 ± 6,463",+0.31±0.5%,unpaired two-sample t-test
-Distance Traveled (km),"11,847,371 ± 18,142","11,838,942 ± 17,240",-0.07±0.2%,unpaired two-sample t-test
-Total Catch (mt),"327,754 ± 1,056","326,201 ± 1,017",-0.47±0.4%,unpaired two-sample t-test
-Catch of DTS species (mt),"122,346 ± 1,172","119,382 ± 1,198",-2.42±1.4%**,unpaired two-sample t-test
-Catch of non-DTS species (mt),"205,409 ± 588","206,819 ± 473",+0.69±0.4%**,unpaired two-sample t-test
-Total Revenue (USD),"1,150,074,089 ± 8,631,956","1,141,061,995 ± 8,462,801",-0.78±1.0%,unpaired two-sample t-test
-Revenue from DTS species (USD),"483,633,378 ± 9,395,465","470,044,602 ± 9,150,368",-2.81±2.7%,unpaired two-sample t-test
-Revenue from non-DTS species (USD),"666,440,711 ± 1,908,068","671,017,392 ± 1,533,493",+0.69±0.4%**,unpaired two-sample t-test
-Net Profit (USD),"-353,926,628 ± 3,529,586","-357,207,167 ± 3,380,272",-0.93±1.4%,unpaired two-sample t-test
+Fishing Effort (h),"1,386,624 ± 5,345","1,391,783 ± 6,439",+0.37±0.6%,unpaired two-sample t-test
+Steaming Effort (h),"729,636 ± 906","729,647 ± 1,057",+0.00±0.2%,unpaired two-sample t-test
+Total Time at Sea (h),"2,116,259 ± 5,352","2,121,430 ± 6,463",+0.24±0.4%,unpaired two-sample t-test
+Distance Traveled (km),"11,843,393 ± 14,423","11,838,942 ± 17,240",-0.04±0.2%,unpaired two-sample t-test
+Total Catch (mt),"327,218 ± 809","326,201 ± 1,017",-0.31±0.4%,unpaired two-sample t-test
+Catch of DTS species (mt),"121,852 ± 860","119,382 ± 1,198",-2.03±1.2%**,unpaired two-sample t-test
+Catch of non-DTS species (mt),"205,366 ± 446","206,819 ± 473",+0.71±0.3%***,unpaired two-sample t-test
+Total Revenue (USD),"1,146,753,016 ± 6,234,978","1,141,061,995 ± 8,462,801",-0.50±0.9%,unpaired two-sample t-test
+Revenue from DTS species (USD),"480,451,208 ± 6,686,507","470,044,602 ± 9,150,368",-2.17±2.3%,unpaired two-sample t-test
+Revenue from non-DTS species (USD),"666,301,807 ± 1,446,883","671,017,392 ± 1,533,493",+0.71±0.3%***,unpaired two-sample t-test
+Net Profit (USD),"-355,067,553 ± 2,561,627","-357,207,167 ± 3,380,272",-0.60±1.2%,unpaired two-sample t-test

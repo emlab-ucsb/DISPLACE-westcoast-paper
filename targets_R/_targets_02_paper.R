@@ -130,7 +130,8 @@ read_species_distribution <- function(files) {
 }
 
 # Check the manifests of the exported runs: each listed file is there with
-# the recorded size, every run has the same replicates and DISPLACE build.
+# the recorded size, the runs of an application have the same replicates, and
+# every run has the same DISPLACE build.
 # Returns the manifests, stacked.
 check_processed_outputs <- function(manifest_files) {
   m <- do.call(rbind, lapply(manifest_files, function(f) {
@@ -144,8 +145,15 @@ check_processed_outputs <- function(manifest_files) {
     stop("Processed outputs missing or not as in their manifest: ",
          paste(bad, collapse = ", "), call. = FALSE)
   }
-  if (length(unique(m$replicates)) != 1 || length(unique(m$displace_sha)) != 1) {
-    stop("The runs differ in replicates or DISPLACE build", call. = FALSE)
+  # Replicates must match within an application (baseline and closure of
+  # westcoast_scenario); applications may differ (e.g. 75 vs 50 replicates).
+  n_rep <- tapply(m$replicates, m$application, function(x) length(unique(x)))
+  if (any(n_rep != 1)) {
+    stop("The runs of an application differ in replicates: ",
+         paste(names(n_rep)[n_rep != 1], collapse = ", "), call. = FALSE)
+  }
+  if (length(unique(m$displace_sha)) != 1) {
+    stop("The runs differ in DISPLACE build", call. = FALSE)
   }
   m
 }
@@ -410,7 +418,7 @@ list(
         generate_harbors_oi,
         readRDS(dis_grap_shp_file)$dis_graph_area_sf
       ),
-      "fig1-lease_area_adjustments.png", w = 7, h = 7
+      "fig1-lease_area_adjustments.png", w = 7.6, h = 7
     ),
     format = "file"
   ),
@@ -1089,7 +1097,23 @@ list(
         p_adjust_method = "BY",
         palette = direction_palette
       )$slope_plot,
-      "fig7-comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
+      "fig-comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
+      out_dir = file.path("figures", "movement_scenarios")
+    ),
+    format = "file"
+  ),
+  # Figure 7 for the vessels landing in Eureka, from the two port change
+  # tables (with exchange, no-exchange)
+  tar_target(
+    eureka_slope_plot,
+    save_figure(
+      generate_port_slope_plot(
+        harbour_change_report_table,
+        grep("\\.csv$", nodiff_harbour_change_report_table_boxplot, value = TRUE),
+        port = "EUREKA",
+        palette = direction_palette
+      ),
+      "fig7-eureka_comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
       out_dir = file.path("figures", "movement_scenarios")
     ),
     format = "file"

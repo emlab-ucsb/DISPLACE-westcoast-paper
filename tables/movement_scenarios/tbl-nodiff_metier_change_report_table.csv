@@ -1,56 +1,56 @@
 metier,metric,baseline_ci,closure_ci,percent_diff_pm,normality,p_adjustment,method
-dts_line,Fishing effort (h),"205,248 ± 3,597","206,719 ± 3,395",+0.72±2.4%,No,BY,unpaired two-sample t-test
-dts_line,Steaming effort (h),"168,500 ± 406","167,501 ± 426",-0.59±0.3%*,Yes,BY,unpaired two-sample t-test
-dts_line,Total time at sea (h),"373,748 ± 3,697","374,220 ± 3,449",+0.13±1.3%,No,BY,unpaired two-sample t-test
-dts_line,Distance traveled (km),"3,288,006 ± 7,673","3,271,031 ± 7,792",-0.52±0.3%*,Yes,BY,unpaired two-sample t-test
-dts_line,Total catch (mt),"16,391 ± 254","16,164 ± 243",-1.38±2.1%,No,BY,unpaired two-sample t-test
-dts_line,Catch of DTS species (mt),"15,509 ± 269","15,276 ± 259",-1.50±2.4%,No,BY,unpaired two-sample t-test
-dts_line,Catch of non-DTS species (mt),882 ± 18,889 ± 18,+0.76±2.8%,No,BY,unpaired two-sample t-test
-dts_line,Total revenue (USD),"102,157,434 ± 1,759,000","100,652,420 ± 1,683,950",-1.47±2.4%,No,BY,unpaired two-sample t-test
-dts_line,Revenue from DTS species (USD),"99,296,487 ± 1,809,092","97,769,592 ± 1,735,732",-1.54±2.5%,No,BY,unpaired two-sample t-test
-dts_line,Revenue from non-DTS species (USD),"2,860,947 ± 57,705","2,882,828 ± 58,443",+0.76±2.8%,No,BY,unpaired two-sample t-test
-dts_line,Net profit (M USD),"-384,243,134 ± 2,025,172","-383,662,597 ± 1,670,708",+0.15±0.7%,Yes,BY,unpaired two-sample t-test
-dts_trap,Fishing effort (h),"68,734 ± 1,810","69,486 ± 1,580",+1.09±3.5%,No,BY,unpaired two-sample t-test
-dts_trap,Steaming effort (h),"66,517 ± 455","65,524 ± 404",-1.49±0.9%*,Yes,BY,unpaired two-sample t-test
-dts_trap,Total time at sea (h),"135,251 ± 1,843","135,010 ± 1,593",-0.18±1.8%,No,BY,unpaired two-sample t-test
-dts_trap,Distance traveled (km),"1,006,935 ± 7,128","991,403 ± 6,285",-1.54±0.9%*,Yes,BY,unpaired two-sample t-test
-dts_trap,Total catch (mt),"14,283 ± 187","14,194 ± 213",-0.62±2.0%,No,BY,unpaired two-sample t-test
-dts_trap,Catch of DTS species (mt),"14,180 ± 189","14,090 ± 215",-0.63±2.0%,No,BY,unpaired two-sample t-test
-dts_trap,Catch of non-DTS species (mt),103 ± 4,103 ± 4,+0.71±5.0%,No,BY,unpaired two-sample t-test
-dts_trap,Total revenue (USD),"93,499,451 ± 1,237,773","92,910,466 ± 1,403,877",-0.63±2.0%,No,BY,unpaired two-sample t-test
-dts_trap,Revenue from DTS species (USD),"93,166,035 ± 1,245,523","92,574,666 ± 1,410,171",-0.63±2.0%,No,BY,unpaired two-sample t-test
-dts_trap,Revenue from non-DTS species (USD),"333,416 ± 12,629","335,800 ± 11,366",+0.72±5.0%,No,BY,unpaired two-sample t-test
-dts_trap,Net profit (M USD),"-166,795,921 ± 1,633,730","-165,895,333 ± 1,621,594",+0.54±1.4%,Yes,BY,unpaired two-sample t-test
-dts_trawl,Fishing effort (h),"196,173 ± 1,686","196,190 ± 1,431",+0.01±1.1%,No,BY,unpaired two-sample t-test
-dts_trawl,Steaming effort (h),"62,047 ± 303","61,442 ± 310",-0.97±0.7%*,Yes,BY,unpaired two-sample t-test
-dts_trawl,Total time at sea (h),"258,220 ± 1,781","257,632 ± 1,587",-0.23±0.9%,No,BY,unpaired two-sample t-test
-dts_trawl,Distance traveled (km),"946,945 ± 4,625","938,482 ± 4,686",-0.89±0.7%†,Yes,BY,unpaired two-sample t-test
-dts_trawl,Total catch (mt),"93,514 ± 479","91,100 ± 552",-2.58±0.8%***,No,BY,unpaired two-sample t-test
-dts_trawl,Catch of DTS species (mt),"73,235 ± 563","70,723 ± 614",-3.43±1.1%***,No,BY,unpaired two-sample t-test
-dts_trawl,Catch of non-DTS species (mt),"20,279 ± 187","20,378 ± 165",+0.49±1.2%,No,BY,unpaired two-sample t-test
-dts_trawl,Total revenue (USD),"293,091,132 ± 4,398,772","282,924,833 ± 4,315,184",-3.47±2.1%*,No,BY,unpaired two-sample t-test
-dts_trawl,Revenue from DTS species (USD),"227,296,335 ± 4,840,009","216,810,693 ± 4,662,570",-4.61±2.9%*,No,BY,unpaired two-sample t-test
-dts_trawl,Revenue from non-DTS species (USD),"65,794,797 ± 608,232","66,114,140 ± 536,475",+0.49±1.2%,No,BY,unpaired two-sample t-test
-dts_trawl,Net profit (M USD),"172,791,177 ± 2,306,004","169,458,992 ± 2,356,115",-1.93±1.9%,No,BY,unpaired two-sample t-test
-non_dts_other,Fishing effort (h),"800,035 ± 1,340","803,552 ± 1,414",+0.44±0.2%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Steaming effort (h),"389,298 ± 906","391,202 ± 884",+0.49±0.3%*,No,BY,unpaired two-sample t-test
-non_dts_other,Total time at sea (h),"1,189,333 ± 1,789","1,194,754 ± 1,948",+0.46±0.2%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Distance traveled (km),"5,917,960 ± 13,556","5,944,060 ± 13,243",+0.44±0.3%*,Yes,BY,unpaired two-sample t-test
-non_dts_other,Total catch (mt),"134,386 ± 361","135,374 ± 393",+0.73±0.4%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Catch of DTS species (mt),624 ± 24,617 ± 25,-1.08±5.5%,No,BY,unpaired two-sample t-test
-non_dts_other,Catch of non-DTS species (mt),"133,762 ± 354","134,757 ± 383",+0.74±0.4%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Total revenue (USD),"437,882,870 ± 1,195,046","441,046,538 ± 1,310,778",+0.72±0.4%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Revenue from DTS species (USD),"3,895,788 ± 161,101","3,833,177 ± 166,013",-1.61±5.9%,No,BY,unpaired two-sample t-test
-non_dts_other,Revenue from non-DTS species (USD),"433,987,081 ± 1,148,513","437,213,361 ± 1,243,782",+0.74±0.4%**,Yes,BY,unpaired two-sample t-test
-non_dts_other,Net profit (M USD),"-252,100,211 ± 3,130,337","-255,937,190 ± 3,068,163",-1.52±1.7%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Fishing effort (h),"114,097 ± 776","115,192 ± 818",+0.96±1.0%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Steaming effort (h),"44,223 ± 341","44,625 ± 249",+0.91±0.9%,Yes,BY,unpaired two-sample t-test
-non_dts_trawl,Total time at sea (h),"158,320 ± 945","159,817 ± 934",+0.95±0.8%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Distance traveled (km),"687,535 ± 5,271","693,973 ± 3,829",+0.94±0.9%,Yes,BY,unpaired two-sample t-test
-non_dts_trawl,Total catch (mt),"69,182 ± 369","69,370 ± 288",+0.27±0.7%,Yes,BY,unpaired two-sample t-test
-non_dts_trawl,Catch of DTS species (mt),"18,798 ± 237","18,676 ± 210",-0.65±1.7%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Catch of non-DTS species (mt),"50,383 ± 360","50,693 ± 306",+0.62±0.9%,Yes,BY,unpaired two-sample t-test
-non_dts_trawl,Total revenue (USD),"223,446,352 ± 1,517,283","223,530,126 ± 1,184,250",+0.04±0.9%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Revenue from DTS species (USD),"59,980,235 ± 1,630,239","59,057,649 ± 1,488,420",-1.54±3.6%,No,BY,unpaired two-sample t-test
-non_dts_trawl,Revenue from non-DTS species (USD),"163,466,118 ± 1,169,545","164,472,477 ± 993,310",+0.62±0.9%,Yes,BY,unpaired two-sample t-test
-non_dts_trawl,Net profit (M USD),"160,513,357 ± 2,286,567","158,462,782 ± 2,441,928",-1.28±2.1%,No,BY,unpaired two-sample t-test
+dts_line,Fishing effort (h),"205,887 ± 2,538","206,719 ± 3,395",+0.40±2.0%,No,BY,unpaired two-sample t-test
+dts_line,Steaming effort (h),"168,220 ± 336","167,501 ± 426",-0.43±0.3%,Yes,BY,unpaired two-sample t-test
+dts_line,Total time at sea (h),"374,107 ± 2,636","374,220 ± 3,449",+0.03±1.1%,No,BY,unpaired two-sample t-test
+dts_line,Distance traveled (km),"3,284,000 ± 6,053","3,271,031 ± 7,792",-0.39±0.3%,Yes,BY,unpaired two-sample t-test
+dts_line,Total catch (mt),"16,301 ± 187","16,164 ± 243",-0.84±1.8%,No,BY,unpaired two-sample t-test
+dts_line,Catch of DTS species (mt),"15,416 ± 197","15,276 ± 259",-0.91±2.1%,No,BY,unpaired two-sample t-test
+dts_line,Catch of non-DTS species (mt),885 ± 13,889 ± 18,+0.43±2.4%,No,BY,unpaired two-sample t-test
+dts_line,Total revenue (USD),"101,552,316 ± 1,283,671","100,652,420 ± 1,683,950",-0.89±2.0%,No,BY,unpaired two-sample t-test
+dts_line,Revenue from DTS species (USD),"98,681,895 ± 1,317,414","97,769,592 ± 1,735,732",-0.92±2.2%,No,BY,unpaired two-sample t-test
+dts_line,Revenue from non-DTS species (USD),"2,870,421 ± 41,067","2,882,828 ± 58,443",+0.43±2.4%,No,BY,unpaired two-sample t-test
+dts_line,Net profit (M USD),"-383,613,764 ± 1,556,087","-383,662,597 ± 1,670,708",-0.01±0.6%,Yes,BY,unpaired two-sample t-test
+dts_trap,Fishing effort (h),"69,366 ± 1,301","69,486 ± 1,580",+0.17±2.9%,No,BY,unpaired two-sample t-test
+dts_trap,Steaming effort (h),"66,399 ± 376","65,524 ± 404",-1.32±0.8%*,Yes,BY,unpaired two-sample t-test
+dts_trap,Total time at sea (h),"135,765 ± 1,346","135,010 ± 1,593",-0.56±1.5%,No,BY,unpaired two-sample t-test
+dts_trap,Distance traveled (km),"1,005,208 ± 5,855","991,403 ± 6,285",-1.37±0.9%*,Yes,BY,unpaired two-sample t-test
+dts_trap,Total catch (mt),"14,243 ± 144","14,194 ± 213",-0.35±1.7%,No,BY,unpaired two-sample t-test
+dts_trap,Catch of DTS species (mt),"14,140 ± 145","14,090 ± 215",-0.35±1.7%,No,BY,unpaired two-sample t-test
+dts_trap,Catch of non-DTS species (mt),103 ± 3,103 ± 4,+0.63±4.2%,No,BY,unpaired two-sample t-test
+dts_trap,Total revenue (USD),"93,238,930 ± 949,613","92,910,466 ± 1,403,877",-0.35±1.7%,No,BY,unpaired two-sample t-test
+dts_trap,Revenue from DTS species (USD),"92,905,247 ± 954,514","92,574,666 ± 1,410,171",-0.36±1.7%,No,BY,unpaired two-sample t-test
+dts_trap,Revenue from non-DTS species (USD),"333,684 ± 8,868","335,800 ± 11,366",+0.63±4.2%,No,BY,unpaired two-sample t-test
+dts_trap,Net profit (M USD),"-166,171,187 ± 1,299,757","-165,895,333 ± 1,621,594",+0.17±1.2%,Yes,BY,unpaired two-sample t-test
+dts_trawl,Fishing effort (h),"196,386 ± 1,246","196,190 ± 1,431",-0.10±1.0%,No,BY,unpaired two-sample t-test
+dts_trawl,Steaming effort (h),"62,051 ± 227","61,442 ± 310",-0.98±0.6%*,Yes,BY,unpaired two-sample t-test
+dts_trawl,Total time at sea (h),"258,437 ± 1,309","257,632 ± 1,587",-0.31±0.8%,No,BY,unpaired two-sample t-test
+dts_trawl,Distance traveled (km),"947,006 ± 3,481","938,482 ± 4,686",-0.90±0.6%*,Yes,BY,unpaired two-sample t-test
+dts_trawl,Total catch (mt),"93,258 ± 372","91,100 ± 552",-2.31±0.7%***,No,BY,unpaired two-sample t-test
+dts_trawl,Catch of DTS species (mt),"72,965 ± 423","70,723 ± 614",-3.07±1.0%***,No,BY,unpaired two-sample t-test
+dts_trawl,Catch of non-DTS species (mt),"20,293 ± 136","20,378 ± 165",+0.42±1.0%,No,BY,unpaired two-sample t-test
+dts_trawl,Total revenue (USD),"291,397,702 ± 3,127,269","282,924,833 ± 4,315,184",-2.91±1.8%*,No,BY,unpaired two-sample t-test
+dts_trawl,Revenue from DTS species (USD),"225,558,765 ± 3,420,783","216,810,693 ± 4,662,570",-3.88±2.5%*,No,BY,unpaired two-sample t-test
+dts_trawl,Revenue from non-DTS species (USD),"65,838,937 ± 440,508","66,114,140 ± 536,475",+0.42±1.0%,No,BY,unpaired two-sample t-test
+dts_trawl,Net profit (M USD),"171,564,066 ± 1,706,759","169,458,992 ± 2,356,115",-1.23±1.6%,No,BY,unpaired two-sample t-test
+non_dts_other,Fishing effort (h),"800,043 ± 1,110","803,552 ± 1,414",+0.44±0.2%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Steaming effort (h),"389,336 ± 666","391,202 ± 884",+0.48±0.3%**,Yes,BY,unpaired two-sample t-test
+non_dts_other,Total time at sea (h),"1,189,378 ± 1,389","1,194,754 ± 1,948",+0.45±0.2%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Distance traveled (km),"5,918,691 ± 9,953","5,944,060 ± 13,243",+0.43±0.3%**,Yes,BY,unpaired two-sample t-test
+non_dts_other,Total catch (mt),"134,289 ± 307","135,374 ± 393",+0.81±0.4%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Catch of DTS species (mt),618 ± 17,617 ± 25,-0.14±4.7%,No,BY,unpaired two-sample t-test
+non_dts_other,Catch of non-DTS species (mt),"133,671 ± 303","134,757 ± 383",+0.81±0.4%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Total revenue (USD),"437,540,724 ± 1,012,422","441,046,538 ± 1,310,778",+0.80±0.4%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Revenue from DTS species (USD),"3,851,174 ± 113,690","3,833,177 ± 166,013",-0.47±5.0%,No,BY,unpaired two-sample t-test
+non_dts_other,Revenue from non-DTS species (USD),"433,689,550 ± 981,682","437,213,361 ± 1,243,782",+0.81±0.4%***,Yes,BY,unpaired two-sample t-test
+non_dts_other,Net profit (M USD),"-252,900,331 ± 2,224,895","-255,937,190 ± 3,068,163",-1.20±1.4%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Fishing effort (h),"114,286 ± 582","115,192 ± 818",+0.79±0.8%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Steaming effort (h),"44,289 ± 262","44,625 ± 249",+0.76±0.9%,Yes,BY,unpaired two-sample t-test
+non_dts_trawl,Total time at sea (h),"158,576 ± 712","159,817 ± 934",+0.78±0.7%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Distance traveled (km),"688,498 ± 4,046","693,973 ± 3,829",+0.80±0.8%,Yes,BY,unpaired two-sample t-test
+non_dts_trawl,Total catch (mt),"69,128 ± 282","69,370 ± 288",+0.35±0.6%,Yes,BY,unpaired two-sample t-test
+non_dts_trawl,Catch of DTS species (mt),"18,713 ± 176","18,676 ± 210",-0.20±1.5%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Catch of non-DTS species (mt),"50,415 ± 259","50,693 ± 306",+0.55±0.8%,Yes,BY,unpaired two-sample t-test
+non_dts_trawl,Total revenue (USD),"223,026,389 ± 1,136,970","223,530,126 ± 1,184,250",+0.23±0.8%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Revenue from DTS species (USD),"59,455,588 ± 1,149,485","59,057,649 ± 1,488,420",-0.67±3.1%,No,BY,unpaired two-sample t-test
+non_dts_trawl,Revenue from non-DTS species (USD),"163,570,801 ± 841,038","164,472,477 ± 993,310",+0.55±0.8%,Yes,BY,unpaired two-sample t-test
+non_dts_trawl,Net profit (M USD),"159,782,300 ± 1,641,310","158,462,782 ± 2,441,928",-0.83±1.8%,No,BY,unpaired two-sample t-test
