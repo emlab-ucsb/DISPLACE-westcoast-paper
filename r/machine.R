@@ -69,7 +69,14 @@ submit_to_slurm <- function(script, resources, job_name, log_dir) {
     "--nodes=1", "--ntasks=1", paste0("--cpus-per-task=", resources$cpus),
     paste0("--mem=", resources$mem), paste0("--time=", resources$time),
     paste0("--chdir=", getwd()), paste0("--output=", file.path(log_dir, "slurm_%j.out")),
-    "--wrap", shQuote(paste(". ~/opt/R/4.6.1/env.sh; DISPLACE_RUNNER_JOB=1 Rscript", script))
+    # GRIT rule: no temp files in /tmp (it takes nodes down) and hpc-scratch is
+    # full, so R's tempdir() (read from TMPDIR) is a per-job folder in home,
+    # removed when the job ends
+    "--wrap", shQuote(paste(
+      "export TMPDIR=$HOME/tmp/slurm/$SLURM_JOB_ID; mkdir -p \"$TMPDIR\";",
+      "trap 'rm -rf \"$TMPDIR\"' EXIT;",
+      ". ~/opt/R/4.6.1/env.sh; DISPLACE_RUNNER_JOB=1 Rscript", script
+    ))
   ), stdout = TRUE)
   cat(out, sep = "\n")
   cat("Submitted on", machine, "with", resources$cpus, "CPUs and", resources$mem, "; log in", log_dir, "\n")

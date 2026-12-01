@@ -841,7 +841,7 @@ Despite these differences and the presence of some outlier nodes, the
 simulation reflects the broad spatial structure of cumulative fishing
 effort over the 13-year validation period, with a cell-level fit of
 simulated versus observed fishing \upd{effort of R² = 0.76,}{effort of R² = 0.94,} supporting its
-use for spatially explicit scenario analysis (\textbf{Figure 3C}).
+use for spatially explicit scenario analysis (\textbf{Figure 3B}).
 Furthermore, the spatial distribution of simulated effort within the
 lease areas is well aligned with observed values, with similar relative
 shares of fishing effort inside these areas compared with total effort
@@ -1809,7 +1809,7 @@ assessed using an unpaired Student's \emph{t}-test. Significant
 differences are shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤
 0.05, † p ≤ 0.10
 
-\csvtable[l]{scenariosummary}{tbl1-scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{method}
+\csvtable[l]{scenariosummary}{tbl1-scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{base,clos,method}
 
 \paperfig{figures/fig1-lease_area_adjustments.png}
 \textbf{Figure
@@ -1847,10 +1847,6 @@ the 13-year historical period (2011-2023). Effort is mapped as the mean
 across replicate simulations within each grid cell and displayed on a
 logarithmic scale. Offshore wind development areas are outlined in blue.
 Only cells with activity from at least three vessels are shown. (b)
-Distribution detail of cell-level differences in average annual fishing
-effort (Δ effort, h; simulated − observed) across the domain, with the
-central spread highlighted by the interquartile range (Q25-Q75) and
-extremes indicated by the 1st and 99th percentiles (Q1 and Q99). (c)
 Cell-level comparison of observed and simulated average annual fishing
 effort (h) over 2011-2023, showing the fitted linear regression (solid
 line) and the 1:1 line (dashed).
@@ -2070,7 +2066,7 @@ CDFW landing receipts data.}{DTS complex landings from the DTS fleet using the P
 represented 99\% of DTS landings, \upd{resulting in a list of 12 primary
 ports (Crescent City, Eureka, Fort Bragg, Bodega Bay, San Francisco,
 Moss Landing, Monterey, Morro Bay, Santa Barbara, Oxnard, Newport Beach,
-and Oceanside)}{resulting in a list of 21 primary ports (Bellingham Bay, Lapush, Westport, Ilwaco, Astoria, Newport, Winchester Bay, Charleston (Coos Bay), Port Orford, Brookings, Crescent City, Eureka, Fort Bragg, Bodega Bay, San Francisco, Moss Landing, Monterey, Morro Bay, Santa Barbara, Newport Beach, and Oceanside)} (\textbf{Table S1}). We then reclassified any other port
+and Oceanside)}{resulting in a list of 21 primary ports (Bellingham Bay, La Push, Westport, Ilwaco, Astoria, Newport, Winchester Bay, Charleston (Coos Bay), Port Orford, Brookings, Crescent City, Eureka, Fort Bragg, Bodega Bay, San Francisco, Moss Landing, Monterey, Morro Bay, Santa Barbara, Newport Beach, and Oceanside)} (\textbf{Table S1}). We then reclassified any other port
 associated with a trip in our merged vessel trips dataset to the nearest
 primary port based on geographic proximity in order to ensure that all
 relevant trips are included in our analysis (\textbf{Table S2}).
@@ -2602,7 +2598,7 @@ Statistical significance is assessed using an unpaired Student's
 \emph{t}-test. Significant differences are shown as follows: *** p ≤
 0.001, ** p ≤ 0.01, * p ≤ 0.05, † p ≤ 0.10.
 
-\csvtable[l]{nodiffsummary}{movement_scenarios/tblS9-nodiff_scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{method}
+\csvtable[l]{nodiffsummary}{movement_scenarios/tblS9-nodiff_scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{base,clos,method}
 
 \textbf{Table S10}. Differences in key metrics between the BAU, OWF
 projection and no-exchange diagnostic scenario, for the group of vessels
@@ -2614,7 +2610,7 @@ Statistical significance is assessed using an unpaired Student's
 \emph{t}-test. Significant differences are shown as follows: *** p ≤
 0.001, ** p ≤ 0.01, * p ≤ 0.05, † p ≤ 0.10.
 
-\csvtable[p{0.13\linewidth}]{humboldtcombined}{movement_scenarios/tblS10-humboldt_combined_change_table}{metric,base,clos,closdiff,nd,nddiff}{Metric,Baseline,Closure,Closure difference (\%),No closure diffusion,No closure diffusion difference (\%)}{}
+\csvtable[l]{humboldtcombined}{movement_scenarios/tblS10-humboldt_combined_change_table}{metric,base,clos,closdiff,nd,nddiff}{Metric,Baseline,Closure,OWF difference (\%),No-exchange,No-exchange difference (\%)}{base,clos,nd}
 
 \emph{\textbf{Table S11.} Classification of landing receipts into
 métiers based on the primary species and gear.}
@@ -2809,11 +2805,16 @@ an unpaired Student's t-test (α = 0.05). Outliers not shown.
 \paperfig{figures/movement_scenarios/figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png}
 
 
-\textbf{Figure S13.} Change in total DTS abundances between the OWF
-closure scenario and the no-exchange diagnostic scenario, in which fish
-cannot move into or out of the lease areas. Data are shown for
-simulation time step 70129 of 87673, corresponding to the latest point
-at which species spatial results are available from DISPLACE outputs.\chk{this repo\textquotesingle s Fig S13 uses time step 70129; check the total number of time steps (87673)}
+\textbf{Figure S13.} Change in total DTS abundance relative to the BAU
+scenario under the OWF closure scenario (left) and the no-exchange
+diagnostic scenario (right), in which fish cannot move into or out of
+the lease areas. Bars show the percent change in mean abundance across
+replicates for the total study area, the rest of the domain (the study
+area excluding the lease areas), and each lease area (Humboldt and
+Morro Bay). Error bars and the values in brackets show 95\% bootstrap
+confidence intervals over the replicates. Data are shown for simulation
+time step 70129, corresponding to the latest point at which species
+spatial results are available from DISPLACE outputs.
 
 \paperfig{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
 

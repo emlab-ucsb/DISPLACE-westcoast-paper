@@ -543,7 +543,7 @@ list(
         break_type = "quantile",
         prob_method = "norm"
       )$spatial_validation_figure,
-      "fig3-spatial_validation.png", w = 10, h = 6
+      "fig3-spatial_validation.png", w = 12, h = 6
     ),
     format = "file"
   ),
@@ -940,7 +940,8 @@ list(
           readRDS(mask_3rule_file),
           land_map_file,
           generate_harbors_oi,
-          rule_3 = TRUE
+          rule_3 = TRUE,
+          diff_label = "no-exchange - BAU"
         ),
         # Main curve, with its confidence band: the scenario run (closure
         # with exchange)
@@ -1229,10 +1230,17 @@ list(
           dplyr::filter(pct_cumsum <= 99),
         "top_species_in_morrobay" = fwla$top_species_in_morrobay |>
           dplyr::filter(pct_cumsum <= 99),
+        # PacFIN port names kept in upper case, with port_label()'s spelling
+        # fixes (LAPUSH -> LA PUSH, ...)
         "tblS1-dts_port_summary" = pg$dts_port_summary_99_csv |>
-          dplyr::select(-rev),
+          dplyr::select(-rev) |>
+          dplyr::mutate(PortName = toupper(port_label(PortName))),
         "tblS2-port_crosswalk" = pg$port_xwalk_df |>
-          dplyr::select(portname, type, primary_port_name)
+          dplyr::select(portname, type, primary_port_name) |>
+          dplyr::mutate(dplyr::across(
+            c(portname, primary_port_name),
+            \(x) toupper(port_label(x))
+          ))
       ))
     },
     format = "file"

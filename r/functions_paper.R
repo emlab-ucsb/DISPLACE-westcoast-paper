@@ -22,6 +22,18 @@ diff_map_colours <- function() {
   )
 }
 
+### Port display names: DISPLACE/PacFIN harbour codes (e.g. "MORRO_BAY",
+# "LAPUSH") to title case for labels, with the place names the codes misspell.
+port_label <- function(x) {
+  x <- stringr::str_to_title(gsub("_", " ", x))
+  dplyr::case_when(
+    x == "Lapush" ~ "La Push",
+    x == "Laconner" ~ "La Conner",
+    x == "Whidby Island" ~ "Whidbey Island",
+    .default = x
+  )
+}
+
 landings_implicit_species_color_palette <- c(
   "Petrale sole" = paletteer::paletteer_d("colorblindr::OkabeIto")[[5]],
   "Other" = paletteer::paletteer_d("colorblindr::OkabeIto")[[4]]
@@ -1382,10 +1394,6 @@ generate_spatial_fe_validation <- function(
         barheight = grid::unit(0.3, "cm"),
         title.position = "left",
         title.vjust = 1,
-        title.theme = ggplot2::element_text(
-          size = 9,
-          margin = ggplot2::margin(r = 10)
-        ),
         frame.colour = "black",
         frame.linewidth = 0.1,
         ticks.colour = "black",
@@ -1404,7 +1412,10 @@ generate_spatial_fe_validation <- function(
     ) +
     ggplot2::coord_sf(
       xlim = c(xmin, xmax),
-      ylim = c(ymin, ymax)
+      ylim = c(ymin, ymax),
+      # no 5% padding: the frame is the data extent plus the margins above,
+      # and the legend sits right under the maps
+      expand = FALSE
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
@@ -1416,10 +1427,19 @@ generate_spatial_fe_validation <- function(
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
       strip.text = ggplot2::element_text(hjust = 0.15, vjust = 0, size = 12),
       panel.spacing = grid::unit(1.5, "lines"),
-      legend.title = ggplot2::element_text(size = 9),
+      # gap between the title and the colour bar (title.theme of
+      # guide_colorbar() is ignored in ggplot2 4); the "0" label at the left
+      # end of the bar takes part of it
+      legend.title = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(r = 24)
+      ),
       legend.text = ggplot2::element_text(size = 8),
       legend.key.size = grid::unit(0.5, "cm"),
       legend.position = "bottom",
+      # legend just under the maps
+      legend.box.spacing = grid::unit(6, "pt"),
+      legend.margin = ggplot2::margin(0, 0, 0, 0),
       legend.background = ggplot2::element_rect(
         fill = scales::alpha("white", 0.6),
         color = NA
@@ -1643,33 +1663,32 @@ generate_spatial_fe_validation <- function(
       axis.ticks = ggplot2::element_line(color = "black"),
       axis.ticks.length = grid::unit(0.25, "cm"),
       legend.position = "none",
-      axis.title = ggplot2::element_text(size = 9),
+      axis.title = ggplot2::element_text(size = 11),
+      axis.title.x = ggplot2::element_text(margin = ggplot2::margin(t = 10)),
+      axis.title.y = ggplot2::element_text(margin = ggplot2::margin(r = 10)),
+      axis.text = ggplot2::element_text(size = 9),
       axis.text.x = ggplot2::element_text(
         angle = 45,
         hjust = 1,
-        vjust = 1,
-        size = 7
+        vjust = 1
       ),
-      aspect.ratio = 1
+      aspect.ratio = 1,
+      # space between A and B, and B centred in its half
+      plot.margin = ggplot2::margin(t = 5, r = 20, b = 5, l = 30)
     )
 
   # ---- 8) Assemble final ----
+  # Maps (A) and fit plot (B). The distribution of the differences
+  # (distribution_differences) is left out of the figure; its quantiles are
+  # still returned (quantile_values).
   final_plot <- cowplot::plot_grid(
     fe_map_sim_vs_obs,
-    cowplot::plot_grid(
-      distribution_differences,
-      cell_fit_plot,
-      labels = c("B", "C"),
-      label_size = 12,
-      ncol = 1,
-      rel_heights = c(0.33, 0.67),
-      align = "hv"
-    ),
-    labels = c("A", ""),
+    cell_fit_plot,
+    labels = c("A", "B"),
     label_size = 12,
     ncol = 2,
-    rel_widths = c(0.65, 0.35),
-    align = "hv"
+    # half the width each: the square fit plot (B) as tall as the maps (A)
+    rel_widths = c(0.5, 0.5)
   )
 
   return(list(
@@ -1871,7 +1890,7 @@ generate_validation_fe_differences_map <- function(
     ggrepel::geom_text_repel(
       data = ports_sf,
       ggplot2::aes(
-        label = stringr::str_to_title(gsub("_", " ", port_name)),
+        label = port_label(port_name),
         geometry = geometry
       ),
       stat = "sf_coordinates",
@@ -2572,6 +2591,46 @@ generate_metier_disagregated_loglike_scenarios_outputs <- function(
   return(loglike_list)
 }
 
+# km scale bar for a map in lon/lat (EPSG:4326): `km` long, in `n_seg`
+# alternating white/black segments, at the bottom left of the bounding box
+# `bb`. The length in degrees of longitude is taken at the bar's latitude.
+scale_bar_layers <- function(bb, km = 50, n_seg = 2, pad_x = 0.05, pad_y = 0.04,
+                             bar_h = 0.012, text_size = 3.4) {
+  w <- bb[["xmax"]] - bb[["xmin"]]
+  h <- bb[["ymax"]] - bb[["ymin"]]
+  y0 <- bb[["ymin"]] + pad_y * h
+  deg_per_km <- 1 / (111.32 * cos(y0 * pi / 180))
+  # anchored at the bottom left
+  x0 <- bb[["xmin"]] + pad_x * w
+  x1 <- x0 + km * deg_per_km
+  brks <- seq(x0, x1, length.out = n_seg + 1)
+  segs <- data.frame(
+    xmin = head(brks, -1), xmax = brks[-1],
+    ymin = y0, ymax = y0 + bar_h * h,
+    fill = rep(c("white", "black"), length.out = n_seg)
+  )
+  labs <- data.frame(
+    x = brks, y = y0 + bar_h * h + 0.008 * h,
+    label = round(seq(0, km, length.out = n_seg + 1))
+  )
+  list(
+    ggplot2::geom_rect(
+      data = segs,
+      ggplot2::aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+      fill = segs$fill, colour = "black", linewidth = 0.3,
+      inherit.aes = FALSE
+    ),
+    ggplot2::geom_text(
+      data = labs, ggplot2::aes(x = x, y = y, label = label),
+      vjust = 0, size = text_size, inherit.aes = FALSE
+    ),
+    ggplot2::annotate(
+      "text", x = x1 + 0.015 * w, y = y0 + bar_h * h / 2, label = "km",
+      hjust = 0, vjust = 0.5, size = text_size
+    )
+  )
+}
+
 generate_scenario_diff_maps <- function(
   vmslike_scenario_closure_sf,
   vmslike_scenario_baseline_sf,
@@ -2579,7 +2638,10 @@ generate_scenario_diff_maps <- function(
   mask_3rule,
   land_map_file,
   harbors_oi,
-  rule_3 = TRUE
+  rule_3 = TRUE,
+  # the difference mapped, in the colour bar's title ("no-exchange - BAU"
+  # for the no-closure-diffusion run)
+  diff_label = "OWF - BAU"
 ) {
   # Average per-simulation fe to a single value per Index, tag scenario
   # avg_over_sims <- function(x, scenario_label) {
@@ -2746,7 +2808,7 @@ generate_scenario_diff_maps <- function(
       lat_adj = ifelse(is.na(lat_adj), 0, lat_adj),
       lon = lon + lon_adj,
       lat = lat + lat_adj,
-      label = stringr::str_to_title(gsub("_", " ", port_name))
+      label = port_label(port_name)
     ) |>
     sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
 
@@ -2822,7 +2884,7 @@ generate_scenario_diff_maps <- function(
   shared_scale <- ggplot2::scale_fill_gradientn(
     colours = diff_map_colours(),
     rescaler = ~ scales::rescale_mid(.x, mid = 0),
-    name = "Δ Average annual\nfishing effort (h) OWF - BAU",
+    name = paste0("Δ Average annual\nfishing effort (h) ", diff_label),
     trans = "identity",
     breaks = c(q[[1]], -mid, 0, mid, q[[2]]),
     labels = c("Q1", as.character(-mid), "0", as.character(mid), "Q99"),
@@ -3107,6 +3169,8 @@ generate_scenario_diff_maps <- function(
     }
 
     p +
+      # 50 km scale bar, bottom left
+      scale_bar_layers(bb) +
       ggplot2::coord_sf(
         xlim = c(bb[["xmin"]], bb[["xmax"]]),
         ylim = c(bb[["ymin"]], bb[["ymax"]]),
@@ -6067,7 +6131,7 @@ generate_change_report_table_disaggregated <- function(
 
   bar_x_labels <- if (grouping_by == "harbour") {
     function(x) {
-      x <- stringr::str_to_title(gsub("_", " ", x))
+      x <- port_label(x)
       dplyr::case_when(
         x == "Eureka" ~ "Eureka\u00b9",
         x == "Morro Bay" ~ "Morro Bay\u00b2",
@@ -7069,9 +7133,10 @@ generate_change_report_table_disaggregated_boxplot <- function(
     "OCEANSIDE"
   )
   state_order_ns <- c("WA", "OR", "CA")
-  # Fixed metier order, so every metier figure lists them the same way
+  # Fixed metier order, so every metier figure lists them the same way: the
+  # DTS metiers first, then the non-DTS ones
   metier_order <- c(
-    "dts_trawl", "non_dts_trawl", "non_dts_other", "dts_trap", "dts_line"
+    "dts_trawl", "dts_line", "dts_trap", "non_dts_trawl", "non_dts_other"
   )
   if (grouping_by == "metier") {
     all_metiers <- unique(as.character(pct_change_sims[[grouping_by]]))
@@ -7203,7 +7268,7 @@ generate_change_report_table_disaggregated_boxplot <- function(
 
   box_x_labels <- if (grouping_by == "harbour") {
     function(x) {
-      x <- stringr::str_to_title(gsub("_", " ", x))
+      x <- port_label(x)
       dplyr::case_when(
         x == "Eureka" ~ "Eureka\u00b9",
         x == "Morro Bay" ~ "Morro Bay\u00b2",
@@ -8371,7 +8436,7 @@ generate_port_slope_plot <- function(
   first_df <- point_df[!point_df$is_endpoint, ]
   end_df <- point_df[point_df$is_endpoint, ]
 
-  port_name <- tools::toTitleCase(tolower(gsub("_", " ", port)))
+  port_name <- port_label(port)
   scenario_legend_df <- data.frame(run_type = factor(run_labels, levels = run_labels))
 
   ggplot2::ggplot() +
@@ -8457,7 +8522,9 @@ generate_abundance_change_comparison <- function(
   scenarios = c("baseline", "closure"),
   paired_simus = NULL,
   target_tstep = 70129,
-  popnodes_metric = "B0"
+  popnodes_metric = "B0",
+  n_boot = 5000,
+  boot_seed = 1
 ) {
   wgs84 <- "+proj=longlat +datum=WGS84 +ellps=WGS84 +towgs84=0,0,0"
 
@@ -8734,12 +8801,62 @@ generate_abundance_change_comparison <- function(
     ) |>
     dplyr::select(area, dplyr::all_of(c(cl_a_name, cl_b_name)))
 
+  # Replicate uncertainty: abundance of each area in each replicate (sum over
+  # the nodes and the stocks above), then a 95% bootstrap interval of the %
+  # change of the means, resampling baseline and closure replicates
+  # independently (unpaired, as the paper's tests)
+  stocks_used <- unique(do.call(rbind, lease_area_results)$species)
+  n_cols_used <- paste0(
+    explicit_stocks$stk_id[explicit_stocks$label %in% stocks_used], "_", popnodes_metric
+  )
+  replicate_area_totals <- function(dat) {
+    d <- dat[tstep == target_tstep]
+    cols <- intersect(n_cols_used, colnames(d))
+    d <- d[, c("idx_node", "long", "lat", "simu", cols), with = FALSE]
+    d[, N := rowSums(.SD, na.rm = TRUE), .SDcols = cols]
+    nodes <- unique(d[, .(idx_node, long, lat)])
+    in_lease <- sf::st_join(
+      sf::st_as_sf(nodes, coords = c("long", "lat"), crs = wgs84),
+      closure_areas_sf,
+      left = TRUE
+    )
+    nodes[, area := ifelse(is.na(in_lease$lease_area), "Rest of domain", in_lease$lease_area)]
+    d <- merge(d, nodes[, .(idx_node, area)], by = "idx_node")
+    rbind(
+      d[, .(N = sum(N)), by = .(simu, area)],
+      d[, .(area = "Total", N = sum(N)), by = simu]
+    )
+  }
+  set.seed(boot_seed)
+  ci_rows <- list()
+  for (rv in run_versions) {
+    base_rep <- replicate_area_totals(all_dat[[paste(rv, "baseline", sep = "|")]])
+    clos_rep <- replicate_area_totals(all_dat[[paste(rv, "closure", sep = "|")]])
+    for (ar in c("Total", "Rest of domain", "Humboldt", "Morro Bay")) {
+      b <- base_rep[area == ar, N]
+      cl <- clos_rep[area == ar, N]
+      boot <- replicate(n_boot, {
+        mb <- mean(sample(b, replace = TRUE))
+        100 * (mean(sample(cl, replace = TRUE)) - mb) / mb
+      })
+      ci_rows[[length(ci_rows) + 1]] <- data.frame(
+        comparison = if (rv == run_version_a) cl_a_name else cl_b_name,
+        area = ar,
+        n_replicates = length(cl),
+        ci_lo = unname(stats::quantile(boot, 0.025)),
+        ci_hi = unname(stats::quantile(boot, 0.975))
+      )
+    }
+  }
+  ci_df <- do.call(rbind, ci_rows)
+
   diffs_long <- pct_diffs |>
     tidyr::pivot_longer(
       -area,
       names_to = "comparison",
       values_to = "pp_change"
     ) |>
+    dplyr::left_join(ci_df, by = c("comparison", "area")) |>
     dplyr::mutate(
       area = factor(
         area,
@@ -8757,9 +8874,12 @@ generate_abundance_change_comparison <- function(
     c(cl_a_name, cl_b_name)
   )
 
-  y_range <- range(diffs_long$pp_change, na.rm = TRUE)
+  y_range <- range(
+    c(diffs_long$pp_change, diffs_long$ci_lo, diffs_long$ci_hi, 0),
+    na.rm = TRUE
+  )
   y_pad <- diff(y_range) * 0.2
-  shared_ylim <- c(y_range[1] - y_pad, y_range[2] + y_pad)
+  shared_ylim <- c(y_range[1] - y_pad / 2, y_range[2] + y_pad)
 
   val_fmt <- "%+.1f%%"
   axis_fmt <- function(x) sprintf("%+.0f", x)
@@ -8780,12 +8900,31 @@ generate_abundance_change_comparison <- function(
         linewidth = 0.4,
         colour = "grey60"
       ) +
+      # 95% bootstrap interval over the replicates
+      ggplot2::geom_errorbar(
+        ggplot2::aes(ymin = ci_lo, ymax = ci_hi),
+        width = 0.18,
+        linewidth = 0.5,
+        colour = "black"
+      ) +
+      # change of the means (bold) and, under it, its interval in brackets,
+      # above the error bar
       ggplot2::geom_text(
         ggplot2::aes(
-          label = sprintf(val_fmt, pp_change),
-          vjust = dplyr::if_else(pp_change >= 0, -0.4, 1.3)
+          y = pmax(ci_hi, pp_change),
+          label = sprintf("[%+.1f, %+.1f]", ci_lo, ci_hi)
         ),
-        size = 3.2,
+        vjust = -0.5,
+        size = 2.8,
+        colour = col
+      ) +
+      ggplot2::geom_text(
+        ggplot2::aes(
+          y = pmax(ci_hi, pp_change),
+          label = sprintf(val_fmt, pp_change)
+        ),
+        vjust = -1.9,
+        size = 3.8,
         fontface = "bold",
         colour = col
       ) +
@@ -8955,7 +9094,7 @@ generate_port_transfer_sankey <- function(
       x = c(x, rev(x)), y = c(top, rev(top - fs$t[k]))
     )
   }))
-  lab <- function(p) tools::toTitleCase(tolower(gsub("_", " ", p)))
+  lab <- port_label
   # vessel groups: Okabe-Ito orange and purple, others grey (red and blue mean
   # increase and decrease elsewhere in the paper)
   cols <- c(
@@ -9083,7 +9222,7 @@ generate_lease_contribution_table <- function(
       closure_effort_h = tdiff_h_closure
     ) |>
     dplyr::mutate(
-      group_label = stringr::str_to_title(gsub("_", " ", harbour)),
+      group_label = port_label(harbour),
       closure_share = 100 * (closure_effort_h / total_effort_h)
     ) |>
     dplyr::filter(closure_effort_h > 0) |>
@@ -9345,7 +9484,7 @@ generate_lease_area_adjustments_figure <- function(
     ggrepel::geom_text_repel(
       data = ports_sf,
       mapping = ggplot2::aes(
-        label = stringr::str_to_title(gsub("_", " ", port_name)),
+        label = port_label(port_name),
         geometry = geometry
       ),
       stat = "sf_coordinates",
