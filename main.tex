@@ -2490,62 +2490,7 @@ three vessels, three fishers, and three dealers.}
 \emph{\textbf{Table S5.}} Fleet-model calibration parameters. Summary of
 parameter adjustments and used to calibrate vessel behavior.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Parameter
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Adjustment
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Vessel fishing speed
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-90th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Vessel steaming speed
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-90th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Vessel storage capacity
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Vessel's trip duration
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-70th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Sablefish CPUE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-95th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Dover sole CPUE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Thornyhead shortspine CPUE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-80th percentile of the observed distributions
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\raggedright
-Thornyhead longspine CPUE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-99th percentile of the observed distributions
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\end{longtable}
-}
+\csvtable[p{0.55\linewidth}]{calibration}{tblS5-calibration_parameters}{param,adj}{Parameter,Adjustment}{}
 
 \textbf{Table S6.} Comparison of simulated and observed metrics with
 95\% confidence intervals (75 replicates). Values indicate the total

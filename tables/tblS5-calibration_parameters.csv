@@ -1,0 +1,11 @@
+Parameter,Adjustment
+Vessel fishing speed,90th percentile of the vessel's observed fishing speeds
+Vessel steaming speed,90th percentile of the vessel's observed steaming speeds
+Vessel storage capacity,80th percentile of the vessel's observed catch per trip
+Vessel trip duration,50th percentile (median) of the vessel's observed trip durations
+Maximum trip duration,70th percentile of the vessel's observed trip durations
+Sablefish catch rate,95th percentile of the observed catch per fishing hour
+Dover sole catch rate,80th percentile of the observed catch per fishing hour
+Longspine thornyhead catch rate,99th percentile of the observed catch per fishing hour
+Shortspine thornyhead catch rate,80th percentile of the observed catch per fishing hour
+Other species catch rate,Mean observed catch per fishing hour

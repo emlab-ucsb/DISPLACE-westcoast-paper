@@ -1455,6 +1455,68 @@ generate_stock_price_table <- function(stock_prices_file) {
   )
 }
 
+# ---- Fleet-model calibration parameters (Table S5) ---------------------------
+
+# The calibrated fleet parameters, from the analysis repo's
+# inputs/run_parameters.csv (copied to data/model_settings). How each setting
+# is applied (analysis repo r/functions_fisheries.R and
+# targets_R/_targets_setup.R):
+# - speed_q: quantile of each vessel's VMS speeds while fishing (fishing
+#   speed) and above its fishing-speed threshold (steaming speed);
+# - storage_q: quantile of each vessel's catch per trip (storage capacity);
+# - duration_q: quantile of each vessel's trip durations (trip duration);
+# - trip_time_cap "qNN": DISPLACE stops fishing when time at sea plus steaming
+#   back reaches that quantile of the vessel's observed trip durations;
+# - cpueq_<stock>: catch rate of each vessel-metier-port row = that quantile
+#   of the catch per fishing hour of the row's trips that landed the stock;
+#   the "other" stock keeps the row's mean catch rate.
+# All runs (validation, scenario, no-exchange) must share these settings.
+generate_calibration_parameters_table <- function(run_parameters_file) {
+  rp <- readr::read_csv(run_parameters_file, show_col_types = FALSE,
+                        col_types = readr::cols(.default = "c"))
+  cpue_cols <- paste0("cpueq_", c("SAB", "MIP", "SJZ", "SJU"))
+  cols <- c("speed_q", "storage_q", "duration_q", "trip_time_cap", cpue_cols)
+  stopifnot(all(cols %in% names(rp)))
+  same <- vapply(cols, function(cl) length(unique(rp[[cl]])) == 1, logical(1))
+  if (!all(same)) {
+    stop("Calibration settings differ between runs: ",
+         paste(cols[!same], collapse = ", "))
+  }
+  p <- rp[1, cols]
+  pct <- function(q) {
+    n <- round(as.numeric(q) * 100)
+    if (n == 50) return("50th percentile (median)")
+    suffix <- if (n %% 100 %in% 11:13) "th" else
+      switch(as.character(n %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
+    paste0(n, suffix, " percentile")
+  }
+  cap <- p$trip_time_cap
+  stopifnot(grepl("^q[0-9]+$", cap))
+  stocks <- sub("^cpueq_", "", cpue_cols)
+  tibble::tibble(
+    Parameter = c(
+      "Vessel fishing speed",
+      "Vessel steaming speed",
+      "Vessel storage capacity",
+      "Vessel trip duration",
+      "Maximum trip duration",
+      paste(dts_name_from_code(stocks), "catch rate"),
+      "Other species catch rate"
+    ),
+    Adjustment = c(
+      paste(pct(p$speed_q), "of the vessel's observed fishing speeds"),
+      paste(pct(p$speed_q), "of the vessel's observed steaming speeds"),
+      paste(pct(p$storage_q), "of the vessel's observed catch per trip"),
+      paste(pct(p$duration_q), "of the vessel's observed trip durations"),
+      paste(pct(as.numeric(sub("^q", "", cap)) / 100),
+            "of the vessel's observed trip durations"),
+      paste(vapply(unlist(p[cpue_cols]), pct, character(1)),
+            "of the observed catch per fishing hour"),
+      "Mean observed catch per fishing hour"
+    )
+  )
+}
+
 # ---- Fleet selectivity of each metier (Table S12) -------------------------------
 
 # Which stock-assessment fleet's selectivity each DTS metier uses, following

@@ -1518,6 +1518,15 @@ list(
     )),
     format = "file"
   ),
+  # Table S5: the same settings as Parameter / Adjustment rows
+  tar_target(
+    calibration_parameters_table,
+    save_tables(list(
+      "tblS5-calibration_parameters" =
+        generate_calibration_parameters_table(run_parameters_file)
+    )),
+    format = "file"
+  ),
 
   ## Stock prices: Table S4 ----
   # DISPLACE input Stock_prices_data.csv (analysis repo
