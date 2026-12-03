@@ -128,6 +128,16 @@
   \vspace{1.5em}\textbf{MISSING FIGURE}\\[0.5em]\fpath{#1}\\[0.5em]#2\vspace{1.5em}}}\par}
 % ----------------------------------------------------------------------------
 
+% ---- Citations ---------------------------------------------------------------
+% References from the Zotero export bibliography.bib. Author-year
+% citations as in the draft: (Author et al. 2024), citet: Author et al. (2024).
+\usepackage{natbib}
+\setcitestyle{authoryear,round,citesep={,},aysep={}}
+% The References heading is in the text, so natbib adds none.
+\renewcommand{\bibsection}{}
+% ----------------------------------------------------------------------------
+
+
 \begin{document}
 
 \section{Small projected economic impacts of planned offshore wind
@@ -232,34 +242,28 @@ agent-based model, fish movement modeling, marine spatial planning
 
 The offshore wind sector is projected to expand rapidly as a source of
 renewable energy over the next decade
-\href{https://www.zotero.org/google-docs/?B3x2gp}{(GWEC 2025)}. While
+\citep{gwecGlobalOffshoreWind2025}. While
 this growth is critical to meeting many emission reduction targets
-\href{https://www.zotero.org/google-docs/?SxzP9r}{(IRENA 2024)} and has
+\citep{irenaWorldEnergyTransitions2024} and has
 the potential to enhance energy security and system reliability as
 demand for electricity grows
-(\href{https://www.zotero.org/google-docs/?r7GWSO}{GWEC 2026}), it could
+(\citealp{henriqueGlobalWindEnergy2026}), it could
 disrupt ocean industries and ecosystems without careful planning
-\href{https://www.zotero.org/google-docs/?T5psHR}{(Danovaro \emph{et
-al.} 2024)}. Marine fisheries, which employ over 260 million people
-globally \href{https://www.zotero.org/google-docs/?wB5Yph}{(Teh and
-Sumaila 2013)}, are especially vulnerable
-\href{https://www.zotero.org/google-docs/?7pZKad}{(Willis-Norton
-\emph{et al.} 2024)}. The exclusion of fishing vessels from offshore
+\citep{danovaroMakingEcosustainableFloating2024}. Marine fisheries, which employ over 260 million people
+globally \citep{tehContributionMarineFisheries2013}, are especially vulnerable
+\citep{willis-nortonSynthesisSocioeconomicSociocultural2024}. The exclusion of fishing vessels from offshore
 wind farms (OWF) may reduce fishing opportunities and displace fishing
 into lower-quality fishing grounds
-\href{https://www.zotero.org/google-docs/?jD3XAh}{(Alexander et al.
-2013, Bastardie et al. 2025)}. This may also lead to crowding, which can
+\citep{alexanderMarineRenewableEnergy2013,bastardieAnticipatingHowSpatial2025}. This may also lead to crowding, which can
 further lower catch rates
-\href{https://www.zotero.org/google-docs/?nTIKbb}{(Rijnsdorp et al.
-2000)}. Furthermore, navigation around OWF or to new fishing grounds may
+\citep{rijnsdorpCompetitiveInteractionsBeam2000}. Furthermore, navigation around OWF or to new fishing grounds may
 increase travel distances and fuel expenditures
-\href{https://www.zotero.org/google-docs/?O6ktAx}{(Gray et al. 2016)},
+\citep{grayChangesFishingPractices2016},
 which constitute the largest operational cost of fishing
-\href{https://www.zotero.org/google-docs/?reHpEv}{(Das 2013)}. Finally,
+\citep{dasNortheastTripCost2013}. Finally,
 the risk of interactions between fishing gear and OWF infrastructure may
 increase insurance costs and frequency of damaged or lost fishing gear
-\href{https://www.zotero.org/google-docs/?gUCQKJ}{(Hooper et al. 2015,
-Chaji and Werner 2023)}. Reducing the potential impacts of OWF on
+\citep{hooperPerceptionsFishersDevelopers2015,chajiEconomicImpactsOffshore2023}. Reducing the potential impacts of OWF on
 fisheries is thus critical to maintaining the economic viability of
 neighboring fishing communities and to reducing public opposition to an
 important source of future renewable energy.
@@ -268,61 +272,50 @@ Strategic project siting is the primary means of avoiding or minimizing
 the impacts of OWF development. Effective siting can wholly eliminate or
 substantially reduce the negative impacts of OWF on fisheries and other
 ocean industries
-\href{https://www.zotero.org/google-docs/?MM2GiP}{(Zhang et al. 2017,
-Boussarie et al. 2023)}. Marine spatial planning to support such siting
+\citep{zhangOffshoreWindFarm2017,boussarieMarineSpatialPlanning2023}. Marine spatial planning to support such siting
 depends on high-quality data to map ocean uses and ecological resources,
 which can then be used to evaluate trade-offs or co-benefits among ocean
 uses and management objectives, support transparent decision-making, and
 facilitate participation of affected constituents in the planning
-process \href{https://www.zotero.org/google-docs/?73Va6Z}{(Zhang et al.
-2017, Boussarie et al. 2023)}. Evidence from prior marine spatial
+process \citep{zhangOffshoreWindFarm2017,boussarieMarineSpatialPlanning2023}. Evidence from prior marine spatial
 planning efforts around offshore energy development underscores the
 importance of initiating planning early in the project lifecycle
-\href{https://www.zotero.org/google-docs/?Fw1g2Y}{(Stelzenmüller et al.
-2022)} and engaging a diverse range of stakeholders, as impacts,
+\citep{stelzenmullerPlatePlugImpact2022} and engaging a diverse range of stakeholders, as impacts,
 exposure, and adaptive capacity may vary across user groups
-\href{https://www.zotero.org/google-docs/?LAgza7}{(De Groot et al.
-2014)}. When impacts cannot be fully avoided, mitigation may require
+\citep{degrootInvestigatingCoexistenceFisheries2014}. When impacts cannot be fully avoided, mitigation may require
 direct compensation to affected fishermen or indirect strategies to
 offset losses, such as investments in port infrastructure, vessel or
 gear modifications, and workforce transitions
-\href{https://www.zotero.org/google-docs/?irZ3RF}{(Reilly et al. 2016)}.
+\citep{reillyDevelopingBenefitSchemes2016}.
 Ensuring that mitigation is fair, equitable, and effective, therefore,
 requires a clear understanding of who is impacted, through which
 mechanisms, and to what extent
-\href{https://www.zotero.org/google-docs/?8DX8hx}{(Alexander et al.
-2013)}.
+\citep{alexanderMarineRenewableEnergy2013}.
 
 The most common approach for anticipating the impacts of fisheries
 displacement from OWFs and other exclusionary areas (e.g., marine
 protected areas) has been to use spatially explicit fishery-dependent
 catch or effort data to assess the historical importance of the areas to
 fishing vessels or fleets
-\href{https://www.zotero.org/google-docs/?jZmfgh}{(Bastardie et al.
-2010, Berkenhagen et al. 2010)}. While this simple approach is useful
+\citep{bastardieDetailedMappingFishing2010,berkenhagenDecisionBiasMarine2010}. While this simple approach is useful
 for anticipating the relative impacts among impacted vessels or fleets,
 it ignores the potential for adaptive fleet behavior to mitigate impacts
-\href{https://www.zotero.org/google-docs/?ZZ0jsg}{(Borsetti et al.
-2026)} or for displaced fishing activity to amplify impacts elsewhere
-\href{https://www.zotero.org/google-docs/?TVViGE}{(Berkenhagen et al.
-2010)}. For example, revenue losses may be partially or fully mitigated
+\citep{borsettiImpactsOffshoreWind2026} or for displaced fishing activity to amplify impacts elsewhere
+\citep{berkenhagenDecisionBiasMarine2010}. For example, revenue losses may be partially or fully mitigated
 if vessels fish in new areas or for new species
-\href{https://www.zotero.org/google-docs/?FuIlzx}{(Samhouri et al.
-2024)}. Alternatively, revenue losses may be amplified for vessels
+\citep{samhouriStayGoGeographic2024}. Alternatively, revenue losses may be amplified for vessels
 without historical dependence on OWF areas that experience increased
 competition and lower catch rates when other vessels are displaced to
 their fishing grounds
-\href{https://www.zotero.org/google-docs/?X9SozT}{(Rijnsdorp et al.
-2000, Berkenhagen et al. 2010)}. In addition, the approach does not
+\citep{rijnsdorpCompetitiveInteractionsBeam2000,berkenhagenDecisionBiasMarine2010}. In addition, the approach does not
 capture the implications of population responses to fisheries exclusion
 areas, which may mitigate impacts through stock recovery followed by
 spillover and larval subsidies
-\href{https://www.zotero.org/google-docs/?9AXFEz}{(Ashley et al. 2014)}.
+\citep{ashleyPotentialOffshoreWindfarms2014}.
 Agent-based models - which model the behavior of individual agents, in
 this case, fishing vessels - are a promising tool for anticipating the
 complex emergent effects of fisheries displacement and adaptive vessel
-behaviour \href{https://www.zotero.org/google-docs/?2u8O7Z}{(Burgess et
-al. 2020)}.
+behaviour \citep{burgessOpportunitiesAgentbasedModelling2020}.
 
 The first U.S. West Coast offshore wind leases were issued for two areas
 off of California (\textbf{Figure 1}). The Morro Bay lease area
@@ -333,49 +326,44 @@ coast of Central California, while the Humboldt lease area (comprising
 two lease parcels, 536 km\textsuperscript{2}, approximately 44 km long
 north-south and up to 23 km wide) is over 32 km (\textgreater510 m deep)
 off the coast of Northern California
-\href{https://www.zotero.org/google-docs/?5i6RuU}{(Boren 2021, Liu T
-2021)}. These areas were selected through a 5-year data- and
+\citep{borenCentralCaliforniaArea2021,liuNorthernCaliforniaArea2021}. These areas were selected through a 5-year data- and
 stakeholder-informed planning process
-\href{https://www.zotero.org/google-docs/?ppgpdw}{(BOEM 2026)}. In
+\citep{CaliforniaActivitiesBureau}. In
 January 2016, the Bureau of Ocean Energy Management (BOEM), the federal
 agency that manages energy development in the U.S., received an
 unsolicited request from Trident Winds LLC for a lease to develop an OWF
 off of Morro Bay
-\href{https://www.zotero.org/google-docs/?qMzgtT}{(Trident Winds LLC
-2016)}. The company proposed this area after considering both wind
+\citep{tridentwindsllcUnsolicitedApplicationOuter2016}. The company proposed this area after considering both wind
 conditions and other ocean uses through consultations with government
 agencies, environmental non-profits, and fishing organizations. Notably,
 through conversations with the Morro Bay Commercial Fishermen's
 Organization, the company adjusted its original project area further
 offshore to avoid important nearshore fishing grounds
-\href{https://www.zotero.org/google-docs/?fCUlGU}{(Trident Winds LLC
-2016)}. BOEM determined that there was competitive interest in OWF
+\citep{tridentwindsllcUnsolicitedApplicationOuter2016}. BOEM determined that there was competitive interest in OWF
 development in California and solicited public input on its own proposed
 lease areas in October 2018
-\href{https://www.zotero.org/google-docs/?3bSrNB}{(BOEM 2018b)}. In
+\citep{boemCommercialLeasingWind2018}. In
 response to this feedback
-\href{https://www.zotero.org/google-docs/?Efd7Zc}{(BOEM 2018c, 2018a)},
+\citep{boemPublicCommentCommercial2018,boemCaliforniaNominations2018},
 BOEM issued another set of maps for public comment in 2021
-\href{https://www.zotero.org/google-docs/?omKNu0}{(BOEM 2021)} and
+\citep{boemCommercialLeasingWind2021} and
 announced the final areas later that year
-\href{https://www.zotero.org/google-docs/?rCQ6HK}{(Boren 2021, Liu T
-2021)}. Thus, the final lease areas were sited based on revisions
+\citep{borenCentralCaliforniaArea2021,liuNorthernCaliforniaArea2021}. Thus, the final lease areas were sited based on revisions
 following two rounds of public comment, plus the initial round of
 outreach by Trident Winds LLC in the Morro Bay area. The areas were
 successfully auctioned in 2022, though construction is stalled by the
 current presidential administration
-\href{https://www.zotero.org/google-docs/?QFxWTY}{(The White House
-2025)} and is unlikely to begin until 2029 at the earliest. At the time
+\citep{unitedstates:nationalarchivesandrecordsadministration:officeofthefederalregisterTemporaryWithdrawalAll2025} and is unlikely to begin until 2029 at the earliest. At the time
 of writing, three winning companies have relinquished or are in the
 process of relinquishing their lease areas (two within the Morro Bay
 wind energy area and one within the Humboldt wind energy area) as part
 of an agreement with the Department of Interior
-\href{https://www.zotero.org/google-docs/?TNRAPE}{(BOEM 2026)}.
+\citep{CaliforniaActivitiesBureau}.
 
 Although fishermen were consulted throughout the OWF siting process,
 several offshore fisheries operate in the planned OWF areas and are
 likely to be displaced
-\href{https://www.zotero.org/google-docs/?E4ZHaW}{(Feist et al. 2025)}.
+\citep{feistMappingValueCommercial2025}.
 Anticipating the magnitude of these impacts and the identity of impacted
 fisheries, ports, and vessels is critical to fairly and swiftly
 mitigating or compensating for any negative economic impacts of OWF
@@ -390,27 +378,25 @@ areas during the 2011-2023 period (\textbf{Table S3}). Collectively,
 these species accounted for 42\% of U.S. West Coast groundfish revenues
 over this period, with sablefish representing the majority by value and
 Dover sole the majority by volume
-\href{https://www.zotero.org/google-docs/?KOwfcN}{(PSMFC 2025)}. All
+\citep{PacFIN}. All
 four species undergo regular stock assessments
-\href{https://www.zotero.org/google-docs/?5DR2Yv}{(PFMC 2025)}, and the
+\citep{GroundfishStockAssessment}, and the
 commercial fishery is managed using catch limits, gear restrictions, and
 area restrictions
-\href{https://www.zotero.org/google-docs/?UTvxJD}{(PFMC 2023)}. All four
+\citep{pfmcPacificCoastGroundfish2023}. All four
 targeted species are sustainably managed, with biomasses well above
 stock-specific targets for the last decade
-\href{https://www.zotero.org/google-docs/?AAGyqf}{(PFMC 2025)}. However,
+\citep{GroundfishStockAssessment}. However,
 the economic performance of the fishery is of concern. Limited markets,
 competition from imports, rising fishing costs, declining ex-vessel
 prices, and the presence of choke species have made it economically
 unviable for the fleet to attain its annual catch limits
-\href{https://www.zotero.org/google-docs/?0Nv6ob}{(Brannan et al.
-2025)}. This further highlights the importance of evaluating the
+\citep{brannanReviewWestCoast2025}. This further highlights the importance of evaluating the
 economic impacts of the planned OWFs on this economically important, yet
 tenuous, fishery.
 
 We use the open-access agent-based fisheries model DISPLACE
-\href{https://www.zotero.org/google-docs/?zegSxp}{(Bastardie et al.
-2014)} to evaluate the projected economic impacts of vessel displacement
+\citep{bastardieDISPLACEDynamicIndividualbased2014} to evaluate the projected economic impacts of vessel displacement
 from the planned OWFs on the U.S. West Coast DTS fishery. We examine
 impacts at the state-, port-, and vessel-levels using metrics that
 capture impacts to costs, revenues, and profits in the 10 years
@@ -422,10 +408,9 @@ adaptively switch gears, ports, and fishing grounds in response to
 displacement. Agent-based approaches represent the gold-standard
 framework for empirically anticipating the impacts of OWF development on
 displaced fishing fleets
-\href{https://www.zotero.org/google-docs/?w5saPf}{(Burgess et al.
-2020)}, and this provides an important case study as the U.S. and other
+\citep{burgessOpportunitiesAgentbasedModelling2020}, and this provides an important case study as the U.S. and other
 countries expand offshore wind development over the next decade
-\href{https://www.zotero.org/google-docs/?uDlp3p}{(GWEC 2025)}.
+\citep{gwecGlobalOffshoreWind2025}.
 
 \subsection{2. Materials and methods}\label{materials-and-methods}
 
@@ -435,21 +420,16 @@ DISPLACE is an agent-based, spatially explicit bioeconomic modeling
 framework that represents individual fishing vessels as agents whose
 behavior is influenced by historical fishing patterns and spatial
 resource availability
-\href{https://www.zotero.org/google-docs/?x63CLD}{(Bastardie et al.
-2014)}. The model captures how vessels adjust their fishing activity
+\citep{bastardieDISPLACEDynamicIndividualbased2014}. The model captures how vessels adjust their fishing activity
 (i.e., when, where, what, and how to fish) in response to population
 dynamics as well as spatial, temporal, regulatory, and economic
 constraints. DISPLACE has been used to anticipate the viability of
 emergent fisheries
-\href{https://www.zotero.org/google-docs/?dK0wME}{(Vastenhoud et al.
-2023)} as well as the impacts of management and emerging ocean uses on
-fisheries \href{https://www.zotero.org/google-docs/?jn01b9}{(Bastardie
-et al. 2017a)}, including the evaluation of full and partial area
-closures \href{https://www.zotero.org/google-docs/?UWhF7q}{(Bastardie et
-al. 2017b, 2020, Maina et al. 2021, Rufener et al. 2023)}, as well as
+\citep{vastenhoudEconomicViabilityLarge2023} as well as the impacts of management and emerging ocean uses on
+fisheries \citep{bastardieEffectsChangesStock2017}, including the evaluation of full and partial area
+closures \citep{bastardieSpatialPlanningFisheries2017,bastardieReducingFisheriesImpacts2020,mainaFisherySpatialPlans2021,rufenerClosingCertainEssential2023}, as well as
 case-specific wind farm scenarios
-\href{https://www.zotero.org/google-docs/?cPz0my}{(Bastardie et al.
-2015)}. This paper represents the first application of DISPLACE outside
+\citep{bastardieCompetitionMarineSpace2015}. This paper represents the first application of DISPLACE outside
 of Europe and the first to incorporate species-specific adult movement.
 
 We used DISPLACE version 1.9.5 and defined two main scenarios: (1) a
@@ -461,11 +441,9 @@ latitudinally from the U.S.-Mexico border to the U.S.-Canada border
 (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on
 the historical fishing grounds of the West Coast DTS fleet. The fishing
 arena is defined as a network of nodes, equidistant and spaced 4 km
-apart (\textbf{Figure 1}). All data processing was done using R 4.6.1 (R
-Core Team, 2026). DISPLACE simulations were run from R using the
+apart (\textbf{Figure 1}). All data processing was done using R 4.6.1 \citep{rcoreteamLanguageEnvironmentStatistical2026}. DISPLACE simulations were run from R using the
 \emph{displaceR} package (version 0.1.0;
-\href{https://www.zotero.org/google-docs/?mw7ASY}{Carbo-Mestre \emph{et
-al.} 2026)}.
+\citealp{displaceR2026}).
 
 \subsubsection{2.2. Defining the DTS
 fleet}\label{defining-the-dts-fleet}
@@ -474,15 +452,13 @@ We constructed a dataset describing individual fishing trips by merging
 Pacific Fisheries Information Network (PacFIN) landing receipts with
 Vessel Monitoring System (VMS) data from the National Oceanic and
 Atmospheric Administration (NOAA) for 2011-2023, following the methods
-of \href{https://www.zotero.org/google-docs/?EJxVfz}{Wang \emph{et al.}
-(2024)}. This merge links detailed information on landings and revenues
+of \citet{wangHighResolutionAssessment2024}. This merge links detailed information on landings and revenues
 associated with trips from the landing receipts with detailed
 information on the location and duration of trips from the VMS data. The
 analysis period began in 2011, coinciding with the implementation of the
 Individual Transferable Quota (ITQ) catch share program, which
 substantially altered fleet behavior
-\href{https://www.zotero.org/google-docs/?gAhMrw}{(Warlick et al.
-2018)}.
+\citep{warlickHistoryWestCoast2018}.
 
 We focused on vessels participating in the DTS fishery off the U.S. West
 Coast (hereafter ``DTS vessels''). A vessel was classified as a DTS
@@ -526,8 +502,7 @@ heterogeneity in fishing behavior. Vessel-specific operational
 parameters such as catch rates, fishing speed, steaming speed, storage
 capacity, trip duration, and range were derived for each DTS vessel
 using the merged trip dataset following the methods of
-\href{https://www.zotero.org/google-docs/?01gyMT}{Bastardie et al.
-(2010)}. Mean values were used as initial inputs, but many were adjusted
+\citet{bastardieEffectsFishingEffort2010}. Mean values were used as initial inputs, but many were adjusted
 during model calibration to better represent historical dynamics (see
 \textbf{Section 2.7}).
 
@@ -535,26 +510,22 @@ Vessel attributes (e.g., length, tonnage, engine power, fuel capacity),
 used to characterize each vessel's operational profile and constraints,
 were obtained from registry data from the U.S. Coast Guard Port State
 Information Exchange
-\href{https://www.zotero.org/google-docs/?k1PRul}{(USCG 2026)} and the
+\citep{uscgUSCGPortState} and the
 NOAA Limited Entry vessel registry
-\href{https://www.zotero.org/google-docs/?X0GodQ}{(NOAA Fisheries
-2026)}. Missing values were estimated using predictive models trained on
+\citep{noaafisheriesNOAALimitedEntry2026}. Missing values were estimated using predictive models trained on
 the available registry data
-\href{https://www.zotero.org/google-docs/?vHaHW3}{(NOAA Fisheries 2026,
-USCG 2026)} in addition to data from the Oregon Department of Fish and
+\citep{noaafisheriesNOAALimitedEntry2026,uscgUSCGPortState} in addition to data from the Oregon Department of Fish and
 Wildlife's vessel records
-\href{https://www.zotero.org/google-docs/?w1DgdA}{(ODFW 2024)} and
+\citep{odfwLengthHorsepowerVessel2024} and
 broker listings of fishing vessels
-\href{https://www.zotero.org/google-docs/?e6PnX8}{(Dock Street Brokers
-2026)}. Fuel consumption rates were parameterized as a function of
+\citep{dockstreetbrokersDockStreetBrokers2026}. Fuel consumption rates were parameterized as a function of
 engine power following
-\href{https://www.zotero.org/google-docs/?ByX12r}{Bastardie et al.
-(2013)}. Full details of vessel attributes and model performance are
+\citet{bastardieIntegratingIndividualTrip2013}. Full details of vessel attributes and model performance are
 provided in the Supplementary Materials (\textbf{Section S4}).
 
 Spatially explicit fishing-effort layers were generated for each
 vessel-métier-port combination based on historical activity, following
-\href{https://www.zotero.org/google-docs/?77Zocu}{Wang et al. (2024)},
+\citet{wangHighResolutionAssessment2024},
 who grouped VMS pings into trips, classified them as fishing or
 transiting, and summed fishing-track lengths within spatial grid cells
 to summarize fishing effort. We adapted this approach to express fishing
@@ -581,20 +552,18 @@ general ``other'' stock and modeled implicitly.
 For the four explicitly modeled species, we parameterized the biological
 traits in DISPLACE using the following recent stock assessments: the
 2025 sablefish assessment
-\href{https://www.zotero.org/google-docs/?sk3hRp}{(Wetzel et al. 2025)},
+\citep{wetzelStatusSablefishAnoplopoma2025},
 2021 Dover sole assessment
-\href{https://www.zotero.org/google-docs/?fQXlvw}{(Wetzel and Berger
-2021)}, 2019 longspine thornyhead assessment
-\href{https://www.zotero.org/google-docs/?PR0JWa}{(Adams et al. 2019)},
+\citep{wetzelStatusDoverSole2021}, 2019 longspine thornyhead assessment
+\citep{adamsCatchOnlyUpdate2019},
 and 2023 shortspine thornyhead assessment
-\href{https://www.zotero.org/google-docs/?G0MByZ}{(Zahner et al. 2023)}.
+\citep{zahnerStatusShortspineThornyhead2023}.
 The life history parameters were extracted directly from the Stock
 Synthesis output files using the \emph{r4ss} R package
-\href{https://www.zotero.org/google-docs/?LmChRA}{(Taylor et al. 2021)}.
+\citep{taylorVisualizingCatchatageModels2021}.
 We averaged sex-specific life history parameters given the absence of
 sex structure in DISPLACE. We used modeled current species distributions
-from \href{https://www.zotero.org/google-docs/?uT8Qmr}{(Liu OR \emph{et
-al.} 2023)} to initialize the spatial distributions of the four DTS
+from \citep{liuSpeciesRedistributionCreates2023} to initialize the spatial distributions of the four DTS
 species. Details regarding species-specific life history parameters are
 documented in the Supplementary Materials (\textbf{Section S5)}.
 
@@ -606,20 +575,17 @@ to estimate the profitability and cost efficiency of each vessel.
 Ex-vessel prices for each species were calculated using PacFIN landing
 receipts from 2011-2023, adjusted for inflation to 2023 dollars using
 the \emph{priceR} package
-\href{https://www.zotero.org/google-docs/?HTRToW}{(Condylios et al.
-2024)}. For each species, we used the average landing price for the 535
+\citep{condyliosPriceREconomicsPricing2024}. For each species, we used the average landing price for the 535
 pre-merged dataset DTS vessels (\textbf{Table S4}). We used a fuel cost
 of \$1.14 per liter based on fuel price data obtained from the Fisheries
 Economics Data Program
-\href{https://www.zotero.org/google-docs/?28v8Sm}{(PSMFC, n.d.)}. We
+\citep{psmfcFuelSurveyData}. We
 defined several other economic parameters, including variable costs,
 fixed costs, and initial vessel assets using values from
-\href{https://www.zotero.org/google-docs/?ujFFmY}{Steiner et al. (2021)}
+\citet{steinerEvaluatingEconomicPerformance2021}
 and specified values for opportunity interest rates, discount rates, and
 opportunity costs using values drawn from other fisheries economic
-assessments \href{https://www.zotero.org/google-docs/?chZujq}{(Lian
-2012, Kitts \emph{et al.} 2022, Horsch \emph{et al.} 2023, OMB 2023,
-Bureau of Labor Statistics 2024, Feist \emph{et al.} 2025)}. See the
+assessments \citep{lianWestCoastLimited2012,kittsNOAAFisheriesBest2022,horschDiscountingNaturalResource2023,young2023DiscountRates,bureauoflaborstatisticsEmployerCostsEmployee2024,feistMappingValueCommercial2025}. See the
 Supplementary Materials for details (\textbf{Section S6}).
 
 \subsubsection{2.6. Fish movement}\label{fish-movement}
@@ -647,14 +613,11 @@ Species-specific diffusion intervals were derived from published
 estimates of mean annual distance traveled for each species. Sablefish
 exhibited the highest mobility among the DTS species, with mean annual
 movements of 260 km yr\textsuperscript{-}¹
-\href{https://www.zotero.org/google-docs/?4Oedc9}{(McFarlane and
-Saunders 1997, Morita et al. 2012, Hanselman \emph{et al.} 2015, Sogard
-and Berkeley 2017, Kapur \emph{et al.} 2025)}. Dover sole show more
+\citep{mcfarlaneDispersionJuvenileSablefish1997,moritaSexbiasedDispersalGrowth2012,hanselmanMoveItLose2015,sogardPatternsMovementGrowth2017,kapurHiddenMarkovMarkrecapture2025}. Dover sole show more
 restricted movements, with a mean value of 15 km yr\textsuperscript{-}¹
-\href{https://www.zotero.org/google-docs/?1jfvue}{(Barss et al. 1977,
-Quirollo and Kalvass 1987)}, while shortspine thornyhead displays mean
+\citep{barssMarineResourceSurveys1977,quirolloResultsDoverSole1987}, while shortspine thornyhead displays mean
 annual movements of approximately 20 km yr\textsuperscript{-}¹
-\href{https://www.zotero.org/google-docs/?P9YonR}{(Echave 2017)}. In the
+\citep{echaveFirstResultsTagging2017}. In the
 absence of species-specific data for longspine thornyhead, we assumed
 the same movement rate value as for shortspine thornyhead. These
 estimates translate to diffusion intervals of 135, 2,336, and 1,752
@@ -670,7 +633,7 @@ correlation ≥ 0.99 (\textbf{Figure S6}). This approach yielded lower
 diffusion fractions in high-abundance nodes and higher rates in
 low-abundance nodes, reflecting the tendency of fish to remain in areas
 of suitable habitat. In this setup, the species distributions from
-\href{https://www.zotero.org/google-docs/?KfC31M}{Liu et al. (2023)}
+\citet{liuSpeciesRedistributionCreates2023}
 were treated as representing an ecological equilibrium in which local
 abundance reflects habitat suitability, and diffusion fractions serve to
 model movement between nodes while still maintaining that equilibrium
@@ -683,8 +646,7 @@ distributions.
 validation}\label{model-calibration-and-validation}
 
 Following previous DISPLACE applications
-\href{https://www.zotero.org/google-docs/?broken=uLkYlN}{(Bastardie et
-al. 2015, Bastardie et al. 2017)}, the fleet component of the model was
+\citep{bastardieCompetitionMarineSpace2015,bastardieEffectsChangesStock2017}, the fleet component of the model was
 calibrated by simulating the 13-year validation period (2011-2023) and
 adjusting model parameters until the model closely reproduced the
 observed fishing activity. Vessel speeds (fishing and steaming), storage
@@ -704,8 +666,7 @@ the calibrated parameters.
 Some of the discrepancy between the number of simulated and observed
 trips may arise from incomplete observational coverage, as not all trips
 are monitored by VMS, and some VMS-tracked trips could not be linked to
-landing receipts \href{https://www.zotero.org/google-docs/?r2bejf}{(Wang
-et al. 2024)}. To address this, we further calibrated the model using
+landing receipts \citep{wangHighResolutionAssessment2024}. To address this, we further calibrated the model using
 the number of trips per vessel observed in the merged dataset and
 subdivided the original five métier categories into 25 subgroups by
 applying quintile-based binning to vessel-level trip frequency within
@@ -745,8 +706,7 @@ sea, and distance traveled. Extraction metrics describe fishery output,
 and include total catch and revenue, each partitioned into DTS and
 non-DTS components. Economic performance was assessed using net profit,
 computed internally by DISPLACE
-\href{https://www.zotero.org/google-docs/?wd7SOV}{(Bastardie et al.
-2014)}.
+\citep{bastardieDISPLACEDynamicIndividualbased2014}.
 
 To measure the contribution of adult fish movement to the impacts of OWF
 closures, we designed a diagnostic scenario identical to the closure
@@ -766,8 +726,7 @@ the false discovery rate across the multiple metrics evaluated.
 
 To characterize the spatial signature of effort redistribution, we
 applied a before-after gradient (BAG) analysis following
-\href{https://www.zotero.org/google-docs/?4D2imR}{Fitkov-Norris et al.
-(2025)}, which models how effort changes with distance from the lease
+\citet{fitkov-norrisOffshoreWindFarms2025}, which models how effort changes with distance from the lease
 boundary relative to farther areas where the closure is less likely to
 exert influence. Because this approach normalizes effort to the level at
 unaffected distances, it distinguishes spatially structured
@@ -776,12 +735,10 @@ redistribution tied to the lease from any generalized changes in effort.
 To assess potential changes in whale entanglement risk arising from trap
 gear displacement, we evaluated shifts in DTS trap fishing effort within
 Biologically Important Areas (BIAs) for cetaceans
-\href{https://www.zotero.org/google-docs/?Re2Jt2}{(Harrison et al.
-2023)}. We selected BIAs that intersected our study area and were
+\citep{harrisonBiologicallyImportantAreas2023}. We selected BIAs that intersected our study area and were
 assigned a score of 3, corresponding to the highest-importance areas on
 the 1-3 scale defined in the
-\href{https://www.zotero.org/google-docs/?GgKxLT}{Harrison et al.
-(2023}) dataset. Differences in fishing effort between the OWF and BAU
+\citet{harrisonBiologicallyImportantAreas2023} dataset. Differences in fishing effort between the OWF and BAU
 scenarios were tested for statistical significance using unpaired
 t-tests.
 
@@ -981,7 +938,7 @@ within lease areas; in fact, some of these areas may remain accessible
 to fishing and may include transit corridors, depending on the layout of
 the developed infrastructure. This study reinforces the potential for
 spatial planning to mitigate energy-fisheries conflicts
-\href{https://www.zotero.org/google-docs/?VGW2wP}{(White et al. 2024)}
+\citep{whiteSpatialPlanningOffshore2024}
 and motivates the broader use of agent-based approaches to project fleet
 behavior and impacts in future OWF siting processes.
 
@@ -1006,8 +963,7 @@ ports projected to experience statistically significant negative
 economic impacts due to fishing effort displacement. These impacts arise
 from the Humboldt lease area being sited in a more suitable habitat for
 DTS species and thus in more important fishing grounds. This is further
-reflected by stronger ``fishing the line'' dynamics (Kellner et al.
-2007), where displaced vessels remain close to the original fishing
+reflected by stronger ``fishing the line'' dynamics \citep{kellnerFishingLineMarine2007}, where displaced vessels remain close to the original fishing
 grounds, around the Humboldt area relative to the Morro Bay area. These
 differences in marine spatial planning processes and their resulting
 economic impacts highlight the critical importance of engaging
@@ -1021,32 +977,27 @@ fisheries management, and fish movement from the lease areas. First, our
 model assumes that fishing effort from the OWF areas will be displaced
 into other historically fished areas or métiers rather than completely
 lost, which partially offsets the impact of lost fishing grounds
-\href{https://www.zotero.org/google-docs/?983bW0}{(Stevenson, Tissot,
-and Walsh 2013)}. This assumption is consistent with empirical analyses
+\citep{stevensonSocioeconomicConsequencesFishing2013}. This assumption is consistent with empirical analyses
 of the historical behavior of West Coast groundfish vessels, which show
 that vessels have adaptively fished in new places or for new species
 when disrupted
-\href{https://www.zotero.org/google-docs/?lRaKTF}{(Samhouri et al.
-2024)}. Second, most DTS vessels participate in other fisheries
+\citep{samhouriStayGoGeographic2024}. Second, most DTS vessels participate in other fisheries
 throughout the fishing season
-\href{https://www.zotero.org/google-docs/?XbKoAe}{(Fuller et al. 2017)},
+\citep{fullerCharacterizingFisheriesConnectivity2017},
 which insulates them from impacts to a single fishery
-\href{https://www.zotero.org/google-docs/?ZPWfFI}{(Kasperski and Holland
-2013)}. Our model projects that redistributed effort will increase to
+\citep{kasperskiIncomeDiversificationRisk2013}. Our model projects that redistributed effort will increase to
 compensate for lost fishing grounds, especially for non-DTS fish. Third,
 these fisheries are well-managed with population abundance averaging 1-3
 times stock-specific biomass targets over the 2011-2023 time period
-\href{https://www.zotero.org/google-docs/?0BVLtQ}{(Adams et al. 2019,
-Wetzel and Berger 2021, Johnson et al. 2023, Zahner et al. 2023)}. As a
+\citep{adamsCatchOnlyUpdate2019,wetzelStatusDoverSole2021,johnsonStatusSablefishAnoplopoma2023,zahnerStatusShortspineThornyhead2023}. As a
 result, all four DTS stocks are near maximally productive and support
 high catch-per-unit-effort. Finally, these fisheries have significantly
 under-attained their annual catch limits
-\href{https://www.zotero.org/google-docs/?hFvEwV}{(Brannan et al.
-2025)}, which provides scope for recouping displaced catch elsewhere
+\citep{brannanReviewWestCoast2025}, which provides scope for recouping displaced catch elsewhere
 (i.e., catch limits are not constraining). These results provide further
 evidence that diversified fishing strategies, productive species, and
 good management enhance the resilience of fisheries to stressors
-\href{https://www.zotero.org/google-docs/?UVH9xS}{(Mason et al. 2022)}.
+\citep{masonAttributesClimateResilience2022}.
 
 Furthermore, fish movement across lease area boundaries also emerged as
 a buffer against economic losses. Isolating the contribution of
@@ -1055,8 +1006,7 @@ when fishermen cannot access increased abundances from the closed areas,
 economic impacts are amplified. The projected redistribution in fishing
 effort supports this, with effort concentrating near the Humboldt lease
 boundary in a pattern consistent with "fishing the line"
-\href{https://www.zotero.org/google-docs/?a9pL75}{(Kellner et al.
-2007)}. This suggests that the fleet's projected resilience to the
+\citep{kellnerFishingLineMarine2007}. This suggests that the fleet's projected resilience to the
 planned OWF leases stems in part from the movement rates of the target
 species, which imply that fish inside the closed areas might become
 available to fishermen outside them. The magnitude of cross-boundary
@@ -1065,12 +1015,11 @@ rates and assumed closure-driven increases in abundance, all of which
 carry uncertainty. Notably, our movement parametrization does not
 capture density-dependent movement from lightly fished areas to
 surrounding waters
-\href{https://www.zotero.org/google-docs/?ad2WNX}{(Grüss \emph{et al.}
-2011)}, a mechanism that would likely amplify the buffering effect,
+\citep{grussConsequencesAdultJuvenile2011}, a mechanism that would likely amplify the buffering effect,
 making our estimates conservative. Furthermore, our analysis also
 captures only one pathway of cross-boundary exchange and does not
 account for larval dispersal
-\href{https://www.zotero.org/google-docs/?WwDxd5}{(Pelc et al. 2010)},
+\citep{pelcDetectingLarvalExport2010},
 with closed areas providing larval subsidy to fished areas and represent
 important directions for future work.
 
@@ -1079,33 +1028,28 @@ development because we lacked sufficient information to evaluate impacts
 besides the loss of fishing grounds within the planned lease areas. In
 particular, we were unable to examine the impacts of displacement from
 the areas around the cables that will connect the turbines to shore
-\href{https://www.zotero.org/google-docs/?UxazFR}{(Szostek \emph{et al.}
-2025)} because the layout of these cables is not yet planned. However,
+\citep{szostekSpatialConflictOffshore2025} because the layout of these cables is not yet planned. However,
 this impact could be completely avoided if the cables are buried to a
 depth sufficient for the hydrodynamics of the seabed. Furthermore, we
 also did not estimate the impacts of disruptions resulting from changes
 in port infrastructure, increased maritime traffic during the
 construction phase of OWF development, or direct construction-related
 impacts on habitat suitability
-\href{https://www.zotero.org/google-docs/?6j1lnT}{(Szostek \emph{et al.}
-2025)}. If such disruptions are not effectively minimized, they could
+\citep{szostekSpatialConflictOffshore2025}. If such disruptions are not effectively minimized, they could
 undermine the low economic impacts projected in this study. Also, our
 projections do not incorporate infrastructure- or regulation-driven
 deterrents (e.g., legal safety zones, perceived collision risk, gear
 entanglement concerns) that shape observed fleet behavior around real
 OWFs; as a result, our model may underestimate the spatial footprint of
 fishing displacement
-\href{https://www.zotero.org/google-docs/?d7gWfo}{(Fitkov-Norris et al.
-2025)}. Finally, we only quantified the impacts to harvester profits;
+\citep{fitkov-norrisOffshoreWindFarms2025}. Finally, we only quantified the impacts to harvester profits;
 i.e., we did not quantify impacts to processors, dealers, and other
 members of the seafood supply chain
-\href{https://www.zotero.org/google-docs/?vvqqTu}{(De Groot \emph{et
-al.} 2014)}. Although this may underestimate the absolute impacts (i.e.,
+\citep{degrootInvestigatingCoexistenceFisheries2014}. Although this may underestimate the absolute impacts (i.e.,
 impacts in US dollars) of OWF development, it should not affect the
 relative impacts (i.e., percent difference relative to no OWF) because
 these impacts are generally estimated using simple multipliers
-\href{https://www.zotero.org/google-docs/?pmcJU7}{(Leonard and Watson
-2011)}.
+\citep{leonardDescriptionInputoutputModel2011}.
 
 Although the economic impacts are projected to be small, they will
 co-occur with other stressors, which fishermen often describe as
@@ -1113,30 +1057,25 @@ contributing to ``death by a thousand cuts'' (Mangin, unpublished data).
 In particular, fishermen are experiencing increasing closures and other
 restrictions in the tent-pole Dungeness crab (\emph{Metacarcinus
 magister}) fishery as a result of rising whale entanglements and harmful
-algal blooms \href{https://www.zotero.org/google-docs/?Dqot8d}{(Free et
-al. 2022)}. Furthermore, the once lucrative Pacific sardine
+algal blooms \citep{freeValueMonitoringEfficiently2022}. Furthermore, the once lucrative Pacific sardine
 (\emph{Sardinops sagax}) fishery has been closed since 2015, and
 California's salmon (\emph{Oncorhynchus} spp.) fisheries have
 experienced many recent closures
-\href{https://www.zotero.org/google-docs/?3IqZvX}{(Free \emph{et al.}
-2023)}. In addition, a number of recent groundfish stock assessments
+\citep{freeImpact20142016Marine2023}. In addition, a number of recent groundfish stock assessments
 have resulted in significantly lower catch limits for choke species
 (e.g., quillback rockfish, \emph{Sebastes maliger};
-\href{https://www.zotero.org/google-docs/?DjDDj3}{Langseth 2024)} as
+\citealp{langseth2023RebuildingAnalysis}) as
 well as for important target species (e.g., widow rockfish,
 \emph{Sebastes entomelas};
-\href{https://www.zotero.org/google-docs/?8C73VF}{Kinneen \emph{et al.}
-2025)}. Finally, fishermen are concerned about further closures under
+\citealp{kinneenStatusWidowRockfish2025}). Finally, fishermen are concerned about further closures under
 California\textquotesingle s 30x30 initiative
-\href{https://www.zotero.org/google-docs/?69nxIb}{(OPC 2025)}, although
+\citep{RoadmapAchieving30x30}, although
 OWF areas could potentially count toward this goal as other effective
 conservation measures (OECMs;
-\href{https://www.zotero.org/google-docs/?RBN02X}{Krabbe and Argüello
-2025)}. While the impacts of any single stressor may be small, complex
+\citealp{ReconcilingMarineConservationa}). While the impacts of any single stressor may be small, complex
 interactions between co-occurring stressors can cause compound impacts
 to exceed the sum of individual impacts
-\href{https://www.zotero.org/google-docs/?sdS38i}{(Berkenhagen \emph{et
-al.} 2010)}. This suggests that mitigating the economic impacts of OWF
+\citep{berkenhagenDecisionBiasMarine2010}. This suggests that mitigating the economic impacts of OWF
 development could be achieved by mitigating the impacts of other
 co-occurring stressors, for example by rebuilding depleted stocks that
 constrain catch, restoring habitats that support stock productivity, and
@@ -1147,16 +1086,14 @@ negatively, through benthic habitat destruction, noise pollution,
 turbine strikes (seabirds), or entanglements and vessel strikes (marine
 mammals), and positively, through reef effects and fish aggregation
 around submerged structures
-\href{https://www.zotero.org/google-docs/?OIhLFY}{(Danovaro \emph{et
-al.} 2024)}. Although rigorously exploring these impacts was outside the
+\citep{danovaroMakingEcosustainableFloating2024}. Although rigorously exploring these impacts was outside the
 scope of our study, we lightly investigated the potential for ecosystem
 impacts resulting from the redistribution of fishing effort. In
 particular, the displacement of sablefish pots into nearshore waters
 could increase the risk of whale entanglements, which have been on the
 rise as a result of increasing whale populations and climate-driven
 compression of whale foraging grounds into nearshore waters
-\href{https://www.zotero.org/google-docs/?jtHHH0}{(Santora \emph{et al.}
-2020)}. We found no statistically significant increases in sablefish pot
+\citep{santoraHabitatCompressionEcosystem2020}. We found no statistically significant increases in sablefish pot
 fishing intensity within important whale areas. This suggests no changes
 in entanglement risk as a flow-on impact of the planned OWF development.
 
@@ -1267,556 +1204,8 @@ All non-confidential data and code are available on GitHub here:
 \subsection{\texorpdfstring{References\\
 }{References }}\label{references}
 
-\begin{quote}
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Adams GD, Hamel OS,
-Taylor IG. \emph{Catch Only Update: Stock Assessment and Status of
-Longspine Thornyhead (Sebastolobus Altivelis) off California, Oregon and
-Washington in 2019}. 2019.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Alexander KA, Potts T,
-Wilding TA. Marine renewable energy and Scottish west coast fishers:
-Exploring impacts, opportunities and potential mitigation. \emph{Ocean
-Coast Manag} 2013;\textbf{75}:1--10.
-https://doi.org/10.1016/j.ocecoaman.2013.01.005.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Ashley MC, Mangi SC,
-Rodwell LD. The potential of offshore windfarms to act as marine
-protected areas -- A systematic review of current evidence. \emph{Mar
-Policy} 2014;\textbf{45}:301--9.
-https://doi.org/10.1016/j.marpol.2013.09.002.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Barss WH, Demory RL,
-Ten Eyck N. Marine resource surveys on the continental shelf and upper
-slope off Washington, 1975-76\,: completion report July 1, 1975 to
-September 30, 1977. {[}s.l.{]}\,: Oregon Department of Fish and
-Wildlife, 1977.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Angelini S, Bolognini L \emph{et al.} Spatial planning for fisheries in
-the Northern Adriatic: working toward viable and sustainable fishing.
-\emph{Ecosphere} 2017;\textbf{8}(2):e01696.
-https://doi.org/10.1002/ecs2.1696.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie François,
-Astarloa A, Binch L \emph{et al.} Anticipating how spatial fishing
-restrictions in EU waters perform to protect marine species, habitats,
-and dependent fisheries. \emph{Front Mar Sci} 2025;\textbf{12}.
-https://doi.org/10.3389/fmars.2025.1629180.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Danto J, Rufener MC \emph{et al.} Reducing fisheries impacts on the
-seafloor: A bio-economic evaluation of policy strategies for improving
-sustainability in the Baltic Sea. \emph{Fish Res}
-2020;\textbf{230}:105681.
-https://doi.org/10.1016/j.fishres.2020.105681.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Nielsen JR, Andersen BS \emph{et al.} Effects of fishing effort
-allocation scenarios on energy efficiency and profitability: An
-individual-based model applied to Danish fisheries. \emph{Fish Res}
-2010;\textbf{106}(3):501--16.
-https://doi.org/10.1016/j.fishres.2010.09.025.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Nielsen JR, Andersen BS \emph{et al.} Integrating individual trip
-planning in energy efficiency -- Building decision tree models for
-Danish fisheries. \emph{Fish Res} 2013;\textbf{143}:119--30.
-https://doi.org/10.1016/j.fishres.2013.01.018.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie François,
-Nielsen JR, Eero M \emph{et al.} Effects of changes in stock
-productivity and mixing on sustainable fishing and economic viability.
-\emph{ICES J Mar Sci} 2017;\textbf{74}(2):535--51.
-https://doi.org/10.1093/icesjms/fsw083.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Nielsen JR, Eigaard OR \emph{et al.} Competition for marine space:
-modelling the Baltic Sea fisheries and effort displacement under spatial
-restrictions. \emph{ICES J Mar Sci} 2015;\textbf{72}(3):824--40.
-https://doi.org/10.1093/icesjms/fsu215.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Nielsen JR, Miethe T. DISPLACE: a dynamic, individual-based model for
-spatial fishing planning and effort displacement --- integrating
-underlying fish population models. \emph{Can J Fish Aquat Sci}
-2014;\textbf{71}(3):366--86. https://doi.org/10.1139/cjfas-2013-0126.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bastardie Francois,
-Nielsen JR, Ulrich C \emph{et al.} Detailed mapping of fishing effort
-and landings by coupling fishing logbooks with satellite-recorded vessel
-geo-location. \emph{Fish Res} 2010;\textbf{106}(1):41--53.
-https://doi.org/10.1016/j.fishres.2010.06.016.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Berkenhagen J, Döring
-R, Fock HO \emph{et al.} Decision bias in marine spatial planning of
-offshore wind farms: Problems of singular versus cumulative assessments
-of economic impacts on fisheries. \emph{Mar Policy}
-2010;\textbf{34}(3):733--6.
-https://doi.org/10.1016/j.marpol.2009.12.004.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{BOEM. California
-Nominations. 2018.
-https://www.boem.gov/renewable-energy/state-activities/california-nominations
-(10 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{BOEM. Commercial
-Leasing for Wind Power Development on the Outer Continental Shelf (OCS)
-Offshore California---Call for Information and Nominations (Call).
-Federal Register, 2018. 83(203).
-https://www.boem.gov/sites/default/files/regulations/Federal-Register-Notices/2018/83-FR-53096.pdf
-(10 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{BOEM. Public comment
-on Commercial Leasing for Wind Power Development: Outer Continental
-Shelf Offshore California. 19 Oct. 2018.
-https://www.regulations.gov/document/BOEM-2018-0045-0001/comment (10
-Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{BOEM. Commercial
-Leasing for Wind Power Development on the Outer Continental Shelf (OCS)
-Offshore Morro Bay, California, East and West Extensions-Call for
-Information and Nominations (Call or Notice). Federal Register, 2021.
-86(143).
-https://www.federalregister.gov/documents/2021/07/29/2021-16134/commercial-leasing-for-wind-power-development-on-the-outer-continental-shelf-ocs-offshore-morro-bay
-(27 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{BOEM. California
-Activities \textbar{} Planning history. 2026.
-https://www.boem.gov/renewable-energy/state-activities/california-activities
-(10 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Boren D. Central
-California Area Identification Pursuant to 30 C.F.R. § 585.211(b). 12
-Nov. 2021.
-https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/Area-ID-CA-Morro-Bay\_0.pdf
-(27 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Borsetti S, Munroe DM,
-Klinck JM \emph{et al.} Impacts of offshore wind energy development on
-the commercial sea scallop fishery. \emph{Ocean Coast Manag}
-2026;\textbf{273}:108045.
-https://doi.org/10.1016/j.ocecoaman.2025.108045.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Boussarie G, Kopp D,
-Lavialle G \emph{et al.} Marine spatial planning to solve increasing
-conflicts at sea: A framework for prioritizing offshore windfarms and
-marine protected areas. \emph{J Environ Manage}
-2023;\textbf{339}:117857.
-https://doi.org/10.1016/j.jenvman.2023.117857.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Brannan D, Errend M,
-Perry D. Review of the West Coast Groundfish Trawl Catch Share Program.
-Pacific Fishery Management Council, 2025.
-https://www.pcouncil.org/documents/2025/10/f-7-attachment-1-review-of-the-west-coast-groundfish-trawl-catch-share-program.pdf/.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Bureau of Labor
-Statistics. \emph{Employer Costs for Employee Compensation - June 2024}.
-June 2024.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Burgess MG, Carrella
-E, Drexler M \emph{et al.} Opportunities for agent-based modelling in
-human dimensions of fisheries. \emph{Fish Fish}
-2020;\textbf{21}(3):570--87. https://doi.org/10.1111/faf.12447.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Carbo-Mestre P,
-Bastardie F, Mangin T \emph{et al. displaceR: Reproducible DISPLACE
-Simulations from R}, version 0.1.0. 2026.
-https://github.com/pcarbomestre/displaceR.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{CDFW. \emph{2025
-Commercial Fish Business License Information Guide}. California
-Department of Fish and Wildlife: California Department of Fish and
-Wildlife, 2025.
-https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=40729\&utm (20 July
-2025, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{CFR. 50 CFR Part 660 -
-Fisheries off West Coast States. 2026.
-https://www.ecfr.gov/current/title-50/part-660 (1 Dec. 2026, date last
-accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Chaji M, Werner S.
-Economic Impacts of Offshore Wind Farms on Fishing Industries:
-Perspectives, Methods, and Knowledge Gaps. \emph{Mar Coast Fish}
-2023;\textbf{15}(3):e210237. https://doi.org/10.1002/mcf2.10237.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Condylios S, Mioto B,
-Shalloway B. \emph{priceR: Economics and Pricing Tools}, version 1.0.3.
-2024. https://CRAN.R-project.org/package=priceR.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Danovaro R, Bianchelli
-S, Brambilla P \emph{et al.} Making eco-sustainable floating offshore
-wind farms: Siting, mitigations, and compensations. \emph{Renew Sustain
-Energy Rev} 2024;\textbf{197}:114386.
-https://doi.org/10.1016/j.rser.2024.114386.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Das C. \emph{Northeast
-Trip Cost Data\,: Overview, Estimation, and Predictions}. 2013.
-https://doi.org/10.7289/V5571905.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{De Groot J, Campbell
-M, Ashley M \emph{et al.} Investigating the co-existence of fisheries
-and offshore renewable energy in the UK: Identification of a mitigation
-agenda for fishing effort displacement. \emph{Ocean Coast Manag}
-2014;\textbf{102}:7--18.
-https://doi.org/10.1016/j.ocecoaman.2014.08.013.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Dock Street Brokers.
-Dock Street Brokers. 2026. https://dockstreetbrokers.com/ (23 July 2025,
-date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Echave KB. First
-results of the tagging of shortspine thornyhead, Sebastolobus alascanus
-, in Alaska. \emph{Fish Res} 2017;\textbf{195}:46--51.
-https://doi.org/10.1016/j.fishres.2017.06.015.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Feist BE, Griffin R,
-Samhouri JF \emph{et al.} Mapping the value of commercial fishing and
-potential costs of offshore wind energy on the U.S: West Coast: Towards
-an assessment of resource use tradeoffs. \emph{PLOS ONE}
-2025;\textbf{20}(3):e0315319.
-https://doi.org/10.1371/journal.pone.0315319.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Fitkov-Norris B, Witt
-MJ, Simmons BI. Offshore wind farms act as de facto marine reserves.
-\emph{Sci Total Environ} 2025;\textbf{994}:179973.
-https://doi.org/10.1016/j.scitotenv.2025.179973.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Free CM, Anderson SC,
-Hellmers EA \emph{et al.} Impact of the 2014--2016 marine heatwave on US
-and Canada West Coast fisheries: Surprises and lessons from key case
-studies. \emph{Fish Fish} 2023;\textbf{24}(4):652--74.
-https://doi.org/10.1111/faf.12753.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Free CM, Moore SK,
-Trainer VL. The value of monitoring in efficiently and adaptively
-managing biotoxin contamination in marine fisheries. \emph{Harmful
-Algae} 2022;\textbf{114}:102226.
-https://doi.org/10.1016/j.hal.2022.102226.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Fuller EC, Samhouri
-JF, Stoll JS \emph{et al.} Characterizing fisheries connectivity in
-marine social--ecological systems. \emph{ICES J Mar Sci}
-2017;\textbf{74}(8):2087--96. https://doi.org/10.1093/icesjms/fsx128.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Gray M, Stromberg P,
-Rodmell D. \emph{Changes to Fishing Practices around the UK as a Result
-of the Development of Offshore Windfarms-Phase 1 (Revised)}. The crown
-estate: The crown estate, 2016.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Grüss A, Kaplan DM,
-Guénette S \emph{et al.} Consequences of adult and juvenile movement for
-marine protected areas. \emph{Biol Conserv}
-2011;\textbf{144}(2):692--702.
-https://doi.org/10.1016/j.biocon.2010.12.015.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{GWEC. \emph{Global
-Offshore Wind Report 2025}. Lisbon, Portugal: Global Wind Energy
-Council, 2025. https://www.gwec.net/reports/globaloffshorewindreport (27
-Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{GWEC. Global wind
-report 2026. 2026.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Hanselman DH, Heifetz
-J, Echave KB \emph{et al.} Move it or lose it: movement and mortality of
-sablefish tagged in Alaska. \emph{Can J Fish Aquat Sci}
-2015;\textbf{72}(2):238--51. https://doi.org/10.1139/cjfas-2014-0251.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Harrison J, Ferguson
-MC, New L \emph{et al.} Biologically Important Areas II for cetaceans
-within U.S. and adjacent waters - Updates and the application of a new
-scoring system. \emph{Front Mar Sci} 2023;\textbf{10}.
-https://doi.org/10.3389/fmars.2023.1081893.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Hooper T, Ashley M,
-Austen M. Perceptions of fishers and developers on the co-location of
-offshore wind farms and decapod fisheries in the UK. \emph{Mar Policy}
-2015;\textbf{61}:16--22. https://doi.org/10.1016/j.marpol.2015.06.031.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Horsch E, Phaneuf D,
-Giguere C \emph{et al.} Discounting in Natural Resource Damage
-Assessment. \emph{J Benefit-Cost Anal} 2023;\textbf{14}(1):141--61.
-https://doi.org/10.1017/bca.2022.24.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{IRENA. World Energy
-Transitions Outlook 2024: 1.5\textsuperscript{o}C Pathway. 2024.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Johnson KF, Wetzel CR,
-Tolimieri N. \emph{Status of Sablefish (Anoplopoma Fimbria) along the
-U.S. West Coast in 2023}. 2023.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Kapur M, Rogers L,
-Goethel DR \emph{et al.} Hidden markov mark-recapture modeling
-highlights transboundary exchange for northeast pacific sablefish.
-\emph{Fish Res} 2025;\textbf{289}:107498.
-https://doi.org/10.1016/j.fishres.2025.107498.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Kasperski S, Holland
-DS. Income diversification and risk for fishermen. \emph{Proc Natl Acad
-Sci} 2013;\textbf{110}(6):2076--81.
-https://doi.org/10.1073/pnas.1212278110.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Kellner JB, Tetreault
-I, Gaines SD \emph{et al.} Fishing the Line Near Marine Reserves in
-Single and Multispecies Fisheries. \emph{Ecol Appl}
-2007;\textbf{17}(4):1039--54. https://doi.org/10.1890/05-1845.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Kinneen M, Goodman MC,
-Sulc A \emph{et al. Status of Widow Rockfish Stock off the U.S. West
-Coast in 2025}. (Portland, Oregon) 2025.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Kitts A, Walden J,
-Squires D \emph{et al. NOAA Fisheries Best Practices for Measuring
-Returns to Fishing Businesses}. 2022.
-https://repository.library.noaa.gov/view/noaa/48485 (19 July 2025, date
-last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Krabbe N, Argüello G.
-Reconciling Marine Conservation with Offshore Wind Parks. \emph{Ocean
-Dev Int Law} 2025.
-https://www.tandfonline.com/doi/abs/10.1080/00908320.2025.2591683 (30
-Nov. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Langseth BJ.
-\emph{2023 Rebuilding Analysis for Quillback Rockfish (Sebastes Maliger)
-in U.S. Waters off the Coast of California Based on the 2021 Stock
-Assessment}. Portland, Oregon: Pacific Fishery Management Council, 2024.
-https://www.pcouncil.org/documents/2024/05/2023-rebuilding-analysis-for-quillback-rockfish-sebastes-maliger-in-u-s-water-off-the-coast-of-california-based-on-the-2021-stock-assessment-march-2024.pdf/.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Leonard JL (Jerry L,
-Watson P (Philip S. Description of the input-output model for Pacific
-Coast fisheries. 2011. https://repository.library.noaa.gov (11 May 2026,
-date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Lian CE. \emph{West
-Coast Limited Entry Groundfish Cost Earnings Survey: Protocol and
-Results for 2008.} 2012.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Liu OR, Ward EJ,
-Anderson SC \emph{et al.} Species redistribution creates unequal
-outcomes for multispecies fisheries under projected climate change.
-\emph{Sci Adv} 2023;\textbf{9}(33):eadg5468.
-https://doi.org/10.1126/sciadv.adg5468.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Liu T. Northern
-California Area Identification Pursuant to 30 C.F.R. § 585.211(b). 22
-July 2021.
-https://www.boem.gov/sites/default/files/documents/regions/pacific-ocs-region/renewable-energy/3799\_CA\%20Area\%20ID\%20Humboldt\%20County\%20Memo\%20Final.pdf
-(27 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Lorenzen K. Size- and
-age-dependent natural mortality in fish populations: Biology, models,
-implications, and a generalized length-inverse mortality paradigm.
-\emph{Fish Res} 2022;\textbf{255}:106454.
-https://doi.org/10.1016/j.fishres.2022.106454.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Lorenzen K, Camp EV,
-Garlock TM. Natural mortality and body size in fish populations.
-\emph{Fish Res} 2022;\textbf{252}:106327.
-https://doi.org/10.1016/j.fishres.2022.106327.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Maina I, Kavadas S,
-Vassilopoulou V \emph{et al.} Fishery spatial plans and effort
-displacement in the eastern Ionian Sea: A bioeconomic modelling.
-\emph{Ocean Coast Manag} 2021;\textbf{203}:105456.
-https://doi.org/10.1016/j.ocecoaman.2020.105456.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Mason JG, Eurich JG,
-Lau JD \emph{et al.} Attributes of climate resilience in fisheries: From
-theory to practice. \emph{Fish Fish} 2022;\textbf{23}(3):522--44.
-https://doi.org/10.1111/faf.12630.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{McFarlane GA, Saunders
-MW. \emph{Dispersion of Juvenile Sablefish (Anaplopoma Fimbria) as
-Indicated by Tagging in Canadian Waters}. 1997.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Morita SH, Morita K,
-Nishimura A. Sex-biased dispersal and growth in sablefish (Anoplopoma
-fimbria) in the northeastern Pacific Ocean. \emph{Environ Biol Fishes}
-2012;\textbf{94}(3):505--11. https://doi.org/10.1007/s10641-010-9613-1.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{NOAA Fisheries. NOAA
-Limited Entry vessel registry. 2026.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{OCP. \emph{Roadmap to
-Achieving 30x30 in California's Coastal Waters}. 2025.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{ODFW. Length and
-horsepower by vessel for all commercial vessels. Oregon Department of
-Fish and Wildlife, 2024.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{OMB. 2023 Discount
-Rates for Office of Management and Budget Circular No. A-94. Executive
-Office of the President, 2023.
-https://www.whitehouse.gov/wp-content/uploads/2023/02/M-23-12-Appendix-C-Update\_Discount-Rates.pdf.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Pelc RA, Warner RR,
-Gaines SD \emph{et al.} Detecting larval export from marine reserves.
-\emph{Proc Natl Acad Sci} 2010;\textbf{107}(43):18266--71.
-https://doi.org/10.1073/pnas.0907368107.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{PFMC. Pacific Coast
-Groundfish Fishery Management Plan. Pacific Fishery Management Council,
-2023.
-https://www.pcouncil.org/documents/2023/06/h-3-attachment-2-draft-language-for-amendment-31-to-the-pacific-coast-groundfish-fishery-management-plan-electronic-only.pdf/.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{PFMC. Groundfish stock
-assessment documents. Pacific Fishery Management Council, 2025.
-https://www.pcouncil.org/stock-assessments-star-reports-stat-reports-rebuilding-analyses-terms-of-reference/groundfish-stock-assessment-documents/
-(28 July 2025, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{PSMFC. Pacific
-Fisheries Information Network (PacFIN). 2025. https://pacfin.psmfc.org/
-(22 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{PSMFC. Fuel Survey
-Data: California. Pacific States Marine Fisheries Commission, n.d.
-https://www.psmfc.org/efin/data/fuel.html\#FUEL\_CA.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Quirollo LF, Kalvass
-P. Results of Dover Sole tagging in waters off Northern California,
-1969-1971. California Department of Fish and Game, Marine Resources
-Region, 1987.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Reilly K, O'Hagan AM,
-Dalton G. Developing benefit schemes and financial compensation measures
-for fishermen impacted by marine renewable energy projects. \emph{Energy
-Policy} 2016;\textbf{97}:161--70.
-https://doi.org/10.1016/j.enpol.2016.07.034.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Rijnsdorp AD, Mourik
-Broekman PL van, Visser EG. Competitive interactions among beam trawlers
-exploiting local patches of flatfish in the North Sea. \emph{ICES J Mar
-Sci} 2000;\textbf{57}(4):894--902.
-https://doi.org/10.1006/jmsc.2000.0576.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Rufener MC, Nielsen
-JR, Kristensen K \emph{et al.} Closing certain essential fish habitats
-to fishing could be a win-win for fish stocks and their fisheries --
-Insights from the western Baltic cod fishery. \emph{Fish Res}
-2023;\textbf{268}:106853.
-https://doi.org/10.1016/j.fishres.2023.106853.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Samhouri JF, Feist BE,
-Jacox M \emph{et al.} Stay or go? Geographic variation in risks due to
-climate change for fishing fleets that adapt in-place or adapt
-on-the-move. \emph{PLOS Clim} 2024;\textbf{3}(2):e0000285.
-https://doi.org/10.1371/journal.pclm.0000285.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Santora JA, Mantua NJ,
-Schroeder ID \emph{et al.} Habitat compression and ecosystem shifts as
-potential links between marine heatwave and record whale entanglements.
-\emph{Nat Commun} 2020;\textbf{11}(1):536.
-https://doi.org/10.1038/s41467-019-14215-w.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Sogard SM, Berkeley
-SA. Patterns of movement, growth, and survival of adult sablefish
-(Anoplopoma fimbria) at contrasting depths in slope waters off Oregon.
-\emph{Fish Bull} 2017;\textbf{115}(2):233--51.
-https://doi.org/10.7755/FB.115.2.10.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Steiner E, Vizek A,
-Guldin M \emph{et al. Evaluating the Economic Performance of the U.S.
-West Coast Groundfish Trawl Catch Share Program}. 2021.
-https://repository.library.noaa.gov/view/noaa/31435 (19 July 2025, date
-last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Stelzenmüller V,
-Letschert J, Gimpel A \emph{et al.} From plate to plug: The impact of
-offshore renewables on European fisheries and the role of marine spatial
-planning. \emph{Renew Sustain Energy Rev} 2022;\textbf{158}:112108.
-https://doi.org/10.1016/j.rser.2022.112108.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Stevenson TC, Tissot
-BN, Walsh WJ. Socioeconomic consequences of fishing displacement from
-marine protected areas in Hawaii. \emph{Biol Conserv}
-2013;\textbf{160}:50--8. https://doi.org/10.1016/j.biocon.2012.11.031.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Szostek CL, Watson
-SCL, Trifonova N \emph{et al.} Spatial conflict in offshore wind farms:
-Challenges and solutions for the commercial fishing industry.
-\emph{Energy Policy} 2025;\textbf{200}:114555.
-https://doi.org/10.1016/j.enpol.2025.114555.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Taylor IG, Doering KL,
-Johnson KF \emph{et al.} Beyond visualizing catch-at-age models: Lessons
-learned from the \emph{r4ss} package about software to support stock
-assessments. \emph{Fish Res} 2021;\textbf{239}:105924.
-https://doi.org/10.1016/j.fishres.2021.105924.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Teh LCL, Sumaila UR.
-Contribution of marine fisheries to worldwide employment. \emph{Fish
-Fish} 2013;\textbf{14}(1):77--88.
-https://doi.org/10.1111/j.1467-2979.2011.00450.x.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{The White House.
-Temporary Withdrawal of All Areas on the Outer Continental Shelf From
-Offshore Wind Leasing and Review of the Federal Government's Leasing and
-Permitting Practices for Wind Projects. Presidential Documents.
-\emph{Fed Regist Vol 90 No 18} 29 Jan. 2025:8327--450.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Trident Winds LLC.
-Unsolicited application for an outer continental shelf renewable energy
-commercial lease under 30 CFR 585.230. Bureau of Ocean Energy
-Management, 14 Jan. 2016.
-https://www.boem.gov/sites/default/files/renewable-energy-program/State-Activities/CA/MBO-BOEM-20160114-Unsolicited-OCS-Lease-Request\_PUBLIC.pdf
-(10 Jan. 2026, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{USCG. USCG Port State
-Information Exchange. 2026. https://cgmix.uscg.mil/psix/Default.aspx (23
-July 2025, date last accessed).}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Vastenhoud BMJ,
-Bastardie F, Andersen KH \emph{et al.} Economic viability of a large
-vessel mesopelagic fishery under ecological uncertainty. \emph{Front Mar
-Sci} 2023;\textbf{10}. https://doi.org/10.3389/fmars.2023.1285793.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Wang YH, Ruttenberg
-BI, Walter RK \emph{et al.} High resolution assessment of commercial
-fisheries activity along the US West Coast using Vessel Monitoring
-System data with a case study using California groundfish fisheries.
-\emph{PLOS ONE} 2024;\textbf{19}(6):e0298868.
-https://doi.org/10.1371/journal.pone.0298868.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Warlick A, Steiner E,
-Guldin M. History of the West Coast groundfish trawl fishery: Tracking
-socioeconomic characteristics across different management policies in a
-multispecies fishery. \emph{Mar Policy} 2018;\textbf{93}:9--21.
-https://doi.org/10.1016/j.marpol.2018.03.014.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Wetzel, Berger, Barnes
-\emph{et al. Status of Sablefish (Anoplopoma Fimbria) off the U.S. West
-Coast in 2025}. (Portland, Oregon) 2025.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Wetzel CR, Berger AM.
-\emph{Status of Dover Sole (Microstomus Pacificus) along the U.S. West
-Coast in 2021}. 2021.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{White C, Wang YH,
-Walter RK \emph{et al.} Spatial planning offshore wind energy farms in
-California for mediating fisheries and wildlife conservation impacts.
-\emph{Environ Dev} 2024;\textbf{51}:101005.
-https://doi.org/10.1016/j.envdev.2024.101005.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Willis-Norton E,
-Mangin T, Schroeder DM \emph{et al.} A synthesis of socioeconomic and
-sociocultural indicators for assessing the impacts of offshore renewable
-energy on fishery participants and fishing communities. \emph{Mar
-Policy} 2024;\textbf{161}:106013.
-https://doi.org/10.1016/j.marpol.2024.106013.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Zahner JA,
-Heller-Shipley M, Oleynik HA \emph{et al. Status of Shortspine
-Thornyhead (Sebastolobus Alascanus) along the US West Coast in 2023}.
-2023.}
-
-\href{https://www.zotero.org/google-docs/?Rn18mF}{Zhang Y, Zhang C,
-Chang YC \emph{et al.} Offshore wind farm in marine spatial planning and
-the stakeholders engagement: Opportunities and challenges for Taiwan.
-\emph{Ocean Coast Manag} 2017;\textbf{149}:69--80.
-https://doi.org/10.1016/j.ocecoaman.2017.09.014.}
-\end{quote}
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
 
 \subsection{\texorpdfstring{\hfill\break
 }{ }}\label{section-2}
@@ -1963,8 +1352,7 @@ parameters (e.g., fuel prices, ex-vessel values, labor costs). DISPLACE
 has the ability to model the redistribution of fishing effort at various
 disaggregated levels, from individual vessels to individual ports or
 individual gears
-\href{https://www.zotero.org/google-docs/?BYScet}{(Bastardie Francois,
-Nielsen, and Miethe 2014)}.
+\citep{bastardieDISPLACEDynamicIndividualbased2014}.
 
 Individual vessel behavior is influenced by a number of factors,
 including preferred fishing grounds and ports, métier, catchability,
@@ -1989,8 +1377,7 @@ by operational factors, including storage capacity (returning when
 full), remaining fuel (ensuring enough to return), and the vessel's
 typical trip duration as informed by input data. A complete description
 of how the DISPLACE framework works can be found in
-\href{https://www.zotero.org/google-docs/?AFOW7R}{(Bastardie Francois,
-Nielsen, and Miethe 2014)}.
+\citep{bastardieDISPLACEDynamicIndividualbased2014}.
 
 \paragraph{S2. Fishing and vessel
 data}\label{s2.-fishing-and-vessel-data}
@@ -2000,7 +1387,7 @@ merging landing receipt and VMS data. Commercial fisheries landings are
 monitored using landing receipts ("fish tickets"), which are collected
 and submitted by fish buyers and processors. These receipts include
 information on species, weight, price, landing location, and gear type
-used in fish capture (Free et al. 2022). We obtained these landing
+used in fish capture \citep{freeValueMonitoringEfficiently2022}. We obtained these landing
 receipt data for the period 2011-2023 from the Pacific Fisheries
 Information Network (PacFIN), a regional database maintained by the
 Pacific States Marine Fisheries Commission that compiles commercial
@@ -2011,16 +1398,14 @@ required for certain ocean-going fishing vessels operating off the U.S.
 West Coast (i.e., in the waters off Washington, Oregon, and California),
 including those registered with a Pacific Coast groundfish limited entry
 permit and using open access gears to catch groundfish in federal waters
-\href{https://www.zotero.org/google-docs/?GyDiud}{(CFR 2026)}. We
+\citep{50CFRPart}. We
 obtained raw VMS data from the National Oceanic and Atmospheric
 Administration (NOAA) for the period 2010-2023, which includes vessel
 identification, timestamp, and location data at approximately hourly
 intervals. We processed both datasets and merged them together using
-methods from \href{https://www.zotero.org/google-docs/?2NlnHW}{(Wang
-\emph{et al.} 2024)}. This merging enables the linkage of
+methods from \citep{wangHighResolutionAssessment2024}. This merging enables the linkage of
 vessel-specific trips to declared landings for the 2011-2023 period. As
-noted by \href{https://www.zotero.org/google-docs/?9zLzOH}{(Wang
-\emph{et al.} 2024)}, this merging process results in some data loss, as
+noted by \citep{wangHighResolutionAssessment2024}, this merging process results in some data loss, as
 some VMS-tracked trips could not be linked with a landing receipt, and
 not all trips are tracked using VMS.
 
@@ -2121,7 +1506,7 @@ non-DTS other), based on historical activity over the 13-year validation
 period. For each vessel, the number of effort maps corresponds to the
 number of métiers under which it is classified. These distribution maps
 were processed using the same methods and spatial grid resolution as in
-Wang et al. (2024), but were adapted to express effort as cumulative
+\citet{wangHighResolutionAssessment2024}, but were adapted to express effort as cumulative
 fishing time, the unit used in DISPLACE outputs, to allow direct
 comparison.
 
@@ -2129,11 +1514,9 @@ Individual average catch rates were calculated per vessel and target
 species. Vessel-specific trip duration, fishing speed, and steaming
 speed parameters were estimated from vessel-level distributions of these
 metrics using the merged dataset, following
-\href{https://www.zotero.org/google-docs/?152pPs}{(Bastardie Francois,
-Nielsen, Andersen \emph{et al.} 2010)}. Fish storage capacity was
+\citep{bastardieEffectsFishingEffort2010}. Fish storage capacity was
 estimated using the vessel-specific distributions of trip-level total
-landings (\href{https://www.zotero.org/google-docs/?m9gxB6}{(Bastardie
-Francois, Nielsen, Andersen \emph{et al.} 2010)}. For each vessel, we
+landings (\citep{bastardieEffectsFishingEffort2010}. For each vessel, we
 used the 90th percentile fishing and cruising speed, the 80th percentile
 storage value, and the median trip duration, with trip time capped at
 each vessel\textquotesingle s 70th percentile. Vessel range,
@@ -2147,9 +1530,9 @@ ports from which vessels will operate and the gears they will use.
 Vessel attributes were parameterized using open-access registry data. We
 compiled information on vessel tonnage and length from the U.S. Coast
 Guard Port State Information Exchange
-\href{https://www.zotero.org/google-docs/?GDcTPp}{(USCG 2026)} and the
+\citep{uscgUSCGPortState} and the
 NOAA Limited Entry dataset
-\href{https://www.zotero.org/google-docs/?gawWDd}{(NOAA Fisheries 2026)}
+\citep{noaafisheriesNOAALimitedEntry2026}
 by applying web-scraping techniques to vessels' unique identifiers. For
 vessels with missing tonnage and length values (138 and 57 of the 488
 DTS vessels, respectively), we built two models to estimate the missing
@@ -2160,7 +1543,7 @@ speed, steaming speed, storage capacity, and trip duration;
 cross-validated R² = 0.73), and tonnage from storage capacity and vessel
 length (cross-validated R² = 0.86). To estimate engine power, we used
 registered Oregon Department of Fish and Wildlife data
-\href{https://www.zotero.org/google-docs/?broken=CjTWVi}{(ODFW 2024)}
+\citep{odfwLengthHorsepowerVessel2024}
 for 1,448 vessels with plausible engine power and size values (out of
 2,043 registered vessels),and fitted a GAM relating engine power to
 tonnage and length (R² = 0.4).
@@ -2171,16 +1554,14 @@ trips in DISPLACE, was not available from either public or confidential
 data sources. We therefore estimated this parameter using fuel tank
 capacity information obtained via web scraping from broker websites
 listing fishing vessels for sale
-\href{https://www.zotero.org/google-docs/?peu9tY}{(Dock Street Brokers
-2026)}, resulting in a dataset of 180 vessels. Fuel tank capacity was
+\citep{dockstreetbrokersDockStreetBrokers2026}, resulting in a dataset of 180 vessels. Fuel tank capacity was
 estimated as a power law of vessel length, fitted as a linear regression
 on the log scale, which achieved a strong fit (cross-validated R² = 0.88
 on the log scale). Fuel consumption rates and the corresponding
 multipliers for different operational phases (i.e., fishing, steaming,
 and inactive), used to adjust consumption based on vessel activity, were
 parameterized as a function of engine power, following
-\href{https://www.zotero.org/google-docs/?AC1ZsO}{(Bastardie Francois
-\emph{et al.} 2013)}.
+\citep{bastardieIntegratingIndividualTrip2013}.
 
 \paragraph{S5. Biological model
 parameterization}\label{s5.-biological-model-parameterization}
@@ -2188,17 +1569,13 @@ parameterization}\label{s5.-biological-model-parameterization}
 We extracted the life history parameters required by DISPLACE from the
 most recent stock assessment conducted for each of the modelled species:
 the 2025 sablefish assessment
-\href{https://www.zotero.org/google-docs/?oZRUJw}{(Wetzel et al. 2025)},
+\citep{wetzelStatusSablefishAnoplopoma2025},
 2021 Dover sole assessment
-\href{https://www.zotero.org/google-docs/?dPuggi}{(Wetzel and Berger
-2021)}, 2019 longspine thornyhead assessment
-\href{https://www.zotero.org/google-docs/?7e5VcN}{(Adams, Hamel, and
-Taylor 2019)}, and 2023 shortspine thornyhead assessment
-\href{https://www.zotero.org/google-docs/?3md8O3}{(Zahner \emph{et al.}
-2023)}. The life history parameters were extracted directly from the
+\citep{wetzelStatusDoverSole2021}, 2019 longspine thornyhead assessment
+\citep{adamsCatchOnlyUpdate2019}, and 2023 shortspine thornyhead assessment
+\citep{zahnerStatusShortspineThornyhead2023}. The life history parameters were extracted directly from the
 Stock Synthesis output files using the r4ss package
-\href{https://www.zotero.org/google-docs/?ofSXpJ}{(Taylor \emph{et al.}
-2021)}.
+\citep{taylorVisualizingCatchatageModels2021}.
 
 DISPLACE expect growth to be specified using a three-parameter von
 Bertalanffy growth relationship:
@@ -2269,8 +1646,7 @@ S15}. The maturity ogives are visualized in \textbf{Figure S20}.
 
 The natural mortality rates assumed are provided in \textbf{Table S16},
 and are adapted by size bin following
-\href{https://www.zotero.org/google-docs/?rra9LF}{(Lorenzen 2022,
-Lorenzen, Camp, and Garlock 2022)}, whereby \emph{M} decreases with body
+\citep{lorenzenSizeAgedependentNatural2022,lorenzenNaturalMortalityBody2022}, whereby \emph{M} decreases with body
 length according to a power function scaled to a target average \emph{M}
 across size bins.
 
@@ -2339,11 +1715,10 @@ DTS vessel selection (535 vessels) to ensure they reflect actual values
 rather than being affected by losses during the VMS-landing receipt
 merging process. Prices were adjusted for inflation to 2023 using the
 priceR package
-\href{https://www.zotero.org/google-docs/?G64T3P}{(Condylios, Mioto, and
-Shalloway 2024)} (\textbf{Table S4}).
+\citep{condyliosPriceREconomicsPricing2024} (\textbf{Table S4}).
 
 \ul{Fuel prices}: Fuel prices were obtained from the Fisheries Economics
-Data Program (PSMFC 2025). Since fuel price values and trends are
+Data Program \citep{psmfcFuelSurveyData}. Since fuel price values and trends are
 consistent across ports, we applied a uniform price across all primary
 ports included in our study based on the data for the primary ports
 available in the fuel dataset (i.e., Bellingham Bay, Westport, Ilwaco,
@@ -2353,8 +1728,7 @@ assigned the same average fuel price across all ports and vessels from
 2011 to 2023, converted from dollars per gallon to dollars per liter.
 These prices reflect the values at the time they were collected, so we
 adjusted them for inflation to 2023 using the priceR package
-\href{https://www.zotero.org/google-docs/?WwhwO3}{(Condylios, Mioto, and
-Shalloway 2024)}. The inflation-adjusted average price was \$3.98 per
+\citep{condyliosPriceREconomicsPricing2024}. The inflation-adjusted average price was \$3.98 per
 gallon, or \$1.05 per liter. These prices are reported before tax. The
 same dataset references an 8.5\% fuel tax applied in Eureka in 2011. We
 use this value as our reference, since other tax information refers to
@@ -2368,8 +1742,7 @@ to those ``required to be licensed to receive fish from commercial
 fishermen and, commercial fishermen licensed as a Fisherman's Retailer,
 must pay Quarterly Fish Landing Fees, for fish landed, to the CDFW,''
 meaning the landing fee is paid by the buyer or intermediaries, and not
-by the fishermen \href{https://www.zotero.org/google-docs/?L9FrKE}{(CDFW
-2025)}. We apply this value based on California taxation to all West
+by the fishermen \citep{californiadepartmentoffishandwildlife2025CommercialFish2025}. We apply this value based on California taxation to all West
 Coast states, thus not considering any landing costs passed on to
 fishermen.
 
@@ -2377,8 +1750,7 @@ fishermen.
 using Moody's BAA corporate bond rate as a reference. BAA-rated
 corporate bond yields have fluctuated over the past decades and are
 currently above 6\%. However, we adopt a 5\% rate to maintain
-consistency with prior fisheries economic assessments (Lian, 2012; Kitts
-et al., 2022).
+consistency with prior fisheries economic assessments \citep{lianWestCoastLimited2012,kittsNOAAFisheriesBest2022}.
 
 \ul{Discount rate}: DISPLACE requires an annual discount rate, which is
 used only to compute a net present value (NPV) indicator. Because we
@@ -2391,10 +1763,10 @@ for labor indicators we do not report. These parameters are therefore
 not used in our analysis.
 
 \ul{Vessel-specific economic specifications}: additional economic values
-are derived from Steiner et al. (2021) and accessed through the
+are derived from \citet{steinerEvaluatingEconomicPerformance2021} and accessed through the
 Fisheries Economics Explorer (FISHEyE), which is part of NOAA's Economic
 Data Collection (EDC). Revenue and cost data are inflation-adjusted to
-2023 (Steiner et al., 2021). The EDC dataset is aggregated at a
+2023 \citep{steinerEvaluatingEconomicPerformance2021}. The EDC dataset is aggregated at a
 relatively coarse level, limiting the ability to get individual vessel
 characteristics or detailed group-level information. Nonetheless, it
 provides average estimates by broader categories. For our study, we use
@@ -2410,7 +1782,7 @@ their operating ports, metier, and vessel size categories. When vessel
 specifications can't be matched to any category, we use average values.
 
 \emph{Operational costs}: crew share and unpaid labor costs are
-represented following Vastenhoud et al. (2023), as the sum of personnel
+represented following \citet{vastenhoudEconomicViabilityLarge2023}, as the sum of personnel
 costs and any additional unpaid labor costs. This is expressed using the
 labor cost variable from the EDC, and reported as a percentage of gross
 value added (GVA). GVA is defined here using revenue minus all variable
@@ -2425,17 +1797,17 @@ separately from fuel and labor costs. To estimate these effort unit
 costs, we subtract fuel and labor expenses from the EDC variable
 representing total variable costs. The remaining value is then divided
 by the product of EDC reported days at sea and 24 hours, following
-Vastenhoud et al. (2023).
+\citet{vastenhoudEconomicViabilityLarge2023}.
 
 \emph{Vessel initial asset value}: to represent the vessel's initial
 asset value, we use replacement values from the EDC, which excludes
 depreciation, more accurately capturing the vessel's original investment
 cost. For the vessel\textquotesingle s annual depreciation rate, we
-follow Kitts et al. (2022), which applies a depreciation rate of 4\% for
+follow \citet{kittsNOAAFisheriesBest2022}, which applies a depreciation rate of 4\% for
 vessels less than 25 years old. This value is also adopted in the NOAA
 Fisheries Best Practices for Measuring the Economic Performance of
-Fishing Businesses report (Kitts et al., 2022), and also used in a
-different fishery context by Vastenhoud et al. (2023).
+Fishing Businesses report \citep{kittsNOAAFisheriesBest2022}, and also used in a
+different fishery context by \citet{vastenhoudEconomicViabilityLarge2023}.
 
 \paragraph{S7. Model fit}\label{s7.-model-fit}
 
@@ -2676,8 +2048,7 @@ activity from at least three vessels are displayed.
 
 
 \textbf{Figure S10.} Spatial redistribution of DTS trap fishing effort
-within high-importance cetacean BIAs (Importance Score 3 from Harrison
-et al. (2023)) under OWF scenario relative to BAU. (A) High-importance
+within high-importance cetacean BIAs (Importance Score 3 from \citet{harrisonBiologicallyImportantAreas2023}) under OWF scenario relative to BAU. (A) High-importance
 BIAs intersecting the study area for blue, gray, humpback whales and
 orcas. (B) Cell-level difference in average annual fishing effort (Δ
 effort, h = OWF − BAU) for the 10-year simulations. Colors are truncated
