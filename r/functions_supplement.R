@@ -952,11 +952,44 @@ generate_dts_selection_figures <- function(
     filter(ptrips_dts %in% threshold_lines) %>%
     mutate(label = paste0(round(plandings * 100, 1), "%"))
 
+  # UPDATED 2026-12-07: panels A and B (black points) plot blocks of 3 vessels
+  # instead of single vessels (rule of three). Vessels are sorted by
+  # specialization and grouped into consecutive, non-overlapping blocks of 3
+  # (the 1-2 vessels left over join the block before). Blocks do not cross the
+  # reference thresholds (threshold_lines), so each red point in B falls on a
+  # block boundary and its value is unchanged. A: block mean specialization
+  # ("All DTS" = every vessel in the block has only DTS trips). B: cumulative
+  # share of DTS landings up to each block, so consecutive points differ by the
+  # landings of >= 3 vessels.
+  vessel_blocks <- vessel_key %>%
+    filter(ptrips_dts > 0) %>%
+    arrange(desc(ptrips_dts)) %>%
+    mutate(
+      # number of thresholds the vessel is at or above (contiguous once sorted)
+      band = rowSums(outer(ptrips_dts, threshold_lines, ">="))
+    ) %>%
+    group_by(band) %>%
+    mutate(block_in = pmin((row_number() - 1) %/% 3 + 1, max(n() %/% 3, 1))) %>%
+    ungroup() %>%
+    mutate(block = cumsum(paste(band, block_in) != dplyr::lag(paste(band, block_in), default = ""))) %>%
+    group_by(block) %>%
+    summarize(
+      n_vessels = n(),
+      ptrips_dts = mean(ptrips_dts),
+      vessel_type = ifelse(all(vessel_type == "All DTS"), "All DTS", "Partial DTS"),
+      landings_dts_lbs = sum(landings_dts_lbs),
+      .groups = "drop"
+    ) %>%
+    mutate(plandings = cumsum(landings_dts_lbs) / sum(vessel_key$landings_dts_lbs))
+  if (any(vessel_blocks$n_vessels < 3)) {
+    stop("Fig S1: a block has fewer than 3 vessels (rule of three).", call. = FALSE)
+  }
+
   # Plot DTS specialization
   g1 <- ggplot(
-    vessel_key %>% filter(ptrips_dts > 0),
+    vessel_blocks,
     mapping = aes(
-      x = reorder(VesselNum %>% as.character, desc(ptrips_dts)),
+      x = factor(block),
       y = ptrips_dts,
       color = vessel_type
     )
@@ -986,7 +1019,7 @@ generate_dts_selection_figures <- function(
     )
 
   # Plot landings by level of DTS specialization
-  g2 <- ggplot(dts_perc_key, aes(x = ptrips_dts, plandings)) +
+  g2 <- ggplot(vessel_blocks, aes(x = ptrips_dts, plandings)) +
     geom_vline(
       xintercept = threshold_lines,
       color = "grey80",
@@ -1065,12 +1098,19 @@ generate_dts_selection_figures <- function(
         levels = c("Directed DTS", "Non-DTS vessels", "Non-directed DTS (by DTS vessels)")
       )
     ) %>%
+    # UPDATED 2026-12-07: mixed thornyheads left out of the figure (rule of
+    # three: its yearly bars come from 1-2 vessels and dealers). Still DTS catch
+    # everywhere else.
+    filter(SpeciesName != "THORNYHEADS (MIXED)") %>%
     # Summarize by year and type
     group_by(year, SpeciesName, mort_type) %>%
     summarize(landings_lbs = sum(Pounds, na.rm = T)) %>%
     ungroup() %>%
     # Order species
-    mutate(comm_name = factor(SpeciesName, dts_species))
+    mutate(comm_name = factor(
+      SpeciesName,
+      setdiff(dts_species, "THORNYHEADS (MIXED)")
+    ))
 
   # Plot DTS mortality type
   ################################################################################
@@ -1086,7 +1126,12 @@ generate_dts_selection_figures <- function(
     stats1,
     aes(x = year, y = landings_lbs / 1e6, fill = mort_type)
   ) +
-    facet_wrap(~comm_name, labeller = labeller(comm_name = facet_labels)) +
+    # 2 x 2 layout (four species), legend below the panels
+    facet_wrap(
+      ~comm_name,
+      ncol = 2,
+      labeller = labeller(comm_name = facet_labels)
+    ) +
     geom_bar(
       stat = "identity",
       position = position_stack(reverse = TRUE),
@@ -1095,7 +1140,7 @@ generate_dts_selection_figures <- function(
     ) +
     # Labels
     labs(x = "Year", y = "Landings (millions lbs)") +
-    scale_x_continuous(breaks = seq(2010, 2022, 2)) +
+    scale_x_continuous(breaks = seq(2012, 2022, 2)) +
     # Legend
     scale_fill_ordinal(name = "Trip type") +
     # Theme
@@ -1103,7 +1148,7 @@ generate_dts_selection_figures <- function(
     base_theme +
     theme(
       legend.key.size = unit(0.5, "cm"),
-      legend.position = c(0.85, 0.25),
+      legend.position = "bottom",
       legend.text = element_text(size = 8.5),
       legend.title = element_text(size = 10),
       strip.text = element_text(size = 10)
@@ -1378,7 +1423,9 @@ generate_dts_selection_figures <- function(
     mutate(year = year(LandingDate)) |>
     filter(
       metier %in% c("dts_trap", "dts_line", "dts_trawl"), # exclude dts_other
-      is_dts_species(SpeciesName)
+      is_dts_species(SpeciesName),
+      # UPDATED 2026-12-07: mixed thornyheads left out (rule of three, as Fig S2)
+      SpeciesName != "THORNYHEADS (MIXED)"
     ) %>%
     group_by(metier, SpeciesName, year) %>%
     summarize(landings_lbs = sum(Pounds, na.rm = T)) %>%
@@ -1388,17 +1435,26 @@ generate_dts_selection_figures <- function(
         metier,
         levels = c("dts_trawl", "dts_line", "dts_trap")
       ),
-      SpeciesName = factor(SpeciesName, levels = dts_species)
+      SpeciesName = factor(
+        SpeciesName,
+        levels = setdiff(dts_species, "THORNYHEADS (MIXED)")
+      )
     )
 
   dts_landings_by_dts_metier <- ggplot(
     stats3,
     aes(x = year, y = landings_lbs / 1e6, fill = metier)
   ) +
-    facet_wrap(~SpeciesName, labeller = labeller(SpeciesName = facet_labels)) +
+    # 2 x 2 layout (four species), legend below the panels
+    facet_wrap(
+      ~SpeciesName,
+      ncol = 2,
+      labeller = labeller(SpeciesName = facet_labels)
+    ) +
     geom_bar(stat = "identity", color = "grey30", lwd = 0.2) +
     # Labels
     labs(x = "Year", y = "Landings (millions of lbs)") +
+    scale_x_continuous(breaks = seq(2012, 2022, 2)) + # as Fig S2 (no 2010 label)
     # Legend
     scale_fill_manual(
       name = "Métier",
@@ -1414,7 +1470,7 @@ generate_dts_selection_figures <- function(
     base_theme +
     theme(
       legend.key.size = unit(0.5, "cm"),
-      legend.position = c(0.85, 0.25),
+      legend.position = "bottom",
       legend.text = element_text(size = 10),
       legend.title = element_text(size = 13),
       strip.text = element_text(size = 10),
