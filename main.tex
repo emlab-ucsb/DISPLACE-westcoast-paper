@@ -1663,19 +1663,15 @@ convention. We extracted both parameters directly from the stock
 assessment output files. The parameters are provided in \textbf{Table
 S15}. The maturity ogives are visualized in \textbf{Figure S20}.
 
-The natural mortality rates assumed are provided in \textbf{Table S16},
-and are adapted by size bin following
-\citep{lorenzenSizeAgedependentNatural2022,lorenzenNaturalMortalityBody2022}, whereby \emph{M} decreases with body
-length according to a power function scaled to a target average \emph{M}
-across size bins.
+We used the natural mortality (\emph{M}) from the stock assessments,
+applied equally to all sizes (\textbf{Table S16}).
 
 The model is started at the estimate of 2011 spawning stock biomass from
 the stock assessment models (Figure S21).
 
-The shortspine thornyhead stock assessment estimates SSB in terms of
-eggs. We derived an estimate of SSB in metric tons using the estimated
-number at age, length at age, weight at length, and maturity at length.
-The equation is as follows:
+We derived SSB in metric tons from the stock assessment outputs using
+the estimated number at age, length at age, weight at length, and
+maturity at length:
 
 \(SSB = \sum_{i}^{a}N_{a}*W_{a}*{Pmat}_{a}\)
 
@@ -1707,11 +1703,8 @@ the following two equations:
 
 \(b = \frac{5h - 1}{{SSB}_{0}(1 - h)}\)
 
-We used the SSB\textsubscript{0} estimate directly estimated by the
-stock assessment except for shortspine thornyhead. The stock assessments
-for shortspine estimate spawners in terms of eggs rather than biomass.
-We derived SSB\textsubscript{0} for this stock as the first estimate of
-spawning stock biomass, following the procedure described above for SSB.
+We derived SSB\textsubscript{0} for each stock from the stock assessment
+outputs following the procedure described above for SSB.
 
 DISPLACE also requires a CV for describing variability around the stock
 recruit relationship. We derived this from the fixed \emph{sigmaR} (σ)
@@ -1960,7 +1953,7 @@ species.}
 Age = age at recruitment into the population and CV = coefficient of
 variation around the stock-recruit relationship.}
 
-\csvtable[l]{srpars}{tblS17-dts_stock_recruit_parameters}{species,scalar,ssb0,r0,ssb0s,r0s,h,bha,bhb,bhas,bhbs,cva,cve}{Species,Scalar,SSB0,R0,SSB0 scaled,R0 scaled,h,BH-a,BH-b,BH-a scaled,BH-b scaled,CV,CV estimated}{scalar,ssb0s,r0s,bhas,bhbs,cve}
+\csvtable[l]{srpars}{tblS17-dts_stock_recruit_parameters}{species,scalar,ssb0,r0,ssb0s,r0s,h,bha,bhb,bhas,bhbs,cva,cve}{Species,Scalar,SSB0,R0,SSB0 scaled,R0 scaled,h,BH-a,BH-b,BH-a,BH-b,CV,CV estimated}{scalar,ssb0s,r0s,bha,bhb,cve}
 
 \subsubsection{\texorpdfstring{\hfill\break
 }{ }}\label{section-5}
