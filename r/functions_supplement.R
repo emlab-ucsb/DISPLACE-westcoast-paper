@@ -1040,7 +1040,7 @@ generate_dts_selection_figures <- function(
     # Labels
     labs(
       x = "Level of DTS specialization\n(% of trips that are DTS trips)",
-      y = "Percent of DTS landings\n(from 2010-2023)",
+      y = "Percent of DTS landings\n(from 2011-2023)",
       tag = "B"
     ) +
     # Axes
@@ -1306,7 +1306,7 @@ generate_dts_selection_figures <- function(
       x = "Year",
       y = "Proportion of all annual landings\nfrom DTS vessels"
     ) +
-    scale_x_continuous(breaks = seq(2010, 2022, 2)) +
+    scale_x_continuous(breaks = seq(2012, 2022, 2)) + # as Figs S2, S4 (no 2010 label)
     scale_y_continuous(labels = scales::percent_format()) +
     scale_fill_manual(
       name = "Métier",
@@ -1367,7 +1367,7 @@ generate_dts_selection_figures <- function(
       x = "Year",
       y = "Proportion of annual DTS landings\nfrom DTS vessels"
     ) +
-    scale_x_continuous(breaks = seq(2010, 2022, 2)) +
+    scale_x_continuous(breaks = seq(2012, 2022, 2)) + # as Figs S2, S4 (no 2010 label)
     scale_y_continuous(labels = scales::percent_format()) +
     scale_fill_manual(
       name = "Métier",

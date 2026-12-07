@@ -1323,14 +1323,15 @@ list(
         palette = direction_palette
       )
       save_figure(
-        patchwork::wrap_plots(maps, boxplot$plot, ncol = 1, heights = c(1.4, 1)) +
+        # Maps given more height (was 1.4:1 at h = 12) so they print larger
+        patchwork::wrap_plots(maps, boxplot$plot, ncol = 1, heights = c(2.2, 1)) +
           patchwork::plot_annotation(
             tag_levels = "A",
             theme = ggplot2::theme(
               plot.tag = ggplot2::element_text(size = 14, face = "bold")
             )
           ),
-        "figS10-fe_dts_trap_bia_significance_combined.png", w = 10, h = 12
+        "figS10-fe_dts_trap_bia_significance_combined.png", w = 10, h = 13
       )
     },
     format = "file"

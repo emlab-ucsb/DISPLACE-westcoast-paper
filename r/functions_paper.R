@@ -36,7 +36,8 @@ port_label <- function(x) {
 
 landings_implicit_species_color_palette <- c(
   "Petrale sole" = paletteer::paletteer_d("colorblindr::OkabeIto")[[5]],
-  "Other" = paletteer::paletteer_d("colorblindr::OkabeIto")[[4]]
+  # Okabe-Ito yellow (#F0E442) darkened so the point shows on white (Fig 2C)
+  "Other" = "#D9C200"
 )
 
 ## Log axis helper
@@ -524,20 +525,34 @@ generate_validation_fit_plots <- function(
     axis_limits[1] <- max(axis_limits[1], 0.01)
     log_breaks <- get_log_breaks(axis_limits)
 
-    # Dynamic discrete fill: exactly 5 evenly-spaced integer buckets. Extend
-    # the upper limit to align with the last break so all 5 color blocks show
-    # in the legend. Palette starts one shade darker than the default lightest.
+    # Each panel gets its own fill scale: the top of the scale is this panel's
+    # largest bin count, computed with the same bins and axis limits as the
+    # plot, so the darkest legend colour is always present in the cells.
+    if (is.na(fill_limits[2])) {
+      count_plot <- ggplot2::ggplot(
+        plot_df,
+        ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]])
+      ) +
+        ggplot2::geom_bin2d(bins = bins) +
+        ggplot2::scale_x_log10(limits = axis_limits) +
+        ggplot2::scale_y_log10(limits = axis_limits)
+      fill_limits[2] <- suppressWarnings(suppressMessages(
+        max(ggplot2::ggplot_build(count_plot)$data[[1]]$count, na.rm = TRUE)
+      ))
+    }
+
+    # Discrete fill: 5 buckets of integer breaks from 3 (rule of three) to the
+    # panel maximum. Bins are right-closed, so the maximum falls in the last
+    # (darkest) bucket. Palette starts one shade darker than the lightest.
     n_buckets <- 5
-    step <- max(ceiling((fill_limits[2] - fill_limits[1]) / n_buckets), 1)
-    fill_breaks <- seq(
-      fill_limits[1],
-      fill_limits[1] + n_buckets * step,
-      by = step
-    )
-    scale_limits <- c(fill_limits[1], fill_breaks[length(fill_breaks)])
+    fill_breaks <- unique(round(
+      seq(fill_limits[1], fill_limits[2], length.out = n_buckets + 1)
+    ))
+    if (length(fill_breaks) < 2) fill_breaks <- fill_limits[1] + 0:1
+    scale_limits <- range(fill_breaks)
     fill_palette <- grDevices::colorRampPalette(
       RColorBrewer::brewer.pal(9, "Blues")[2:9]
-    )(n_buckets)
+    )(length(fill_breaks) - 1)
 
     ggplot2::ggplot(
       plot_df,
@@ -684,41 +699,15 @@ generate_validation_fit_plots <- function(
       tons_obs = (catch_kg_obs / 1000) / 13
     )
 
-  # Compute a shared upper fill limit so panels A and B use identical color steps
-  max_bin_count <- function(df, x_col, y_col, bins) {
-    plot_df <- df |>
-      dplyr::filter(
-        is.finite(.data[[x_col]]),
-        is.finite(.data[[y_col]]),
-        .data[[x_col]] > 0,
-        .data[[y_col]] > 0
-      )
-    p <- ggplot2::ggplot(
-      plot_df,
-      ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]])
-    ) +
-      ggplot2::geom_bin2d(bins = bins) +
-      ggplot2::scale_x_log10() +
-      ggplot2::scale_y_log10()
-    suppressWarnings(suppressMessages(
-      max(ggplot2::ggplot_build(p)$data[[1]]$count, na.rm = TRUE)
-    ))
-  }
-
-  shared_max <- max(
-    max_bin_count(combined_effort, "fishingtime_obs", "fishingtime_sim", 15),
-    max_bin_count(combined_landings, "tons_obs", "tons_sim", 20)
-  )
-  shared_fill_limits <- c(3, shared_max)
-
+  # Panels A and B each get their own fill scale (top = the panel's largest
+  # bin count; see make_loglog_bin_fit_plot)
   vessel_fe_plot_rule3 <- make_loglog_bin_fit_plot(
     df = combined_effort,
     x_col = "fishingtime_obs",
     y_col = "fishingtime_sim",
     xlab = "Observed average annual fishing effort (h)",
     ylab = "Simulated average annual fishing effort (h)",
-    bins = 15,
-    fill_limits = shared_fill_limits
+    bins = 15
   )
 
   vessel_landings_plot_rule3 <- make_loglog_bin_fit_plot(
@@ -727,8 +716,7 @@ generate_validation_fit_plots <- function(
     y_col = "tons_sim",
     xlab = "Observed average annual landings (mt)",
     ylab = "Simulated average annual landings (mt)",
-    bins = 20,
-    fill_limits = shared_fill_limits
+    bins = 20
   )
 
   # =========================
@@ -977,19 +965,22 @@ generate_validation_fit_plots <- function(
         size = 7
       ),
 
-      # Legend inside plot, below R² (top-left)
+      # Legend inside plot, below R² (top-left), kept small
       legend.position = c(0.02, 0.9),
       legend.justification = c(0, 1),
       legend.direction = "vertical",
       legend.box = "vertical",
       legend.key = ggplot2::element_rect(fill = NA, color = NA),
-      legend.text = ggplot2::element_text(size = 9)
+      legend.key.size = grid::unit(0.42, "cm"),
+      legend.spacing.y = grid::unit(0, "cm"),
+      legend.text = ggplot2::element_text(size = 8.5)
     ) +
     ggplot2::guides(
       # Hide the duplicate legend so you only get ONE (from color)
       shape = "none",
+      # Legend keys take the plotted shapes (circle explicit, triangle implicit)
       color = ggplot2::guide_legend(
-        override.aes = list(size = 3),
+        override.aes = list(size = 2.8, shape = unname(species_shape_values)),
         ncol = 1
       )
     )
@@ -10578,7 +10569,7 @@ generate_fe_significance_bia_boxplot <- function(
       labels = function(x) sub(" ", "\n", x)
     ) +
     ggplot2::labs(
-      x = "Biologically Important Areas (BIAs) by specie",
+      x = "Biologically Important Areas (BIAs) by species",
       y = "DTS trap effort change\n(closure vs baseline, %)"
     ) +
     ggplot2::theme_minimal() +
