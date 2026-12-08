@@ -120,11 +120,11 @@
   \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
   \begin{center}{\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
   \begin{adjustbox}{max width=\linewidth}\DTLdisplaydb[#6]{#2}\end{adjustbox}}%
-  \end{center}}
+  \end{center}\vspace{1.5em}} % space before the next caption
 % Same, across pages, for long tables.
 \newcommand{\csvlongtable}[4]{%
   \DTLloadrawdb[keys={#3},headers={#4}]{#1}{tables/#2.csv}%
-  {\setstretch{1}\DTLdisplaylongdb{#1}}}
+  {\setstretch{1}\DTLdisplaylongdb{#1}}\vspace{1.5em}}
 % Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
 % put \csvdigits{2} before \csvtable inside braces, so it applies to that
 % table only. Off by default: the parameter tables hold values like 3.7e-06.
@@ -152,7 +152,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{setspace}
 \doublespacing
-\usepackage{lineno}
+\usepackage[displaymath]{lineno}
 \linenumbers
 % ----------------------------------------------------------------------------
 
@@ -520,7 +520,7 @@ historically spent fishing from each port and with each gear.
 DISPLACE allows fish stocks to be modeled using either ``explicit'' or
 ``implicit'' population dynamics. Explicit stocks are modeled
 dynamically using length-structured population dynamics and feedback
-between fishing and the stock. Implicit stocks are not dynamically
+between simulated fishing and the stock. Implicit stocks are not dynamically
 modeled: instead, catch is modeled using fixed catch rates (kg/h) based
 on historical data. We modelled the four DTS species explicitly, with
 fish abundance updated dynamically based on individual fish growth,
@@ -1592,7 +1592,7 @@ Stock Synthesis output files using the r4ss package
 DISPLACE expect growth to be specified using a three-parameter von
 Bertalanffy growth relationship:
 
-\(L_{t} = L_{\inf}\left( 1 - e^{- k\left( t - t_{o} \right)} \right)\)
+\[L_{t} = L_{\inf}\left( 1 - e^{- k\left( t - t_{o} \right)} \right)\]
 
 Where \emph{L\textsubscript{t} i}s the length at age \emph{t},
 \emph{L\textsubscript{inf}} is the average asymptotic length, \emph{K}
@@ -1602,7 +1602,7 @@ hypothetical age at which length is zero.
 However, in many cases, the stock assessments specify the growth
 relationship using the five-parameter Schnute parameterization:
 
-\(L_{t} = L_{1} + \left( L_{2} - L_{1} \right) \cdot \frac{1 - e^{- K\left( t - A_{1} \right)}}{1 - e^{- K\left( A_{2} - A_{1} \right)}}\)
+\[L_{t} = L_{1} + \left( L_{2} - L_{1} \right) \cdot \frac{1 - e^{- K\left( t - A_{1} \right)}}{1 - e^{- K\left( A_{2} - A_{1} \right)}}\]
 
 Where \emph{A\textsubscript{1}} is the age at length 1
 (\emph{L\textsubscript{1}}), \emph{A\textsubscript{2}} is the age at
@@ -1613,9 +1613,9 @@ within the model output files. We extracted the converted parameters
 directly from the stock assessment model files but note that they can
 also be derived using the following set of equations:
 
-\(L_{\inf} = (L_{2} - L_{1}) \cdot \frac{e^{- K\left( A_{2} - A_{1} \right)}}{{1 - e}^{- K\left( A_{2} - A_{1} \right)}}\)
+\[L_{\inf} = (L_{2} - L_{1}) \cdot \frac{e^{- K\left( A_{2} - A_{1} \right)}}{{1 - e}^{- K\left( A_{2} - A_{1} \right)}}\]
 
-\(t_{0} = A_{1} + \frac{1}{K} \cdot \log\left( \frac{L_{2} - L_{1}}{{L_{2} - L_{1}e}^{- K\left( A_{2} - A_{1} \right)}} \right)\)
+\[t_{0} = A_{1} + \frac{1}{K} \cdot \log\left( \frac{L_{2} - L_{1}}{{L_{2} - L_{1}e}^{- K\left( A_{2} - A_{1} \right)}} \right)\]
 
 DISPLACE also requires the CV of \emph{L\textsubscript{inf}}. However,
 this value is not directly computed in the stock assessment since growth
@@ -1633,7 +1633,7 @@ For the length-weight relationship, we extracted the parameters for the
 following standard length-weight relationship from the stock assessment
 output files:
 
-\(W = aL^{b}\)
+\[W = aL^{b}\]
 
 where \emph{W} is weight at length \emph{L} and \emph{a} and \emph{b}
 are the parameters of the power relationship. The parameters are
@@ -1646,7 +1646,7 @@ by 1000. The length-weight relationships are visualized in
 DISPLACE use a logistic maturity ogive to specify maturity at length,
 which is specified as:
 
-\(P_{mat} = 1 - \frac{1}{1 + e^{- B \cdot \left( L - L_{50} \right)}}\)
+\[P_{mat} = 1 - \frac{1}{1 + e^{- B \cdot \left( L - L_{50} \right)}}\]
 
 where \emph{P\textsubscript{mat}} is the proportion of individuals that
 are mature at length \emph{L}, \emph{L\textsubscript{50}} is the length
@@ -1666,7 +1666,7 @@ We derived SSB in metric tons from the stock assessment outputs using
 the estimated number at age, length at age, weight at length, and
 maturity at length:
 
-\(SSB = \sum_{i}^{a}N_{a}*W_{a}*{Pmat}_{a}\)
+\[SSB = \sum_{i}^{a}N_{a}*W_{a}*{Pmat}_{a}\]
 
 DISPLACE requires estimates of number of fish at length for the initial
 populations. We accessed the stock assessments estimations of number at
@@ -1676,7 +1676,7 @@ DISPLACE expects the stock recruitment relationship to be specified
 using a Beverton-Holt parameterization by default. The stock assessments
 assume the steepness parameterization:
 
-\(R = \frac{R_{0}}{h \cdot {SSB}_{0}} \cdot SSB\)
+\[R = \frac{R_{0}}{h \cdot {SSB}_{0}} \cdot SSB\]
 
 where recruitment (\emph{R}) is a function of the unfished recruitment
 level (\emph{R\textsubscript{0}}), steepness (\emph{h}), which is the
@@ -1685,16 +1685,16 @@ at 20\% of the unfished level, the unfished spawning stock biomass
 (\emph{SSB\textsubscript{0}}), and the current spawning stock biomass
 (\emph{SSB}). In contrast, the Beverton-Holt parameterization is:
 
-\(R = \frac{a \cdot SSB}{1 + b \cdot SSB}\)
+\[R = \frac{a \cdot SSB}{1 + b \cdot SSB}\]
 
 Where \emph{a} sets the initial slope of the recruitment curve and
 \emph{b} controls the strength of density dependence. The Beverton-Holt
 parameters can be directly converted from the steepness parameters using
 the following two equations:
 
-\(a = \frac{4hR_{0}}{{SSB}_{0}(1 - h)}\)
+\[a = \frac{4hR_{0}}{{SSB}_{0}(1 - h)}\]
 
-\(b = \frac{5h - 1}{{SSB}_{0}(1 - h)}\)
+\[b = \frac{5h - 1}{{SSB}_{0}(1 - h)}\]
 
 We derived SSB\textsubscript{0} for each stock from the stock assessment
 outputs following the procedure described above for SSB.
@@ -1706,7 +1706,7 @@ the log-normal recruitment deviations, assumed within each stock
 assessment. We converted this value to a CV of the arithmetic
 recruitment as follows:
 
-\(CV = \sqrt{e^{\sigma^{2}} - 1}\)
+\[CV = \sqrt{e^{\sigma^{2}} - 1}\]
 
 The parameters for both stock recruit parameterizations are provided in
 \textbf{\hyperlink{tblS17}{Table S17}}. The stock recruitment relationships are visualized
