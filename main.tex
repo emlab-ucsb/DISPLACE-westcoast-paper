@@ -112,19 +112,26 @@
 % \DTLloadrawdb escapes the CSVs' LaTeX special characters (_ % & #), and
 % handles quoted cells that contain commas ("1,384,933 ± 7,594").
 % Tables are drawn with booktabs rules (top, below the header, bottom) and
-% single-spaced rows, also when the text is double-spaced.
+% single-spaced rows, also when the text is double-spaced. Wide tables are
+% scaled to 2 pt under the text width: at exactly the text width they do not
+% fit the centred line and drop to the next one, leaving an empty line.
 \renewcommand*{\dtldisplaystarttab}{\toprule}
 \renewcommand*{\dtldisplayafterhead}{\midrule}
 \renewcommand*{\dtldisplayendtab}{\\\bottomrule}
+% No page break between the caption above and the table (\centering rather
+% than the center environment, which adds its own break point).
 \newcommand{\csvtable}[6][l]{%
+  \par\nopagebreak
   \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
-  \begin{center}{\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
-  \begin{adjustbox}{max width=\linewidth}\DTLdisplaydb[#6]{#2}\end{adjustbox}}%
-  \end{center}\vspace{1.5em}} % space before the next caption
+  \nopagebreak\vspace{0.6em}\nopagebreak
+  {\centering\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
+  \begin{adjustbox}{max width=\dimexpr\linewidth-2pt\relax}\DTLdisplaydb[#6]{#2}\end{adjustbox}\par}%
+  \vspace{1.5em}} % space before the next caption
 % Same, across pages, for long tables.
 \newcommand{\csvlongtable}[4]{%
+  \par\nopagebreak
   \DTLloadrawdb[keys={#3},headers={#4}]{#1}{tables/#2.csv}%
-  {\setstretch{1}\DTLdisplaylongdb{#1}}\vspace{1.5em}}
+  {\setstretch{1}\setlength{\LTpre}{0.6em}\DTLdisplaylongdb{#1}}\vspace{1.5em}}
 % Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
 % put \csvdigits{2} before \csvtable inside braces, so it applies to that
 % table only. Off by default: the parameter tables hold values like 3.7e-06.
@@ -850,7 +857,7 @@ change is largely driven by vessels historically associated with the
 Humboldt lease area, with statistically significant decreases of about
 6\% in DTS catch and 4\% in DTS revenue. This decrease was projected to
 occur alongside statistically significant increases in non-DTS
-extraction (2.1\%) (\textbf{\hyperlink{figS12}{Figure S12}}). Projected profitability
+extraction (2.1\%) (\textbf{\hyperlink{figS12}{Figure S12}} and \textbf{\hyperlink{tblS10}{Table S10}}). Projected profitability
 decreases were not significant for any groups, consistent with the
 spatial displacement toward closer grounds and increased fishing effort
 targeted towards non-DTS species in the closure scenario.
