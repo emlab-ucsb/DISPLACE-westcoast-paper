@@ -1140,7 +1140,7 @@ list(
         port = "EUREKA",
         palette = direction_palette
       ),
-      "fig7-eureka_comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 5,
+      "fig7-eureka_comparison_slope_scenario_vs_nodiff_scenario.png", w = 8, h = 4.5,
       out_dir = file.path("figures", "movement_scenarios")
     ),
     format = "file"

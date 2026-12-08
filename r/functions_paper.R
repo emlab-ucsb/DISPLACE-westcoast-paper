@@ -8410,8 +8410,10 @@ generate_scenario_summary_slope_plot <- function(
 # generate_scenario_summary_slope_plot. Reads the two port change tables
 # (harbour_change_report_table and nodiff_harbour_change_report_table), so the
 # points are the tables' percent changes of the scenario means (all
-# replicates of each run). All metrics share one x scale; no significance
-# marks. Colour: direction of the gap from the first to the second run.
+# replicates of each run). All metrics share one x scale. An asterisk above a
+# point marks a change the table flags as significant (trailing *), shifted
+# outward from the other point of the metric. Colour: direction of the gap
+# from the first to the second run.
 generate_port_slope_plot <- function(
   exchange_table_file,
   nodiff_table_file,
@@ -8441,6 +8443,8 @@ generate_port_slope_plot <- function(
       metric_label = trimws(sub("\\s*\\(.*\\)$", "", d$metric)),
       # "-15.80±12.6%*" -> -15.80
       mean_pct = as.numeric(sub("^([+-]?[0-9.]+)±.*$", "\\1", d$percent_diff_pm)),
+      # Significant changes end in "*"
+      sig = grepl("\\*$", d$percent_diff_pm),
       stringsAsFactors = FALSE
     )
   }))
@@ -8482,6 +8486,25 @@ generate_port_slope_plot <- function(
   first_df <- point_df[!point_df$is_endpoint, ]
   end_df <- point_df[point_df$is_endpoint, ]
 
+  # Significance asterisks above the points, shifted outward: the left point
+  # of a metric to the left, the right point to the right, so they stay apart
+  # where the two points overlap (first run counts as left on ties). Grey for
+  # the first run, near black for the second
+  seg_match <- match(point_df$metric_label, segment_df$metric_label)
+  other_pct <- ifelse(
+    point_df$is_endpoint, segment_df$x_first[seg_match], segment_df$x_second[seg_match]
+  )
+  is_left <- point_df$mean_pct < other_pct |
+    (point_df$mean_pct == other_pct & !point_df$is_endpoint)
+  sig_df <- point_df[point_df$sig, ]
+  sig_df$x_star <- sig_df$mean_pct + ifelse(is_left[point_df$sig], -0.75, 0.75)
+  sig_df$star_colour <- ifelse(sig_df$is_endpoint, "grey15", "grey55")
+  # One row for the significance entry of the change-direction legend
+  sig_legend_df <- data.frame(
+    metric_label = factor(metric_order[length(metric_order)], levels = rev(metric_order)),
+    key = "sig"
+  )
+
   port_name <- port_label(port)
   scenario_legend_df <- data.frame(run_type = factor(run_labels, levels = run_labels))
 
@@ -8507,6 +8530,32 @@ generate_port_slope_plot <- function(
       ggplot2::aes(y = .data$metric_label, x = .data$mean_pct),
       colour = end_df$pt_fill, shape = 19, size = 4
     ) +
+    ggplot2::geom_text(
+      data = sig_df,
+      ggplot2::aes(x = .data$x_star, y = .data$metric_label),
+      label = "*", nudge_y = 0.24, size = 3.1, colour = sig_df$star_colour
+    ) +
+    # Significance entry of the change-direction legend: an invisible layer
+    # whose key draws both the asterisk and its text (the legend label is
+    # empty), so the pair sits under "Decrease" and can overflow the column
+    # without pushing "Increase" away
+    ggplot2::geom_point(
+      data = sig_legend_df,
+      ggplot2::aes(x = 0, y = .data$metric_label, color = .data$key),
+      size = 0, stroke = 0, inherit.aes = FALSE,
+      key_glyph = function(data, params, size) {
+        star <- ggplot2::draw_key_point(data, params, size)
+        star$x <- grid::unit(0.3, "npc")
+        grid::grobTree(
+          star,
+          grid::textGrob(
+            "Statistically significant",
+            x = grid::unit(0.3, "npc") + grid::unit(6, "pt"), hjust = 0,
+            gp = grid::gpar(fontsize = 9, col = "black")
+          )
+        )
+      }
+    ) +
     # Scenario legend: an invisible layer whose legend keys are revived
     # through override.aes
     ggplot2::geom_point(
@@ -8525,18 +8574,35 @@ generate_port_slope_plot <- function(
       )
     ) +
     ggplot2::scale_color_manual(
-      values = light,
-      limits = c("negative", "positive"),
-      labels = c(positive = "Increase", negative = "Decrease"),
+      values = c(light, sig = "grey15"),
+      limits = c("negative", "positive", "sig"),
+      labels = c(positive = "Increase", negative = "Decrease", sig = ""),
       name = "Change direction:"
     ) +
     ggplot2::guides(
-      color = ggplot2::guide_legend(order = 2, override.aes = list(linewidth = 3))
+      color = ggplot2::guide_legend(
+        order = 2, nrow = 2, byrow = TRUE,
+        # Segment keys for the directions, an asterisk for significance
+        override.aes = list(
+          linewidth = c(3, 3, 0),
+          shape = 8, size = c(0, 0, 1.3), stroke = c(0, 0, 0.5)
+        ),
+        theme = ggplot2::theme(
+          # Title level with the Decrease / Increase row
+          legend.title = ggplot2::element_text(
+            size = 9, vjust = 1, margin = ggplot2::margin(t = 2.5, r = 5.5)
+          ),
+          legend.key.spacing.y = grid::unit(0, "pt"),
+          legend.key.spacing.x = grid::unit(5.5, "pt"),
+          legend.key.height = grid::unit(12, "pt")
+        )
+      )
     ) +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.08))) +
     ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = c(0.7, 0.7))) +
     ggplot2::labs(
-      x = paste0("Mean change relative to BAU (%), ", port_name), y = NULL
+      x = paste0("Mean change relative to BAU for the port of ", port_name, " (%)"),
+      y = NULL
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
@@ -8545,11 +8611,17 @@ generate_port_slope_plot <- function(
       panel.grid.minor = ggplot2::element_blank(),
       axis.text = ggplot2::element_text(size = 10),
       axis.ticks.length.x = grid::unit(0, "pt"),
-      axis.title.x = ggplot2::element_text(size = 12, face = "bold"),
+      axis.title.x = ggplot2::element_text(
+        size = 11, face = "bold", margin = ggplot2::margin(t = 10)
+      ),
       legend.position = "top",
-      legend.box = "vertical",
-      legend.box.just = "center",
-      legend.spacing.y = grid::unit(2, "pt"),
+      # Scenario and change direction side by side
+      legend.box = "horizontal",
+      legend.box.just = "top",
+      legend.spacing.x = grid::unit(18, "pt"),
+      legend.box.spacing = grid::unit(4, "pt"),
+      # Centred on the whole figure, not the panel, so it fits the width
+      legend.location = "plot",
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 9),
       plot.margin = ggplot2::margin(4, 8, 4, 4)
