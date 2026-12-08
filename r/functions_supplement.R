@@ -4,7 +4,7 @@
 # the DISPLACE outputs. Ported 2026-11-04 from DISPLACE-westcoast-analysis
 # (branch calib_autopilot), keeping its code unchanged except where noted:
 #  - DTS species lookup and its helpers: r/config.R there;
-#  - population parameters (Figs S5, S18-S20, S22-S24; Tables S13-S17):
+#  - population parameters (Figs S5, S18-S20, S22-S24; Tables S15-S19):
 #    calculate_bio_params_and_generate_figures() and plot_fig_s*() from
 #    r/functions_pop.R;
 #  - DTS fleet and landings (Figs S1-S4): the figure part of
@@ -1573,7 +1573,7 @@ generate_calibration_parameters_table <- function(run_parameters_file) {
   )
 }
 
-# ---- Fleet selectivity of each metier (Table S12) -------------------------------
+# ---- Fleet selectivity of each metier (Table S14) -------------------------------
 
 # Which stock-assessment fleet's selectivity each DTS metier uses, following
 # the analysis repo's generate_selectivity_table() (r/functions_fisheries.R):

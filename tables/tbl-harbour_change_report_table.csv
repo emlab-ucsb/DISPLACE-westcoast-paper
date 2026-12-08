@@ -87,16 +87,16 @@ FORT_BRAGG,Revenue from DTS species (%),"34,586,971 ± 555,818","34,905,223 ± 6
 FORT_BRAGG,Catch of non-DTS species (%),"7,076 ± 58","7,034 ± 47",-0.58±1.0%,Yes,BY,unpaired two-sample t-test
 FORT_BRAGG,Revenue from non-DTS species (%),"22,956,210 ± 189,231","22,823,012 ± 152,082",-0.58±1.0%,Yes,BY,unpaired two-sample t-test
 FORT_BRAGG,Net profit (%),"-120,731,689 ± 649,072","-120,944,984 ± 679,569",-0.18±0.8%,No,BY,unpaired two-sample t-test
-ILWACO,Fishing effort (%),"69,251 ± 564","70,342 ± 524",+1.58±1.1%†,No,BY,unpaired two-sample t-test
+ILWACO,Fishing effort (%),"69,251 ± 564","70,342 ± 524",+1.58±1.1%,No,BY,unpaired two-sample t-test
 ILWACO,Steaming effort (%),"28,547 ± 217","28,720 ± 203",+0.61±1.0%,Yes,BY,unpaired two-sample t-test
-ILWACO,Total time at sea (%),"97,798 ± 649","99,063 ± 610",+1.29±0.9%†,Yes,BY,unpaired two-sample t-test
+ILWACO,Total time at sea (%),"97,798 ± 649","99,063 ± 610",+1.29±0.9%,Yes,BY,unpaired two-sample t-test
 ILWACO,Distance traveled (%),"438,531 ± 3,190","440,758 ± 3,007",+0.51±1.0%,Yes,BY,unpaired two-sample t-test
-ILWACO,Total catch (%),"10,483 ± 97","10,700 ± 114",+2.07±1.4%†,Yes,BY,unpaired two-sample t-test
-ILWACO,Total revenue (%),"41,383,431 ± 443,035","42,273,432 ± 538,268",+2.15±1.7%†,No,BY,unpaired two-sample t-test
+ILWACO,Total catch (%),"10,483 ± 97","10,700 ± 114",+2.07±1.4%,Yes,BY,unpaired two-sample t-test
+ILWACO,Total revenue (%),"41,383,431 ± 443,035","42,273,432 ± 538,268",+2.15±1.7%,No,BY,unpaired two-sample t-test
 ILWACO,Catch of DTS species (%),"4,526 ± 76","4,644 ± 88",+2.61±2.5%,No,BY,unpaired two-sample t-test
 ILWACO,Revenue from DTS species (%),"22,054,157 ± 407,617","22,623,281 ± 486,475",+2.58±2.9%,No,BY,unpaired two-sample t-test
-ILWACO,Catch of non-DTS species (%),"5,958 ± 50","6,057 ± 59",+1.66±1.3%†,Yes,BY,unpaired two-sample t-test
-ILWACO,Revenue from non-DTS species (%),"19,329,273 ± 163,640","19,650,151 ± 192,034",+1.66±1.3%†,Yes,BY,unpaired two-sample t-test
+ILWACO,Catch of non-DTS species (%),"5,958 ± 50","6,057 ± 59",+1.66±1.3%,Yes,BY,unpaired two-sample t-test
+ILWACO,Revenue from non-DTS species (%),"19,329,273 ± 163,640","19,650,151 ± 192,034",+1.66±1.3%,Yes,BY,unpaired two-sample t-test
 ILWACO,Net profit (%),"-61,106,423 ± 1,163,988","-60,961,541 ± 1,331,134",+0.24±2.9%,No,BY,unpaired two-sample t-test
 LAPUSH,Fishing effort (%),"42,696 ± 495","42,419 ± 565",-0.65±1.7%,No,BY,unpaired two-sample t-test
 LAPUSH,Steaming effort (%),"13,092 ± 78","13,075 ± 92",-0.13±0.9%,Yes,BY,unpaired two-sample t-test

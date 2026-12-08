@@ -10971,12 +10971,12 @@ compute_matched_vmstix_lease_port_reliance <- function(
 
 
 # ----------------------------------------------------------------------------
-# Supplementary tables S18 (métiers) and S19 (ports): the % change relative to
+# Supplementary tables S8 (métiers) and S10 (ports): the % change relative to
 # BAU (mean ± 95% CI, significance stars) of every metric, under the OWF
 # closure and the no-exchange scenario, for the groups with at least one
 # statistically significant change in either scenario. Built from the CSVs of
 # the change-report targets (with exchange, no-exchange). One row per metric,
-# two columns per group (OWF, No exchange); groups ordered by their number of
+# two columns per group ((OWF), (no-exchange)); groups ordered by their number of
 # significant changes.
 # ----------------------------------------------------------------------------
 generate_significant_change_table <- function(
@@ -10997,8 +10997,8 @@ generate_significant_change_table <- function(
       )
   }
   d <- dplyr::bind_rows(
-    read_change(with_exchange_csv, "OWF"),
-    read_change(no_exchange_csv, "No exchange")
+    read_change(with_exchange_csv, "(OWF)"),
+    read_change(no_exchange_csv, "(no-exchange)")
   )
   metric_order <- unique(d$metric)
   groups <- d |>
@@ -11020,7 +11020,7 @@ generate_significant_change_table <- function(
     dplyr::mutate(
       column = paste(group_label(.data$group), .data$scenario),
       column = factor(.data$column, levels = as.vector(t(outer(
-        group_label(groups$group), c("OWF", "No exchange"), paste
+        group_label(groups$group), c("(OWF)", "(no-exchange)"), paste
       )))),
       metric = factor(.data$metric, levels = metric_order)
     ) |>

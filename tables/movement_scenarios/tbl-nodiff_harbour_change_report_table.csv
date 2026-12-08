@@ -67,7 +67,7 @@ CRESCENT_CITY,Revenue from non-DTS species (USD),"10,118,098 ± 143,737","10,098
 CRESCENT_CITY,Net profit (M USD),"5,065,942 ± 673,210","3,934,762 ± 603,603",-22.33±17.7%,Yes,BY,unpaired two-sample t-test
 EUREKA,Fishing effort (h),"101,280 ± 535","101,242 ± 510",-0.04±0.7%,Yes,BY,unpaired two-sample t-test
 EUREKA,Steaming effort (h),"47,407 ± 161","46,455 ± 170",-2.01±0.5%***,Yes,BY,unpaired two-sample t-test
-EUREKA,Total time at sea (h),"148,687 ± 585","147,697 ± 595",-0.67±0.6%†,Yes,BY,unpaired two-sample t-test
+EUREKA,Total time at sea (h),"148,687 ± 585","147,697 ± 595",-0.67±0.6%,Yes,BY,unpaired two-sample t-test
 EUREKA,Distance traveled (km),"677,439 ± 2,305","663,713 ± 2,502",-2.03±0.5%***,Yes,BY,unpaired two-sample t-test
 EUREKA,Total catch (mt),"32,581 ± 174","30,009 ± 155",-7.89±0.7%***,Yes,BY,unpaired two-sample t-test
 EUREKA,Catch of DTS species (mt),"18,142 ± 134","15,276 ± 108",-15.80±0.9%***,No,BY,unpaired two-sample t-test
@@ -210,7 +210,7 @@ SAN_FRANCISCO,Revenue from non-DTS species (USD),"8,964,494 ± 108,596","9,022,9
 SAN_FRANCISCO,Net profit (M USD),"-88,567,910 ± 682,319","-89,541,906 ± 623,481",-1.10±1.0%,Yes,BY,unpaired two-sample t-test
 WESTPORT,Fishing effort (h),"56,789 ± 503","57,506 ± 497",+1.26±1.2%,Yes,BY,unpaired two-sample t-test
 WESTPORT,Steaming effort (h),"25,396 ± 205","25,865 ± 216",+1.85±1.2%*,Yes,BY,unpaired two-sample t-test
-WESTPORT,Total time at sea (h),"82,186 ± 632","83,371 ± 620",+1.44±1.1%†,Yes,BY,unpaired two-sample t-test
+WESTPORT,Total time at sea (h),"82,186 ± 632","83,371 ± 620",+1.44±1.1%,Yes,BY,unpaired two-sample t-test
 WESTPORT,Distance traveled (km),"377,314 ± 2,994","384,078 ± 3,176",+1.79±1.1%*,Yes,BY,unpaired two-sample t-test
 WESTPORT,Total catch (mt),"12,972 ± 121","13,093 ± 129",+0.93±1.4%,Yes,BY,unpaired two-sample t-test
 WESTPORT,Catch of DTS species (mt),508 ± 18,512 ± 16,+0.87±4.6%,Yes,BY,unpaired two-sample t-test

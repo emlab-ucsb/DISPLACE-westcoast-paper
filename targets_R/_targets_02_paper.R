@@ -270,7 +270,7 @@ list(
   tar_target(
     metier_gear_classification_table,
     save_tables(list(
-      "tblS11-metier_gear_classification" =
+      "tblS13-metier_gear_classification" =
         generate_metier_gear_classification_table(gear_classification_file)
     )),
     format = "file"
@@ -963,7 +963,7 @@ list(
     nodiff_scenario_summary_table,
     save_tables(
       list(
-        "tblS9-nodiff_scenario_summary_table" = generate_scenario_summary_table(
+        "tblS12-nodiff_scenario_summary_table" = generate_scenario_summary_table(
           list(
             baseline = readRDS(loglike_baseline_file),
             closure = readRDS(loglike_nodiff_closure_file)
@@ -1061,7 +1061,7 @@ list(
     humboldt_combined_change_table,
     save_tables(
       list(
-        "tblS10-humboldt_combined_change_table" = generate_humboldt_combined_change_table(
+        "tblS11-humboldt_combined_change_table" = generate_humboldt_combined_change_table(
           list(all_table = readr::read_csv(which_lease_change_report_table, show_col_types = FALSE)),
           list(all_table = readr::read_csv(
             grep("\\.csv$", nodiff_which_lease_change_report_table_boxplot, value = TRUE),
@@ -1075,7 +1075,7 @@ list(
     format = "file"
   ),
 
-  # Tables S18 (metiers) and S19 (ports): % change relative to BAU of every
+  # Tables S8 (metiers) and S10 (ports): % change relative to BAU of every
   # metric, with exchange (OWF) and without (no exchange) side by side, for
   # the groups with at least one significant change, from the change-report
   # tables (CSV)
@@ -1083,12 +1083,12 @@ list(
     significant_change_tables,
     save_tables(
       list(
-        "tblS18-metier_significant_change_table" = generate_significant_change_table(
+        "tblS8-metier_significant_change_table" = generate_significant_change_table(
           metier_change_report_table,
           grep("\\.csv$", nodiff_metier_change_report_table_boxplot, value = TRUE),
           grouping_by = "metier"
         ),
-        "tblS19-harbour_significant_change_table" = generate_significant_change_table(
+        "tblS10-harbour_significant_change_table" = generate_significant_change_table(
           harbour_change_report_table,
           grep("\\.csv$", nodiff_harbour_change_report_table_boxplot, value = TRUE),
           grouping_by = "harbour"
@@ -1146,7 +1146,7 @@ list(
   tar_target(
     lease_contribution_table,
     save_tables(list(
-      "tblS8-lease_contribution_table" = generate_lease_contribution_table(
+      "tblS9-lease_contribution_table" = generate_lease_contribution_table(
         readRDS(vmslike_baseline_file),
         readRDS(loglike_baseline_file),
         names_harbours_file,
@@ -1248,7 +1248,7 @@ list(
       fwla <- readRDS(fishing_within_leases_assessment_file)
       pg <- readRDS(port_grouping_file)
       save_tables(list(
-        "tblS3-top_species_in_leases" = fwla$top_species_in_leases |>
+        "tblS1-top_species_in_leases" = fwla$top_species_in_leases |>
           dplyr::filter(pct_cumsum <= 99),
         "top_species_in_humboldt" = fwla$top_species_in_humboldt |>
           dplyr::filter(pct_cumsum <= 99),
@@ -1256,10 +1256,10 @@ list(
           dplyr::filter(pct_cumsum <= 99),
         # PacFIN port names kept in upper case, with port_label()'s spelling
         # fixes (LAPUSH -> LA PUSH, ...)
-        "tblS1-dts_port_summary" = pg$dts_port_summary_99_csv |>
+        "tblS2-dts_port_summary" = pg$dts_port_summary_99_csv |>
           dplyr::select(-rev) |>
           dplyr::mutate(PortName = toupper(port_label(PortName))),
-        "tblS2-port_crosswalk" = pg$port_xwalk_df |>
+        "tblS3-port_crosswalk" = pg$port_xwalk_df |>
           dplyr::select(portname, type, primary_port_name) |>
           dplyr::mutate(dplyr::across(
             c(portname, primary_port_name),
@@ -1367,7 +1367,7 @@ list(
   # Ported from the analysis repo (r/functions_supplement.R); they used to be
   # copied from its figures/other and tables/other.
 
-  ## Population parameters: Figs S5, S18-S20, S22-S24, Tables S13-S17 ----
+  ## Population parameters: Figs S5, S18-S20, S22-S24, Tables S15-S19 ----
   # Stock-assessment parameters (public; data/populations, as in the analysis
   # repo)
   tar_target(
@@ -1407,11 +1407,11 @@ list(
         "fig-dts_ssb_time_series.png" = "figures/figS21-dts_ssb_time_series.png",
         "fig-dts_number_at_length.png" = "figures/figS22-dts_number_at_length.png",
         "fig-dts_stock_recruit_curves.png" = "figures/figS23-dts_stock_recruit_curves.png",
-        "tbl-dts_growth_parameters.csv" = "tables/tblS13-dts_growth_parameters.csv",
-        "tbl-dts_lw_parameters.csv" = "tables/tblS14-dts_lw_parameters.csv",
-        "tbl-dts_maturity_parameters.csv" = "tables/tblS15-dts_maturity_parameters.csv",
-        "tbl-dts_natural_mortality.csv" = "tables/tblS16-dts_natural_mortality.csv",
-        "tbl-dts_stock_recruit_parameters.csv" = "tables/tblS17-dts_stock_recruit_parameters.csv"
+        "tbl-dts_growth_parameters.csv" = "tables/tblS15-dts_growth_parameters.csv",
+        "tbl-dts_lw_parameters.csv" = "tables/tblS16-dts_lw_parameters.csv",
+        "tbl-dts_maturity_parameters.csv" = "tables/tblS17-dts_maturity_parameters.csv",
+        "tbl-dts_natural_mortality.csv" = "tables/tblS18-dts_natural_mortality.csv",
+        "tbl-dts_stock_recruit_parameters.csv" = "tables/tblS19-dts_stock_recruit_parameters.csv"
       )
       src <- ifelse(
         grepl("\\.png$", names(out)),
@@ -1424,11 +1424,11 @@ list(
     format = "file"
   ),
 
-  ## Fleet selectivity of each metier: Table S12 ----
+  ## Fleet selectivity of each metier: Table S14 ----
   tar_target(
     metier_selectivity_fleet_table,
     save_tables(list(
-      "tblS12-metier_selectivity_fleets" = generate_metier_selectivity_fleet_table(
+      "tblS14-metier_selectivity_fleets" = generate_metier_selectivity_fleet_table(
         grep("DTS_fleet_selectivity\\.Rds$", stock_assessment_parameter_files, value = TRUE)
       )
     )),
