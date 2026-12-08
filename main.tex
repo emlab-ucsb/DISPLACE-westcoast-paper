@@ -93,6 +93,7 @@
 % tables/, so re-running the pipeline and syncing to Overleaf updates them.
 \usepackage{datatool}
 \usepackage{adjustbox}
+\usepackage{tabularx} % full-width tables (\csvtablex)
 \usepackage{pdflscape} % landscape page for the widest table (Table S10)
 
 % A pipeline figure, full text width, never taller than most of a page.
@@ -128,6 +129,35 @@
   {\centering\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
   \begin{adjustbox}{max width=\dimexpr\linewidth-2pt\relax}\DTLdisplaydb[#6]{#2}\end{adjustbox}\par}%
   \vspace{1.5em}} % space before the next caption
+% Same, at the full text width: #1 tabularx column types, where l columns are
+% as wide as their text and X columns share the rest of the width (e.g. llX),
+% then #2-#5 as in \csvtable. The cells are read with \DTLgetvalue into a
+% macro and typeset with tabularx.
+\makeatletter
+\newcount\csv@row \newcount\csv@col
+\newcommand{\csvtablex}[5]{%
+  \par\nopagebreak
+  \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
+  \def\csv@head{}\def\csv@sep{}%
+  \@for\csv@h:=#5\do{%
+    \eappto\csv@head{\expandonce\csv@sep
+      \noexpand\multicolumn{1}{c}{\noexpand\textbf{\expandonce\csv@h}}}%
+    \def\csv@sep{&}}%
+  \def\csv@rows{}\csv@row=\z@
+  \@whilenum\csv@row<\DTLrowcount{#2}\do{%
+    \advance\csv@row\@ne \csv@col=\z@
+    \@whilenum\csv@col<\DTLcolumncount{#2}\do{%
+      \advance\csv@col\@ne
+      \ifnum\csv@col>\@ne \appto\csv@rows{&}\fi
+      \DTLgetvalue{\csv@cell}{#2}{\number\csv@row}{\number\csv@col}%
+      \eappto\csv@rows{\expandonce\csv@cell}}%
+    \appto\csv@rows{\\}}%
+  \nopagebreak\vspace{0.6em}\nopagebreak
+  {\setstretch{1}\noindent
+  \begin{tabularx}{\linewidth}{#1}\toprule\csv@head\\\midrule
+  \csv@rows\bottomrule\end{tabularx}\par}%
+  \vspace{1.5em}} % space before the next caption
+\makeatother
 % Same, across pages, for long tables.
 \newcommand{\csvlongtable}[4]{%
   \par\nopagebreak
@@ -1305,7 +1335,7 @@ sea in the no-exchange scenario.
 
 \subsubsection{Supplemental methods}\label{supplemental-methods}
 
-\paragraph{S1. Siting of the California offshore wind lease
+\subsubsection{S1. Siting of the California offshore wind lease
 areas}\label{s1.-siting-of-the-california-offshore-wind-lease-areas}
 
 The first U.S. West Coast offshore wind leases were issued for two areas
@@ -1351,7 +1381,7 @@ wind energy area and one within the Humboldt wind energy area) as part
 of an agreement with the Department of Interior
 \citep{CaliforniaActivitiesBureau}.
 
-\paragraph{S2. DISPLACE framework}\label{s2.-displace-framework}
+\subsubsection{S2. DISPLACE framework}\label{s2.-displace-framework}
 
 DISPLACE is an agent-based, spatially explicit bioeconomic modeling
 framework that represents individual fishing vessels as agents whose
@@ -1400,7 +1430,7 @@ typical trip duration as informed by input data. A complete description
 of how the DISPLACE framework works can be found in
 \citep{bastardieDISPLACEDynamicIndividualbased2014}.
 
-\paragraph{S3. Fishing and vessel
+\subsubsection{S3. Fishing and vessel
 data}\label{s3.-fishing-and-vessel-data}
 
 We developed a dataset of individual trip information for each vessel by
@@ -1430,7 +1460,7 @@ noted by \citep{wangHighResolutionAssessment2024}, this merging process results 
 some VMS-tracked trips could not be linked with a landing receipt, and
 not all trips are tracked using VMS.
 
-\paragraph{S4. Fleet definition, métiers, and port
+\subsubsection{S4. Fleet definition, métiers, and port
 selection}\label{s4.-fleet-definition-muxe9tiers-and-port-selection}
 
 In this study, we focused on vessels participating in the DTS fishery
@@ -1505,7 +1535,7 @@ merged vessel trips dataset to the nearest primary port based on
 geographic proximity in order to ensure that all relevant trips are
 included in our analysis (\textbf{\hyperlink{tblS3}{Table S3}}).
 
-\paragraph{S5. Fleet parametrization}\label{s5.-fleet-parametrization}
+\subsubsection{S5. Fleet parametrization}\label{s5.-fleet-parametrization}
 
 Each vessel within DISPLACE is individually parameterized using their
 specifications to capture its unique behavior. These parameters
@@ -1584,7 +1614,7 @@ and inactive), used to adjust consumption based on vessel activity, were
 parameterized as a function of engine power, following
 \citep{bastardieIntegratingIndividualTrip2013}.
 
-\paragraph{S6. Biological model
+\subsubsection{S6. Biological model
 parameterization}\label{s6.-biological-model-parameterization}
 
 We extracted the life history parameters required by DISPLACE from the
@@ -1721,17 +1751,17 @@ The parameters for both stock recruit parameterizations are provided in
 \textbf{\hyperlink{tblS19}{Table S19}}. The stock recruitment relationships are visualized
 in Figure S23 below.
 
-\paragraph{S7. Economic
+\subsubsection{S7. Economic
 parametrization}\label{s7.-economic-parametrization}
 
-\ul{Fish prices}: We use prices from landing receipts for the pre-merge
+\paragraph{Fish prices} We use prices from landing receipts for the pre-merge
 DTS vessel selection (535 vessels) to ensure they reflect actual values
 rather than being affected by losses during the VMS-landing receipt
 merging process. Prices were adjusted for inflation to 2023 using the
 priceR package
 \citep{condyliosPriceREconomicsPricing2024} (\textbf{\hyperlink{tblS4}{Table S4}}).
 
-\ul{Fuel prices}: Fuel prices were obtained from the Fisheries Economics
+\paragraph{Fuel prices} Fuel prices were obtained from the Fisheries Economics
 Data Program \citep{psmfcFuelSurveyData}. Since fuel price values and trends are
 consistent across ports, we applied a uniform price across all primary
 ports included in our study based on the data for the primary ports
@@ -1750,7 +1780,7 @@ periods prior to 2010. Applying this tax results in a final fuel cost of
 \$1.14 per liter, which we use to represent the fuel-related cost in the
 model for both the validation period and projection.
 
-\ul{Landing costs}: Landing costs associated with landing taxes are set
+\paragraph{Landing costs} Landing costs associated with landing taxes are set
 to 0, as the Fish and Game Code Section 8051 states that the fees apply
 to those ``required to be licensed to receive fish from commercial
 fishermen and, commercial fishermen licensed as a Fisherman's Retailer,
@@ -1760,23 +1790,23 @@ by the fishermen \citep{californiadepartmentoffishandwildlife2025CommercialFish2
 Coast states, thus not considering any landing costs passed on to
 fishermen.
 
-\ul{Opportunity interest rate:} We define the opportunity interest rate
+\paragraph{Opportunity interest rate} We define the opportunity interest rate
 using Moody's BAA corporate bond rate as a reference. BAA-rated
 corporate bond yields have fluctuated over the past decades and are
 currently above 6\%. However, we adopt a 5\% rate to maintain
 consistency with prior fisheries economic assessments \citep{lianWestCoastLimited2012,kittsNOAAFisheriesBest2022}.
 
-\ul{Discount rate}: DISPLACE requires an annual discount rate, which is
+\paragraph{Discount rate} DISPLACE requires an annual discount rate, which is
 used only to compute a net present value (NPV) indicator. Because we
 report undiscounted net profit rather than NPV, this parameter is not
 used in our analysis.
 
-\ul{Hourly opportunity costs}: DISPLACE requires an hourly labor
+\paragraph{Hourly opportunity costs} DISPLACE requires an hourly labor
 opportunity cost and annual full-time working hours, which are used only
 for labor indicators we do not report. These parameters are therefore
 not used in our analysis.
 
-\ul{Vessel-specific economic specifications}: additional economic values
+\paragraph{Vessel-specific economic specifications} Additional economic values
 are derived from \citet{steinerEvaluatingEconomicPerformance2021} and accessed through the
 Fisheries Economics Explorer (FISHEyE), which is part of NOAA's Economic
 Data Collection (EDC). Revenue and cost data are inflation-adjusted to
@@ -1795,7 +1825,7 @@ these economic metrics to individual vessels in our dataset according to
 their operating ports, metier, and vessel size categories. When vessel
 specifications can't be matched to any category, we use average values.
 
-\emph{Operational costs}: crew share and unpaid labor costs are
+\subparagraph{Operational costs} Crew share and unpaid labor costs are
 represented following \citet{vastenhoudEconomicViabilityLarge2023}, as the sum of personnel
 costs and any additional unpaid labor costs. This is expressed using the
 labor cost variable from the EDC, and reported as a percentage of gross
@@ -1813,7 +1843,7 @@ representing total variable costs. The remaining value is then divided
 by the product of EDC reported days at sea and 24 hours, following
 \citet{vastenhoudEconomicViabilityLarge2023}.
 
-\emph{Vessel initial asset value}: to represent the vessel's initial
+\subparagraph{Vessel initial asset value} To represent the vessel's initial
 asset value, we use replacement values from the EDC, which excludes
 depreciation, more accurately capturing the vessel's original investment
 cost. For the vessel\textquotesingle s annual depreciation rate, we
@@ -1823,7 +1853,7 @@ Fisheries Best Practices for Measuring the Economic Performance of
 Fishing Businesses report \citep{kittsNOAAFisheriesBest2022}, and also used in a
 different fishery context by \citet{vastenhoudEconomicViabilityLarge2023}.
 
-\paragraph{S8. Model fit}\label{s8.-model-fit}
+\subsubsection{S8. Model fit}\label{s8.-model-fit}
 
 Despite good agreement in annual SSB variability across all explicit
 species (R² = 0.992), the simulated SSB trajectories for each individual
@@ -1874,7 +1904,7 @@ geographic proximity.}
 \emph{\hypertarget{tblS5}{}\textbf{Table S5.}} Fleet-model calibration parameters. Summary of
 parameter adjustments and used to calibrate vessel behavior.
 
-\csvtable[p{0.55\linewidth}]{calibration}{tblS5-calibration_parameters}{param,adj}{Parameter,Adjustment}{}
+\csvtablex{lX}{calibration}{tblS5-calibration_parameters}{param,adj}{Parameter,Adjustment}
 
 \textbf{\hypertarget{tblS6}{}Table S6.} Comparison of simulated and observed metrics with
 95\% confidence intervals (75 replicates). Values indicate the total
@@ -1951,7 +1981,7 @@ follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤ 0.05.
 \emph{\hypertarget{tblS13}{}\textbf{Table S13.} Classification of landing receipts into
 métiers based on the primary species and gear.}
 
-\csvtable[p{0.3\linewidth}]{metiergear}{tblS13-metier_gear_classification}{metier,sp,gear}{Métier,Primary species,Gear}{}
+\csvtablex{llX}{metiergear}{tblS13-metier_gear_classification}{metier,sp,gear}{Métier,Primary species,Gear}
 
 \emph{\hypertarget{tblS14}{}\textbf{Table S14.} Fleet selectivity used for each DTS métier.}
 

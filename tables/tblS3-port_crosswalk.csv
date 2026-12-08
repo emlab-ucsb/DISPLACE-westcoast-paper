@@ -1,114 +1,114 @@
 portname,type,primary_port_name
-PRINCETON / HALF MOON BAY,secondary,SAN FRANCISCO
-CHINOOK,secondary,ILWACO
-VALLEJO,secondary,SAN FRANCISCO
-FIELDS LANDING,secondary,EUREKA
-AVILA,secondary,MORRO BAY
-NEAH BAY,secondary,LA PUSH
-GARIBALDI (TILLAMOOK),secondary,ASTORIA
-OXNARD,secondary,SANTA BARBARA
-TERMINAL ISLAND,secondary,NEWPORT BEACH
-BLAINE,secondary,BELLINGHAM BAY
-VENTURA,secondary,SANTA BARBARA
-ANACORTES,secondary,BELLINGHAM BAY
-REDWOOD CITY,secondary,SAN FRANCISCO
-DANA POINT,secondary,NEWPORT BEACH
-SAN DIEGO,secondary,OCEANSIDE
-SANTA CRUZ,secondary,MOSS LANDING
-ARCATA,secondary,EUREKA
-SEATTLE,secondary,BELLINGHAM BAY
-SAN PEDRO,secondary,NEWPORT BEACH
-SEQUIM,secondary,BELLINGHAM BAY
-ALBION,secondary,FORT BRAGG
-PLAYA DEL REY,secondary,NEWPORT BEACH
-POINT ARENA,secondary,FORT BRAGG
-FLORENCE,secondary,WINCHESTER BAY
-PORT HUENEME,secondary,SANTA BARBARA
-PORT ANGELES,secondary,BELLINGHAM BAY
-DEPOE BAY,secondary,NEWPORT
-HUNTINGTON BEACH,secondary,NEWPORT BEACH
-MISSION BAY,secondary,OCEANSIDE
-GOLD BEACH,secondary,PORT ORFORD
-BANDON,secondary,CHARLESTON (COOS BAY)
-BAY CENTER,secondary,ILWACO
-BERKELEY,secondary,SAN FRANCISCO
-NAHCOTTA,secondary,ILWACO
-AVALON,secondary,NEWPORT BEACH
-BOLINAS,secondary,SAN FRANCISCO
-TRINIDAD,secondary,EUREKA
-EMERYVILLE,secondary,SAN FRANCISCO
-SAUSALITO,secondary,SAN FRANCISCO
-POINT LOMA,secondary,OCEANSIDE
-LONG BEACH,secondary,NEWPORT BEACH
-SOUTH SAN FRANCISCO,secondary,SAN FRANCISCO
-LONG BEACH,secondary,ILWACO
-TACOMA,secondary,BELLINGHAM BAY
-EVERETT,secondary,BELLINGHAM BAY
-SHELTER COVE,secondary,FORT BRAGG
-HUMBOLDT,secondary,EUREKA
-OLYMPIA,secondary,BELLINGHAM BAY
-HERMOSA BEACH,secondary,NEWPORT BEACH
-RICHMOND,secondary,SAN FRANCISCO
-SAN SIMEON,secondary,MORRO BAY
-ELK,secondary,FORT BRAGG
-GEARHART-SEASIDE,secondary,ASTORIA
-ORICK,secondary,CRESCENT CITY
-SANTA MONICA,secondary,NEWPORT BEACH
-DILLON BEACH,secondary,BODEGA BAY
-REDONDO BEACH,secondary,NEWPORT BEACH
-LA CONNER,secondary,BELLINGHAM BAY
-RODEO,secondary,SAN FRANCISCO
-WHIDBEY ISLAND,secondary,BELLINGHAM BAY
-POINT REYES,secondary,BODEGA BAY
-FRIDAY HARBOR,secondary,BELLINGHAM BAY
-KLAMATH,secondary,CRESCENT CITY
-NEHALEM BAY,secondary,ASTORIA
-KING SALMON,secondary,EUREKA
-IMPERIAL BEACH,secondary,OCEANSIDE
-WILLOW CREEK,secondary,MORRO BAY
-COTTONWOOD,secondary,FORT BRAGG
-PETALUMA,secondary,BODEGA BAY
-OAKLAND,secondary,SAN FRANCISCO
-SAN RAFAEL,secondary,SAN FRANCISCO
-TOKELAND,secondary,ILWACO
-PORT TOWNSEND,secondary,BELLINGHAM BAY
-COUPEVILLE,secondary,BELLINGHAM BAY
-WESTPORT,secondary,FORT BRAGG
-CHINA CAMP,secondary,SAN FRANCISCO
-SHELTON,secondary,BELLINGHAM BAY
-WILMINGTON,secondary,NEWPORT BEACH
-SEAL BEACH,secondary,NEWPORT BEACH
-ALVISO,secondary,SAN FRANCISCO
-GUADALUPE,secondary,MORRO BAY
-LOS ANGELES,secondary,NEWPORT BEACH
-GOLETA,secondary,SANTA BARBARA
-PINOLE,secondary,SAN FRANCISCO
-PACIFIC COUNTY,secondary,ILWACO
-DRAKES BAY,secondary,BODEGA BAY
-SAN LUIS OBISPO,secondary,MORRO BAY
-PACIFIC CITY,secondary,NEWPORT
-ALAMEDA,secondary,SAN FRANCISCO
-PACIFICA,secondary,SAN FRANCISCO
-GAVIOTA,secondary,SANTA BARBARA
-LITTLE RIVER,secondary,FORT BRAGG
-ASTORIA,primary,ASTORIA
-NEWPORT,primary,NEWPORT
-CHARLESTON (COOS BAY),primary,CHARLESTON (COOS BAY)
-EUREKA,primary,EUREKA
-BROOKINGS,primary,BROOKINGS
-FORT BRAGG,primary,FORT BRAGG
-WESTPORT,primary,WESTPORT
-ILWACO,primary,ILWACO
-BELLINGHAM BAY,primary,BELLINGHAM BAY
-CRESCENT CITY,primary,CRESCENT CITY
-WINCHESTER BAY,primary,WINCHESTER BAY
-MORRO BAY,primary,MORRO BAY
-SAN FRANCISCO,primary,SAN FRANCISCO
-MOSS LANDING,primary,MOSS LANDING
-PORT ORFORD,primary,PORT ORFORD
-BODEGA BAY,primary,BODEGA BAY
-SANTA BARBARA,primary,SANTA BARBARA
-MONTEREY,primary,MONTEREY
-OCEANSIDE,primary,OCEANSIDE
-LA PUSH,primary,LA PUSH
-NEWPORT BEACH,primary,NEWPORT BEACH
+Princeton / Half Moon Bay,secondary,San Francisco
+Chinook,secondary,Ilwaco
+Vallejo,secondary,San Francisco
+Fields Landing,secondary,Eureka
+Avila,secondary,Morro Bay
+Neah Bay,secondary,La Push
+Garibaldi (Tillamook),secondary,Astoria
+Oxnard,secondary,Santa Barbara
+Terminal Island,secondary,Newport Beach
+Blaine,secondary,Bellingham Bay
+Ventura,secondary,Santa Barbara
+Anacortes,secondary,Bellingham Bay
+Redwood City,secondary,San Francisco
+Dana Point,secondary,Newport Beach
+San Diego,secondary,Oceanside
+Santa Cruz,secondary,Moss Landing
+Arcata,secondary,Eureka
+Seattle,secondary,Bellingham Bay
+San Pedro,secondary,Newport Beach
+Sequim,secondary,Bellingham Bay
+Albion,secondary,Fort Bragg
+Playa Del Rey,secondary,Newport Beach
+Point Arena,secondary,Fort Bragg
+Florence,secondary,Winchester Bay
+Port Hueneme,secondary,Santa Barbara
+Port Angeles,secondary,Bellingham Bay
+Depoe Bay,secondary,Newport
+Huntington Beach,secondary,Newport Beach
+Mission Bay,secondary,Oceanside
+Gold Beach,secondary,Port Orford
+Bandon,secondary,Charleston (Coos Bay)
+Bay Center,secondary,Ilwaco
+Berkeley,secondary,San Francisco
+Nahcotta,secondary,Ilwaco
+Avalon,secondary,Newport Beach
+Bolinas,secondary,San Francisco
+Trinidad,secondary,Eureka
+Emeryville,secondary,San Francisco
+Sausalito,secondary,San Francisco
+Point Loma,secondary,Oceanside
+Long Beach,secondary,Newport Beach
+South San Francisco,secondary,San Francisco
+Long Beach,secondary,Ilwaco
+Tacoma,secondary,Bellingham Bay
+Everett,secondary,Bellingham Bay
+Shelter Cove,secondary,Fort Bragg
+Humboldt,secondary,Eureka
+Olympia,secondary,Bellingham Bay
+Hermosa Beach,secondary,Newport Beach
+Richmond,secondary,San Francisco
+San Simeon,secondary,Morro Bay
+Elk,secondary,Fort Bragg
+Gearhart-Seaside,secondary,Astoria
+Orick,secondary,Crescent City
+Santa Monica,secondary,Newport Beach
+Dillon Beach,secondary,Bodega Bay
+Redondo Beach,secondary,Newport Beach
+La Conner,secondary,Bellingham Bay
+Rodeo,secondary,San Francisco
+Whidbey Island,secondary,Bellingham Bay
+Point Reyes,secondary,Bodega Bay
+Friday Harbor,secondary,Bellingham Bay
+Klamath,secondary,Crescent City
+Nehalem Bay,secondary,Astoria
+King Salmon,secondary,Eureka
+Imperial Beach,secondary,Oceanside
+Willow Creek,secondary,Morro Bay
+Cottonwood,secondary,Fort Bragg
+Petaluma,secondary,Bodega Bay
+Oakland,secondary,San Francisco
+San Rafael,secondary,San Francisco
+Tokeland,secondary,Ilwaco
+Port Townsend,secondary,Bellingham Bay
+Coupeville,secondary,Bellingham Bay
+Westport,secondary,Fort Bragg
+China Camp,secondary,San Francisco
+Shelton,secondary,Bellingham Bay
+Wilmington,secondary,Newport Beach
+Seal Beach,secondary,Newport Beach
+Alviso,secondary,San Francisco
+Guadalupe,secondary,Morro Bay
+Los Angeles,secondary,Newport Beach
+Goleta,secondary,Santa Barbara
+Pinole,secondary,San Francisco
+Pacific County,secondary,Ilwaco
+Drakes Bay,secondary,Bodega Bay
+San Luis Obispo,secondary,Morro Bay
+Pacific City,secondary,Newport
+Alameda,secondary,San Francisco
+Pacifica,secondary,San Francisco
+Gaviota,secondary,Santa Barbara
+Little River,secondary,Fort Bragg
+Astoria,primary,Astoria
+Newport,primary,Newport
+Charleston (Coos Bay),primary,Charleston (Coos Bay)
+Eureka,primary,Eureka
+Brookings,primary,Brookings
+Fort Bragg,primary,Fort Bragg
+Westport,primary,Westport
+Ilwaco,primary,Ilwaco
+Bellingham Bay,primary,Bellingham Bay
+Crescent City,primary,Crescent City
+Winchester Bay,primary,Winchester Bay
+Morro Bay,primary,Morro Bay
+San Francisco,primary,San Francisco
+Moss Landing,primary,Moss Landing
+Port Orford,primary,Port Orford
+Bodega Bay,primary,Bodega Bay
+Santa Barbara,primary,Santa Barbara
+Monterey,primary,Monterey
+Oceanside,primary,Oceanside
+La Push,primary,La Push
+Newport Beach,primary,Newport Beach

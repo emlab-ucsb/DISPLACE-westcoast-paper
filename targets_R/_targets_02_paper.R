@@ -1248,22 +1248,24 @@ list(
       fwla <- readRDS(fishing_within_leases_assessment_file)
       pg <- readRDS(port_grouping_file)
       save_tables(list(
+        # Species and port names in title case (DOVER SOLE -> Dover Sole)
         "tblS1-top_species_in_leases" = fwla$top_species_in_leases |>
-          dplyr::filter(pct_cumsum <= 99),
+          dplyr::filter(pct_cumsum <= 99) |>
+          dplyr::mutate(species = stringr::str_to_title(species)),
         "top_species_in_humboldt" = fwla$top_species_in_humboldt |>
           dplyr::filter(pct_cumsum <= 99),
         "top_species_in_morrobay" = fwla$top_species_in_morrobay |>
           dplyr::filter(pct_cumsum <= 99),
-        # PacFIN port names kept in upper case, with port_label()'s spelling
-        # fixes (LAPUSH -> LA PUSH, ...)
+        # PacFIN port names in title case, with port_label()'s spelling
+        # fixes (LAPUSH -> La Push, ...)
         "tblS2-dts_port_summary" = pg$dts_port_summary_99_csv |>
           dplyr::select(-rev) |>
-          dplyr::mutate(PortName = toupper(port_label(PortName))),
+          dplyr::mutate(PortName = port_label(PortName)),
         "tblS3-port_crosswalk" = pg$port_xwalk_df |>
           dplyr::select(portname, type, primary_port_name) |>
           dplyr::mutate(dplyr::across(
             c(portname, primary_port_name),
-            \(x) toupper(port_label(x))
+            port_label
           ))
       ))
     },
