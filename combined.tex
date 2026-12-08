@@ -1,0 +1,8 @@
+% The manuscript and the supplementary material as a single document, as
+% main.tex was before the split. Set it as the main document on Overleaf to
+% preview both together. main.tex skips its own \documentclass and appends
+% si_content.tex when \combinedbuild is defined, so this file holds no text
+% of its own.
+\documentclass{article}
+\def\combinedbuild{}
+\input{main}

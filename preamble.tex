@@ -1,0 +1,216 @@
+% Preamble shared by main.tex (manuscript), si.tex (Supplementary material)
+% and, through main.tex, combined.tex (manuscript and supplement in one PDF).
+% Each of those files loads the document class and then inputs this file.
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+  % Characters of the text that pdfLaTeX's utf8 input does not know
+  \DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+  \DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+  \DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+  \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+  \DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+  \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+  \usepackage{luacolor}
+  \usepackage[soul]{lua-ul}
+\else
+  \usepackage{soul}
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+% ---- Pipeline outputs -------------------------------------------------------
+% Figures and tables come straight from the pipeline's outputs in figures/ and
+% tables/, so re-running the pipeline and syncing to Overleaf updates them.
+\usepackage{datatool}
+\usepackage{adjustbox}
+\usepackage{tabularx} % full-width tables (\csvtablex)
+\usepackage{pdflscape} % landscape page for the widest table (Table S10)
+
+% A pipeline figure, full text width, never taller than most of a page.
+% [#1] link anchor (e.g. figS3), placed at the top of the figure, which the
+% in-text citations reach with \hyperlink{figS3}{...}.
+\newsavebox{\paperfigbox}
+\newcommand{\paperfig}[2][]{%
+  \begin{center}
+  \sbox{\paperfigbox}{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{#2}}%
+  \ifx\relax#1\relax\else\leavevmode\raisebox{\ht\paperfigbox}{\hypertarget{#1}{}}\fi
+  \usebox{\paperfigbox}%
+  \end{center}}
+
+% A table read from a pipeline CSV.
+%   [#1] column type for text columns (default l), #2 database name,
+%   #3 CSV under tables/ without .csv, #4 one key per CSV column,
+%   #5 the column headings, #6 keys of columns to leave out.
+% \DTLloadrawdb escapes the CSVs' LaTeX special characters (_ % & #), and
+% handles quoted cells that contain commas ("1,384,933 ± 7,594").
+% Tables are drawn with booktabs rules (top, below the header, bottom) and
+% single-spaced rows, also when the text is double-spaced. Wide tables are
+% scaled to 2 pt under the text width: at exactly the text width they do not
+% fit the centred line and drop to the next one, leaving an empty line.
+\renewcommand*{\dtldisplaystarttab}{\toprule}
+\renewcommand*{\dtldisplayafterhead}{\midrule}
+\renewcommand*{\dtldisplayendtab}{\\\bottomrule}
+% No page break between the caption above and the table (\centering rather
+% than the center environment, which adds its own break point).
+\newcommand{\csvtable}[6][l]{%
+  \par\nopagebreak
+  \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
+  \nopagebreak\vspace{0.6em}\nopagebreak
+  {\centering\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
+  \begin{adjustbox}{max width=\dimexpr\linewidth-2pt\relax}\DTLdisplaydb[#6]{#2}\end{adjustbox}\par}%
+  \vspace{1.5em}} % space before the next caption
+% Same, at the full text width: #1 tabularx column types, where l columns are
+% as wide as their text and X columns share the rest of the width (e.g. llX),
+% then #2-#5 as in \csvtable. The cells are read with \DTLgetvalue into a
+% macro and typeset with tabularx.
+\makeatletter
+\newcount\csv@row \newcount\csv@col
+\newcommand{\csvtablex}[5]{%
+  \par\nopagebreak
+  \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
+  \def\csv@head{}\def\csv@sep{}%
+  \@for\csv@h:=#5\do{%
+    \eappto\csv@head{\expandonce\csv@sep
+      \noexpand\multicolumn{1}{c}{\noexpand\textbf{\expandonce\csv@h}}}%
+    \def\csv@sep{&}}%
+  \def\csv@rows{}\csv@row=\z@
+  \@whilenum\csv@row<\DTLrowcount{#2}\do{%
+    \advance\csv@row\@ne \csv@col=\z@
+    \@whilenum\csv@col<\DTLcolumncount{#2}\do{%
+      \advance\csv@col\@ne
+      \ifnum\csv@col>\@ne \appto\csv@rows{&}\fi
+      \DTLgetvalue{\csv@cell}{#2}{\number\csv@row}{\number\csv@col}%
+      \eappto\csv@rows{\expandonce\csv@cell}}%
+    \appto\csv@rows{\\}}%
+  \nopagebreak\vspace{0.6em}\nopagebreak
+  {\setstretch{1}\noindent
+  \begin{tabularx}{\linewidth}{#1}\toprule\csv@head\\\midrule
+  \csv@rows\bottomrule\end{tabularx}\par}%
+  \vspace{1.5em}} % space before the next caption
+\makeatother
+% Same, across pages, for long tables.
+\newcommand{\csvlongtable}[4]{%
+  \par\nopagebreak
+  \DTLloadrawdb[keys={#3},headers={#4}]{#1}{tables/#2.csv}%
+  {\setstretch{1}\setlength{\LTpre}{0.6em}\DTLdisplaylongdb{#1}}\vspace{1.5em}}
+% Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
+% put \csvdigits{2} before \csvtable inside braces, so it applies to that
+% table only. Off by default: the parameter tables hold values like 3.7e-06.
+\newcommand{\csvdigits}[1]{%
+  \renewcommand*{\dtlrealformat}[1]{\DTLround{\csvrounded}{##1}{#1}\csvrounded}}
+
+% Placeholder for a figure with no file yet.
+\newcommand{\fpath}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\missingfig}[2]{%
+  \par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering
+  \vspace{1.5em}\textbf{MISSING FIGURE}\\[0.5em]\fpath{#1}\\[0.5em]#2\vspace{1.5em}}}\par}
+% ----------------------------------------------------------------------------
+
+% ---- Citations ---------------------------------------------------------------
+% References from the Zotero export bibliography.bib. Author-year
+% citations as in the draft: (Author et al. 2024), citet: Author et al. (2024).
+\usepackage{natbib}
+\setcitestyle{authoryear,round,citesep={,},aysep={}}
+% The References heading is in the text, so natbib adds none.
+\renewcommand{\bibsection}{}
+% ----------------------------------------------------------------------------
+
+% ---- Review layout (ICES JMS first submission) ------------------------------
+% Line numbers and double line spacing for reviewers; 1 in margins.
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\usepackage[displaymath]{lineno}
+\linenumbers
+% ----------------------------------------------------------------------------
+
+% ---- Links between the manuscript and the supplement -------------------------
+% Figures and tables are linked with \hyperlink{fig3}{...} and
+% \hyperlink{figS3}{...}; the supplement's anchors carry an S (figS*, tblS*),
+% the manuscript's do not (fig*, tbl*). In combined.tex both documents are one
+% PDF and every link works. Compiled apart, main.tex has no S anchors and si.tex
+% has no manuscript anchors, so \crossdoclinks{main} (in main.tex) or
+% \crossdoclinks{si} (in si.tex) prints a link to the other document as plain
+% text, rather than as a link that leads nowhere.
+\makeatletter
+\newcommand*{\crossdoclinks}[1]{%
+  \def\crossdoc@doc{#1}%
+  \AtBeginDocument{%
+    \let\crossdoc@hyperlink\hyperlink
+    \renewcommand*{\hyperlink}[2]{%
+      \in@{S}{##1}%
+      \ifin@\def\crossdoc@here{si}\else\def\crossdoc@here{main}\fi
+      \ifx\crossdoc@here\crossdoc@doc\crossdoc@hyperlink{##1}{##2}\else##2\fi}}}
+\makeatother
+% ----------------------------------------------------------------------------
