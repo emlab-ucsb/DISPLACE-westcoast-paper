@@ -941,7 +941,9 @@ generate_validation_fit_plots <- function(
       "text",
       x = round_down_nice(axis_limits[1]),
       y = round_up_nice(axis_limits[2]),
-      label = paste0("R² = ", round(r_squared, 3)),
+      # Truncated, not rounded, to 2 decimals: 5 species give R² > 0.999,
+      # which rounding would print as "R² = 1".
+      label = paste0("R² = ", sprintf("%.2f", floor(r_squared * 100) / 100)),
       hjust = 0,
       vjust = 1,
       size = 4
@@ -5164,7 +5166,6 @@ generate_scenario_summary_table <- function(
         .data$p.value <= 0.001 ~ "***",
         .data$p.value <= 0.01 ~ "**",
         .data$p.value <= 0.05 ~ "*",
-        .data$p.value <= 0.1 ~ "†",
         TRUE ~ ""
       ),
       percent_diff_pm = paste0(
@@ -5896,7 +5897,6 @@ generate_change_report_table_disaggregated <- function(
         .data$p.value <= 0.001 ~ "***",
         .data$p.value <= 0.01 ~ "**",
         .data$p.value <= 0.05 ~ "*",
-        .data$p.value <= 0.1 ~ "†",
         TRUE ~ ""
       ),
       percent_diff_pm = paste0(
@@ -6928,7 +6928,6 @@ generate_change_report_table_disaggregated_boxplot <- function(
         .data$p.value <= 0.001 ~ "***",
         .data$p.value <= 0.01 ~ "**",
         .data$p.value <= 0.05 ~ "*",
-        .data$p.value <= 0.1 ~ "†",
         TRUE ~ ""
       ),
       percent_diff_pm = paste0(
