@@ -485,7 +485,9 @@ list(
         normality_alpha = 0.05,
         include_normality_p = FALSE
       )$summary_table_df |>
-        dplyr::filter(!grepl("\\(loglike\\)", Metric))
+        dplyr::filter(!grepl("\\(loglike\\)", Metric)) |>
+        # Source tag of the kept rows, not shown in the paper
+        dplyr::mutate(Metric = sub(" \\(vmslike\\)", "", Metric))
     )),
     format = "file"
   ),

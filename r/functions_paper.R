@@ -2224,7 +2224,7 @@ generate_ssb_fit_plot <- function(
       labels = log_breaks
     ) +
     ggplot2::coord_fixed(ratio = 1, clip = "on") +
-    ggplot2::labs(x = "Observed SSB (mT)", y = "Simulated SSB (mT)") +
+    ggplot2::labs(x = "Observed SSB (mt)", y = "Simulated SSB (mt)") +
     ggplot2::annotate(
       "text",
       x = axis_limits[1],
@@ -8819,7 +8819,7 @@ generate_abundance_change_comparison <- function(
       area = lease_area
     )
 
-  lab_a <- "Closure with exchange"
+  lab_a <- "Closure with exchange (OWF)"
   lab_b <- "Closure with no-exchange"
 
   # Closure effect (% change between final absolute abundances) per version
@@ -8914,8 +8914,8 @@ generate_abundance_change_comparison <- function(
   comp_colors <- setNames(c("#3b3b3b", "#3b3b3b"), c(cl_a_name, cl_b_name))
   comp_subtitles <- setNames(
     c(
-      paste0("Closure vs. Baseline  |  ", lab_a),
-      paste0("Closure vs. Baseline  |  ", lab_b)
+      paste0("Closure vs. BAU  |  ", lab_a),
+      paste0("Closure vs. BAU  |  ", lab_b)
     ),
     c(cl_a_name, cl_b_name)
   )
@@ -8989,7 +8989,7 @@ generate_abundance_change_comparison <- function(
       ggplot2::labs(
         title = comp_name,
         x = NULL,
-        y = "Abundance change from baseline (%)"
+        y = "Abundance change from BAU (%)"
       ) +
       ggplot2::theme_minimal(base_size = 11) +
       ggplot2::theme(

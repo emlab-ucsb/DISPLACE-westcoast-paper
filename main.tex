@@ -686,12 +686,11 @@ are monitored by VMS, and some VMS-tracked trips could not be linked to
 landing receipts \citep{wangHighResolutionAssessment2024}. To address this, we further calibrated the model using
 the number of trips per vessel observed in the merged dataset and
 subdivided the original five métier categories into 25 subgroups by
-applying quintile-based binning to vessel-level trip frequency within
-each métier. Using the GoFishing Decision Tree tool in DISPLACE, we
-assigned métier and subgroup-specific probabilities for vessels to
-depart from port. These probabilities are informed by the observed
-average proportion of time spent at sea with respect to time spent in
-port within each subgroup.
+grouping vessels into five activity classes, defined by the quintiles of
+each vessel's total number of trips across all métiers. Using the
+GoFishing Decision Tree tool in DISPLACE, we assigned each activity
+class a probability for vessels to depart from port. These probabilities are informed by the observed number of
+trips with respect to time spent in port within each class.
 
 \subsubsection{2.8. Scenario
 configuration}\label{scenario-configuration}
@@ -932,8 +931,8 @@ landed less, with fishing effort and time at sea being the only metrics
 that did not change statistically significantly, compared to significant
 reductions of about 2\% with exchange. Furthermore, without
 cross-boundary exchange, the relationship between effort and distance
-from the lease boundary weakens, with a less pronounced accumulation
-near the boundary and a more diffuse distribution of effort across the
+from the lease boundary weakens slightly, with a marginally less pronounced accumulation
+near the boundary and a somewhat more diffuse distribution of effort across the
 surrounding area (\textbf{\hyperlink{figS17}{Figure S17}}).
 
 \subsection{4. Discussion}\label{discussion}
@@ -1286,8 +1285,8 @@ BAG analysis results. Projected fishing effort by distance from the
 lease area, expressed as a proportion of the estimated reference level.
 Solid lines indicate distances where the lease area significantly
 influences how effort changes with distance. Dotted lines indicate the
-distances beyond which no statistical significant influence is detected, defining
-the reference level. These distances define the reference level. Grey
+distances beyond which no statistically significant influence is detected, defining
+the reference level. Grey
 shading represents 95\% confidence intervals.
 
 \paperfig[fig5]{figures/fig5-metier_change_report_table_boxplot.png}
@@ -1504,9 +1503,10 @@ used to target DTS species: trawl, longline, and trap. A minor ``other''
 DTS gear category was grouped with the non-DTS métiers, as it accounted
 for only 707 trips and 0.02\% of total catch. The non-DTS métiers (i.e.,
 those engaged in non-DTS directed fishing) included non-DTS trawl, which
-represents, on average, approximately 15\% of total DTS catch, while the
-remaining minor métiers were grouped into an ``other'' category, as they
-collectively account for less than 0.4\% of DTS catch. Nearly all Dover
+represents, on average, approximately 15\% of the DTS catch by DTS
+vessels, while the remaining minor métiers were grouped into an
+``other'' category, as they collectively account for less than 0.4\% of
+that catch. Nearly all Dover
 sole and longspine thornyhead catch by DTS vessels comes from the DTS
 trawl métier, while other métiers contribute substantially to shortspine
 thornyhead (longline) and sablefish (longline and trap) DTS catch
@@ -2149,8 +2149,8 @@ an unpaired Student's t-test (α = 0.05). Outliers not shown.
 \paperfig[figS13]{figures/movement_scenarios/figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png}
 
 
-\textbf{Figure S13.} Change in total DTS abundances between the OWF
-closure scenario and the no-exchange diagnostic scenario, in which fish
+\textbf{Figure S13.} Change in total DTS abundance relative to BAU under the OWF closure
+scenario and the no-exchange diagnostic scenario, in which fish
 cannot move into or out of the lease areas. Bars show the change for the
 total study area, the rest of the domain (the study area excluding the
 lease areas), and each lease area (Humboldt and Morro Bay). Error bars
@@ -2205,7 +2205,7 @@ Student's t-test (α = 0.05). Outliers not shown.
 \textbf{Figure S17.} Localized changes in fishing effort near lease
 areas. (A) Zoomed map Humboldt lease area with the cell-level difference
 in average annual fishing effort (Δ effort, h = no-exchange − BAU).
-Positive values (blue) indicate increased effort under the OWF scenario
+Positive values (blue) indicate increased effort under the no-exchange scenario
 relative to BAU, and negative values (red) indicate decreased
 effort. Offshore wind development areas are outlined in blue. Colors are
 truncated to the 1st and 99th percentiles (Q1-Q99) to reduce the
@@ -2215,9 +2215,9 @@ lease area, expressed as a proportion of the estimated reference level.
 Solid lines indicate distances where the lease area significantly
 influences how effort changes with distance. Dotted lines indicate the
 distances beyond which no significant influence is detected, defining
-the reference level. These distances define the reference level. Grey
+the reference level. Grey
 shading represents 95\% confidence intervals. Black lines and grey
-shading correspond to the original OWF closure scenario, while the red
+shading correspond to the original OWF scenario, while the red
 curve indicates the no-exchange diagnostic scenario.
 
 \paperfig[figS18]{figures/figS18-dts_growth_relationship.png}
