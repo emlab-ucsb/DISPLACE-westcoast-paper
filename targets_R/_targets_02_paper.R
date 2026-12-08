@@ -172,8 +172,8 @@ list(
   tar_target(
     direction_palette,
     list(
-      positive = list(color = "#bb4949", alpha = 0.45),
-      negative = list(color = "#2166AC", alpha = 0.20)
+      positive = list(color = "#D12BB4", alpha = 0.45),
+      negative = list(color = "#009B9F", alpha = 0.20)
     )
   ),
 

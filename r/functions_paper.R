@@ -10,15 +10,15 @@ landings_explicit_species_color_palette <- c(
   "Shortspine thornyhead" = paletteer::paletteer_d("colorblindr::OkabeIto")[[7]]
 )
 
-### Colours of the effort-difference maps (validation, scenario, BIA): blue
-# for decreases (the five blues of ColorBrewer RdBu), white at 0, and white to
-# red for increases (interpolated in Lab, as ggplot2's scale_fill_gradient2).
+### Colours of the effort-difference maps (validation, scenario, BIA): teal
+# (#009B9F) to white for decreases, white at 0, and white to magenta (#D12BB4)
+# for increases (interpolated in Lab, as ggplot2's scale_fill_gradient2).
 # 0 is kept at white by rescale_mid() where the scale is used.
 diff_map_colours <- function() {
   c(
-    rev(RColorBrewer::brewer.pal(11, "RdBu"))[1:5],
+    scales::seq_gradient_pal("#009B9F", "white", "Lab")(seq(0, 0.8, length.out = 5)),
     "white",
-    scales::seq_gradient_pal("white", "red", "Lab")(seq(0.2, 1, length.out = 5))
+    scales::seq_gradient_pal("white", "#D12BB4", "Lab")(seq(0.2, 1, length.out = 5))
   )
 }
 
@@ -6239,8 +6239,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
   seed = 1,
   profit_units = "both",
   palette = list(
-    positive = list(color = "#bb4949", alpha = 0.45),
-    negative = list(color = "#2166AC", alpha = 0.20)
+    positive = list(color = "#D12BB4", alpha = 0.45),
+    negative = list(color = "#009B9F", alpha = 0.20)
   ),
   y_label = "Change (closure vs baseline)"
 ) {
@@ -8037,8 +8037,8 @@ generate_scenario_summary_slope_plot <- function(
   paired = TRUE,
   test_method = "ttest",
   palette = list(
-    positive = list(color = "#bb4949", alpha = 0.45),
-    negative = list(color = "#2166AC", alpha = 0.20)
+    positive = list(color = "#D12BB4", alpha = 0.45),
+    negative = list(color = "#009B9F", alpha = 0.20)
   )
 ) {
   stopifnot(length(loglike_scenarios_outputs_list) == 2)
@@ -8362,8 +8362,8 @@ generate_port_slope_plot <- function(
   port = "EUREKA",
   run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
   palette = list(
-    positive = list(color = "#bb4949", alpha = 0.45),
-    negative = list(color = "#2166AC", alpha = 0.20)
+    positive = list(color = "#D12BB4", alpha = 0.45),
+    negative = list(color = "#009B9F", alpha = 0.20)
   )
 ) {
   metric_order <- c(
@@ -10115,8 +10115,8 @@ generate_fe_significance_bia_boxplot <- function(
   B = 1e+05,
   seed = 1,
   palette = list(
-    positive = list(color = "#bb4949", alpha = 0.45),
-    negative = list(color = "#2166AC", alpha = 0.20)
+    positive = list(color = "#D12BB4", alpha = 0.45),
+    negative = list(color = "#009B9F", alpha = 0.20)
   )
 ) {
   test_method <- match.arg(test_method, c("auto", "ttest", "permutation"))

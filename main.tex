@@ -1276,9 +1276,9 @@ line) and the 1:1 line (dashed).
 \textbf{Figure 4.} Localized changes in fishing effort near lease areas.
 (A) Zoomed maps of the cell-level difference in average annual fishing
 effort (Δ effort, h = OWF − BAU) for the Humboldt (left) and Morro Bay
-(right) regions, over the full simulation period. Positive values (red)
+(right) regions, over the full simulation period. Positive values (magenta)
 indicate increased effort under the OWF scenario relative to BAU, and
-negative values (blue) indicate decreased effort. Offshore wind
+negative values (teal) indicate decreased effort. Offshore wind
 development areas are outlined in blue. Colors are truncated to the 1st
 and 99th percentiles (Q1-Q99) to reduce the influence of extreme cells.
 Only cells with activity from at least three vessels are displayed. (B)
@@ -1297,7 +1297,7 @@ shading represents 95\% confidence intervals.
 scenarios, disaggregated by métier. Boxplots show the distribution
 across simulation replicates of percent change (OWF vs. BAU) for each
 metric. The colored circle shows the difference between scenario means
-(averaged across replicates), with blue indicating a decrease and red an
+(averaged across replicates), with teal indicating a decrease and magenta an
 increase under OWF relative to BAU. Metrics with statistically
 significant differences are marked with an asterisk. Significance is
 defined using an unpaired Student's t-test (α = 0.05). Outliers not
@@ -1310,8 +1310,8 @@ shown.
 scenarios, disaggregated by port, sorted from north to south. Boxplots
 show the distribution across simulation replicates of percent change
 (OWF vs. BAU) for each metric. The colored circle shows the difference
-between scenario means (averaged across replicates), with blue
-indicating a decrease and red an increase under OWF relative to BAU.
+between scenario means (averaged across replicates), with teal
+indicating a decrease and magenta an increase under OWF relative to BAU.
 Metrics with statistically significant differences are marked with an
 asterisk. Significance is defined using an unpaired Student's t-test (α
 = 0.05). Outliers not shown. The ports closest to the Humboldt area
@@ -1324,7 +1324,7 @@ asterisk. Significance is defined using an unpaired Student's t-test (α
 vessels landing in Eureka, the group with the largest projected impacts,
 for the OWF closure (lighter circles) and no-exchange (darker circles)
 scenarios. Line color indicates the direction of change from the closure
-to the no-exchange scenario (blue: decrease and red: increase). All
+to the no-exchange scenario (teal: decrease and magenta: increase). All
 differences from BAU are statistically significant based on unpaired
 Student\textquotesingle s t-tests (α = 0.05), with p-values adjusted
 using Benjamini-Yekutieli, except for fishing effort and total time at
@@ -1335,7 +1335,7 @@ sea in the no-exchange scenario.
 
 \subsubsection{Supplemental methods}\label{supplemental-methods}
 
-\subsubsection{S1. Siting of the California offshore wind lease
+\paragraph{S1. Siting of the California offshore wind lease
 areas}\label{s1.-siting-of-the-california-offshore-wind-lease-areas}
 
 The first U.S. West Coast offshore wind leases were issued for two areas
@@ -1381,7 +1381,7 @@ wind energy area and one within the Humboldt wind energy area) as part
 of an agreement with the Department of Interior
 \citep{CaliforniaActivitiesBureau}.
 
-\subsubsection{S2. DISPLACE framework}\label{s2.-displace-framework}
+\paragraph{S2. DISPLACE framework}\label{s2.-displace-framework}
 
 DISPLACE is an agent-based, spatially explicit bioeconomic modeling
 framework that represents individual fishing vessels as agents whose
@@ -1430,7 +1430,7 @@ typical trip duration as informed by input data. A complete description
 of how the DISPLACE framework works can be found in
 \citep{bastardieDISPLACEDynamicIndividualbased2014}.
 
-\subsubsection{S3. Fishing and vessel
+\paragraph{S3. Fishing and vessel
 data}\label{s3.-fishing-and-vessel-data}
 
 We developed a dataset of individual trip information for each vessel by
@@ -1460,7 +1460,7 @@ noted by \citep{wangHighResolutionAssessment2024}, this merging process results 
 some VMS-tracked trips could not be linked with a landing receipt, and
 not all trips are tracked using VMS.
 
-\subsubsection{S4. Fleet definition, métiers, and port
+\paragraph{S4. Fleet definition, métiers, and port
 selection}\label{s4.-fleet-definition-muxe9tiers-and-port-selection}
 
 In this study, we focused on vessels participating in the DTS fishery
@@ -1535,7 +1535,7 @@ merged vessel trips dataset to the nearest primary port based on
 geographic proximity in order to ensure that all relevant trips are
 included in our analysis (\textbf{\hyperlink{tblS3}{Table S3}}).
 
-\subsubsection{S5. Fleet parametrization}\label{s5.-fleet-parametrization}
+\paragraph{S5. Fleet parametrization}\label{s5.-fleet-parametrization}
 
 Each vessel within DISPLACE is individually parameterized using their
 specifications to capture its unique behavior. These parameters
@@ -1614,7 +1614,7 @@ and inactive), used to adjust consumption based on vessel activity, were
 parameterized as a function of engine power, following
 \citep{bastardieIntegratingIndividualTrip2013}.
 
-\subsubsection{S6. Biological model
+\paragraph{S6. Biological model
 parameterization}\label{s6.-biological-model-parameterization}
 
 We extracted the life history parameters required by DISPLACE from the
@@ -1751,17 +1751,17 @@ The parameters for both stock recruit parameterizations are provided in
 \textbf{\hyperlink{tblS19}{Table S19}}. The stock recruitment relationships are visualized
 in Figure S23 below.
 
-\subsubsection{S7. Economic
+\paragraph{S7. Economic
 parametrization}\label{s7.-economic-parametrization}
 
-\paragraph{Fish prices} We use prices from landing receipts for the pre-merge
+\ul{Fish prices}: We use prices from landing receipts for the pre-merge
 DTS vessel selection (535 vessels) to ensure they reflect actual values
 rather than being affected by losses during the VMS-landing receipt
 merging process. Prices were adjusted for inflation to 2023 using the
 priceR package
 \citep{condyliosPriceREconomicsPricing2024} (\textbf{\hyperlink{tblS4}{Table S4}}).
 
-\paragraph{Fuel prices} Fuel prices were obtained from the Fisheries Economics
+\ul{Fuel prices}: Fuel prices were obtained from the Fisheries Economics
 Data Program \citep{psmfcFuelSurveyData}. Since fuel price values and trends are
 consistent across ports, we applied a uniform price across all primary
 ports included in our study based on the data for the primary ports
@@ -1780,7 +1780,7 @@ periods prior to 2010. Applying this tax results in a final fuel cost of
 \$1.14 per liter, which we use to represent the fuel-related cost in the
 model for both the validation period and projection.
 
-\paragraph{Landing costs} Landing costs associated with landing taxes are set
+\ul{Landing costs}: Landing costs associated with landing taxes are set
 to 0, as the Fish and Game Code Section 8051 states that the fees apply
 to those ``required to be licensed to receive fish from commercial
 fishermen and, commercial fishermen licensed as a Fisherman's Retailer,
@@ -1790,23 +1790,23 @@ by the fishermen \citep{californiadepartmentoffishandwildlife2025CommercialFish2
 Coast states, thus not considering any landing costs passed on to
 fishermen.
 
-\paragraph{Opportunity interest rate} We define the opportunity interest rate
+\ul{Opportunity interest rate:} We define the opportunity interest rate
 using Moody's BAA corporate bond rate as a reference. BAA-rated
 corporate bond yields have fluctuated over the past decades and are
 currently above 6\%. However, we adopt a 5\% rate to maintain
 consistency with prior fisheries economic assessments \citep{lianWestCoastLimited2012,kittsNOAAFisheriesBest2022}.
 
-\paragraph{Discount rate} DISPLACE requires an annual discount rate, which is
+\ul{Discount rate}: DISPLACE requires an annual discount rate, which is
 used only to compute a net present value (NPV) indicator. Because we
 report undiscounted net profit rather than NPV, this parameter is not
 used in our analysis.
 
-\paragraph{Hourly opportunity costs} DISPLACE requires an hourly labor
+\ul{Hourly opportunity costs}: DISPLACE requires an hourly labor
 opportunity cost and annual full-time working hours, which are used only
 for labor indicators we do not report. These parameters are therefore
 not used in our analysis.
 
-\paragraph{Vessel-specific economic specifications} Additional economic values
+\ul{Vessel-specific economic specifications}: additional economic values
 are derived from \citet{steinerEvaluatingEconomicPerformance2021} and accessed through the
 Fisheries Economics Explorer (FISHEyE), which is part of NOAA's Economic
 Data Collection (EDC). Revenue and cost data are inflation-adjusted to
@@ -1825,7 +1825,7 @@ these economic metrics to individual vessels in our dataset according to
 their operating ports, metier, and vessel size categories. When vessel
 specifications can't be matched to any category, we use average values.
 
-\subparagraph{Operational costs} Crew share and unpaid labor costs are
+\emph{Operational costs}: crew share and unpaid labor costs are
 represented following \citet{vastenhoudEconomicViabilityLarge2023}, as the sum of personnel
 costs and any additional unpaid labor costs. This is expressed using the
 labor cost variable from the EDC, and reported as a percentage of gross
@@ -1843,7 +1843,7 @@ representing total variable costs. The remaining value is then divided
 by the product of EDC reported days at sea and 24 hours, following
 \citet{vastenhoudEconomicViabilityLarge2023}.
 
-\subparagraph{Vessel initial asset value} To represent the vessel's initial
+\emph{Vessel initial asset value}: to represent the vessel's initial
 asset value, we use replacement values from the EDC, which excludes
 depreciation, more accurately capturing the vessel's original investment
 cost. For the vessel\textquotesingle s annual depreciation rate, we
@@ -1853,7 +1853,7 @@ Fisheries Best Practices for Measuring the Economic Performance of
 Fishing Businesses report \citep{kittsNOAAFisheriesBest2022}, and also used in a
 different fishery context by \citet{vastenhoudEconomicViabilityLarge2023}.
 
-\subsubsection{S8. Model fit}\label{s8.-model-fit}
+\paragraph{S8. Model fit}\label{s8.-model-fit}
 
 Despite good agreement in annual SSB variability across all explicit
 species (R² = 0.992), the simulated SSB trajectories for each individual
@@ -2087,8 +2087,8 @@ plotted on a log scale.
 simulations and observations (2011-2023). Map of the cell-level
 difference in average annual fishing effort (Δ effort, h = simulated −
 observed) aggregated over the 13-year historical period (2011-2023).
-Positive values (red) indicate overestimation of effort by the model and
-negative values (blue) indicate underestimation. Colors are
+Positive values (magenta) indicate overestimation of effort by the model and
+negative values (teal) indicate underestimation. Colors are
 truncated to the 1st and 99th percentiles (Q1-Q99) to reduce the
 influence of extreme cells, as summarized by the inset distribution of Δ
 effort. Offshore wind development areas are outlined in blue. Primary
@@ -2128,7 +2128,7 @@ scenarios, disaggregated by vessels fishing within the OWF (TRUE) and
 those that did not (FALSE). Boxplots show the distribution across
 simulation replicates of percent change (OWF vs. BAU) for each metric.
 The colored circle shows the difference between scenario means (averaged
-across replicates), with blue indicating a decrease and red an increase
+across replicates), with teal indicating a decrease and magenta an increase
 under OWF relative to BAU. Metrics with statistically significant
 differences are marked with an asterisk. Significance is defined using
 an unpaired Student's t-test (α = 0.05). Outliers not shown.
@@ -2141,7 +2141,7 @@ scenarios, disaggregated by vessels fishing in Humboldt and Morro Bay
 OWF and those that did not (None). Boxplots show the distribution across
 simulation replicates of percent change (OWF vs. BAU) for each metric.
 The colored circle shows the difference between scenario means (averaged
-across replicates), with blue indicating a decrease and red an increase
+across replicates), with teal indicating a decrease and magenta an increase
 under OWF relative to BAU. Metrics with statistically significant
 differences are marked with an asterisk. Significance is defined using
 an unpaired Student's t-test (α = 0.05). Outliers not shown.
@@ -2167,7 +2167,7 @@ no-exchange diagnostic scenario, disaggregated by métier. Boxplots show
 the distribution across simulation replicates of percent change
 (no-exchange vs. BAU) for each metric. The colored circle shows the
 difference between scenario means (averaged across replicates), with
-blue indicating a decrease and red an increase under no-exchange
+teal indicating a decrease and magenta an increase under no-exchange
 relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
@@ -2180,7 +2180,7 @@ no-exchange diagnostic scenario, disaggregated by port. Boxplots show
 the distribution across simulation replicates of percent change
 (no-exchange vs. BAU) for each metric. The colored circle shows the
 difference between scenario means (averaged across replicates), with
-blue indicating a decrease and red an increase under no-exchange
+teal indicating a decrease and magenta an increase under no-exchange
 relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
@@ -2194,7 +2194,7 @@ Humboldt and Morro Bay OWF and those that did not (None). Boxplots show
 the distribution across simulation replicates of percent change
 (no-exchange vs. BAU) for each metric. The colored circle shows the
 difference between scenario means (averaged across replicates), with
-blue indicating a decrease and red an increase under no-exchange
+teal indicating a decrease and magenta an increase under no-exchange
 relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
@@ -2205,8 +2205,8 @@ Student's t-test (α = 0.05). Outliers not shown.
 \textbf{Figure S17.} Localized changes in fishing effort near lease
 areas. (A) Zoomed map Humboldt lease area with the cell-level difference
 in average annual fishing effort (Δ effort, h = no-exchange − BAU).
-Positive values (red) indicate increased effort under the OWF scenario
-relative to BAU, and negative values (blue) indicate decreased
+Positive values (magenta) indicate increased effort under the OWF scenario
+relative to BAU, and negative values (teal) indicate decreased
 effort. Offshore wind development areas are outlined in blue. Colors are
 truncated to the 1st and 99th percentiles (Q1-Q99) to reduce the
 influence of extreme cells. Only cells with activity from at least three
