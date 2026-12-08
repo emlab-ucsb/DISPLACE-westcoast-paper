@@ -10968,3 +10968,65 @@ compute_matched_vmstix_lease_port_reliance <- function(
     state_reliance = state_reliance
   )
 }
+
+
+# ----------------------------------------------------------------------------
+# Supplementary tables S18 (métiers) and S19 (ports): the % change relative to
+# BAU (mean ± 95% CI, significance stars) of every metric, under the OWF
+# closure and the no-exchange scenario, for the groups with at least one
+# statistically significant change in either scenario. Built from the CSVs of
+# the change-report targets (with exchange, no-exchange). One row per metric,
+# two columns per group (OWF, No exchange); groups ordered by their number of
+# significant changes.
+# ----------------------------------------------------------------------------
+generate_significant_change_table <- function(
+  with_exchange_csv,
+  no_exchange_csv,
+  grouping_by = c("harbour", "metier")
+) {
+  grouping_by <- match.arg(grouping_by)
+  read_change <- function(path, scenario) {
+    utils::read.csv(path, check.names = FALSE) |>
+      dplyr::transmute(
+        group = .data[[grouping_by]],
+        # "Fishing effort (h)" / "Fishing effort (%)" -> "Fishing effort"
+        metric = sub("\\s*\\([^)]*\\)$", "", .data$metric),
+        scenario = scenario,
+        # the no-exchange CSVs may still carry the dropped † p <= 0.10 mark
+        value = trimws(gsub("\u2020", "", .data$percent_diff_pm))
+      )
+  }
+  d <- dplyr::bind_rows(
+    read_change(with_exchange_csv, "OWF"),
+    read_change(no_exchange_csv, "No exchange")
+  )
+  metric_order <- unique(d$metric)
+  groups <- d |>
+    dplyr::group_by(.data$group) |>
+    dplyr::summarise(n_sig = sum(grepl("*", .data$value, fixed = TRUE)), .groups = "drop") |>
+    dplyr::filter(.data$n_sig > 0) |>
+    dplyr::arrange(dplyr::desc(.data$n_sig))
+  group_label <- if (grouping_by == "harbour") {
+    port_label
+  } else {
+    function(x) dplyr::recode(
+      x,
+      dts_trawl = "DTS trawl", dts_line = "DTS longline", dts_trap = "DTS trap",
+      non_dts_other = "Non-DTS other", non_dts_trawl = "Non-DTS trawl"
+    )
+  }
+  d |>
+    dplyr::filter(.data$group %in% groups$group) |>
+    dplyr::mutate(
+      column = paste(group_label(.data$group), .data$scenario),
+      column = factor(.data$column, levels = as.vector(t(outer(
+        group_label(groups$group), c("OWF", "No exchange"), paste
+      )))),
+      metric = factor(.data$metric, levels = metric_order)
+    ) |>
+    dplyr::arrange(.data$column) |>
+    tidyr::pivot_wider(id_cols = "metric", names_from = "column", values_from = "value") |>
+    dplyr::arrange(.data$metric) |>
+    dplyr::rename(Metric = "metric") |>
+    dplyr::mutate(Metric = as.character(.data$Metric))
+}

@@ -1075,6 +1075,30 @@ list(
     format = "file"
   ),
 
+  # Tables S18 (metiers) and S19 (ports): % change relative to BAU of every
+  # metric, with exchange (OWF) and without (no exchange) side by side, for
+  # the groups with at least one significant change, from the change-report
+  # tables (CSV)
+  tar_target(
+    significant_change_tables,
+    save_tables(
+      list(
+        "tblS18-metier_significant_change_table" = generate_significant_change_table(
+          metier_change_report_table,
+          grep("\\.csv$", nodiff_metier_change_report_table_boxplot, value = TRUE),
+          grouping_by = "metier"
+        ),
+        "tblS19-harbour_significant_change_table" = generate_significant_change_table(
+          harbour_change_report_table,
+          grep("\\.csv$", nodiff_harbour_change_report_table_boxplot, value = TRUE),
+          grouping_by = "harbour"
+        )
+      ),
+      out_dir = file.path("tables", "movement_scenarios")
+    ),
+    format = "file"
+  ),
+
   # --------------------------------------------------------------------------
   # Cross-scenario comparisons
   # --------------------------------------------------------------------------
