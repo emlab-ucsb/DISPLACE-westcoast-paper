@@ -10,15 +10,34 @@ landings_explicit_species_color_palette <- c(
   "Shortspine thornyhead" = paletteer::paletteer_d("colorblindr::OkabeIto")[[7]]
 )
 
-### Colours of the effort-difference maps (validation, scenario, BIA): teal
-# (#009B9F) to white for decreases, white at 0, and white to magenta (#D12BB4)
-# for increases (interpolated in Lab, as ggplot2's scale_fill_gradient2).
-# 0 is kept at white by rescale_mid() where the scale is used.
+### Colours of the effort-difference maps (validation, scenario, BIA): red
+# to white for decreases (interpolated in Lab, as ggplot2's
+# scale_fill_gradient2), white at 0, and for increases the four lighter blues
+# of ColorBrewer RdBu, ending in #08519C (ColorBrewer Blues) instead of RdBu's
+# near-black blue. 0 is kept at white by rescale_mid() where the scale is used.
 diff_map_colours <- function() {
   c(
-    scales::seq_gradient_pal("#009B9F", "white", "Lab")(seq(0, 0.8, length.out = 5)),
+    rev(scales::seq_gradient_pal("white", "red", "Lab")(seq(0.2, 1, length.out = 5))),
     "white",
-    scales::seq_gradient_pal("white", "#D12BB4", "Lab")(seq(0.2, 1, length.out = 5))
+    RColorBrewer::brewer.pal(11, "RdBu")[7:10],
+    "#08519C"
+  )
+}
+# Colours and their positions (scale_fill_gradientn's colours and values) for
+# a map whose cells are truncated to q = c(Q1, Q99): diff_map_colours() as
+# above, except that the cells at Q1 (those at or below it) are dark red
+# (#CB181D). rescale_mid() puts Q1 at 0 only when |Q1| >= Q99, so the dark red
+# is placed at Q1's own position.
+diff_map_scale_colours <- function(q) {
+  cols <- diff_map_colours()
+  pos <- seq(0, 1, length.out = length(cols))
+  lo <- scales::rescale_mid(q[[1]], from = c(q[[1]], q[[2]]), mid = 0)
+  eps <- 1e-3
+  keep <- pos > lo + eps
+  list(
+    colours = c("#CB181D", "#CB181D",
+      scales::gradient_n_pal(cols, pos)(lo + eps), cols[keep]),
+    values = c(0, lo, lo + eps, pos[keep])
   )
 }
 
@@ -1902,7 +1921,8 @@ generate_validation_fe_differences_map <- function(
       bg.r = 0.1
     ) +
     ggplot2::scale_fill_gradientn(
-      colours = diff_map_colours(),
+      colours = diff_map_scale_colours(q)$colours,
+      values = diff_map_scale_colours(q)$values,
       rescaler = ~ scales::rescale_mid(.x, mid = 0),
       name = "Δ Average annual fishing effort (h)\nSimulated - Observed",
       trans = "identity",
@@ -1922,10 +1942,6 @@ generate_validation_fe_differences_map <- function(
         barwidth = grid::unit(12, "lines"),
         barheight = grid::unit(0.8, "lines"),
         label.theme = ggplot2::element_text(size = 8),
-        title.theme = ggplot2::element_text(
-          size = 9,
-          margin = ggplot2::margin(r = 10)
-        ),
         frame.colour = "black",
         frame.linewidth = 0.1,
         ticks.colour = "black",
@@ -1946,7 +1962,13 @@ generate_validation_fe_differences_map <- function(
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
       strip.text = ggplot2::element_text(hjust = 0, vjust = 3),
-      legend.title = ggplot2::element_text(size = 9),
+      # gap between the title and the colour bar (set here: a title.theme in
+      # guide_colourbar() would override it); the "Q1" label at the left end
+      # of the bar takes part of it
+      legend.title = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(r = 28)
+      ),
       legend.text = ggplot2::element_text(size = 8),
       legend.box.margin = ggplot2::margin(b = -30),
       legend.position = "top",
@@ -2875,7 +2897,8 @@ generate_scenario_diff_maps <- function(
   mid <- round(mid_raw / mid_step) * mid_step
 
   shared_scale <- ggplot2::scale_fill_gradientn(
-    colours = diff_map_colours(),
+    colours = diff_map_scale_colours(q)$colours,
+    values = diff_map_scale_colours(q)$values,
     rescaler = ~ scales::rescale_mid(.x, mid = 0),
     name = paste0("Δ Average annual\nfishing effort (h) ", diff_label),
     trans = "identity",
@@ -2889,10 +2912,6 @@ generate_scenario_diff_maps <- function(
       label.position = "bottom",
       barwidth = grid::unit(12, "lines"),
       barheight = grid::unit(0.8, "lines"),
-      title.theme = ggplot2::element_text(
-        size = 9,
-        margin = ggplot2::margin(r = 10)
-      ),
       frame.colour = "black",
       frame.linewidth = 0.1,
       ticks.colour = "black",
@@ -2962,7 +2981,13 @@ generate_scenario_diff_maps <- function(
       axis.ticks = ggplot2::element_blank(),
       plot.title = ggplot2::element_text(size = 12, face = "bold"),
       strip.text = ggplot2::element_text(hjust = 0, vjust = 3),
-      legend.title = ggplot2::element_text(size = 9),
+      # gap between the title and the colour bar (set here: a title.theme in
+      # guide_colourbar() would override it); the "Q1" label at the left end
+      # of the bar takes part of it
+      legend.title = ggplot2::element_text(
+        size = 9,
+        margin = ggplot2::margin(r = 28)
+      ),
       legend.text = ggplot2::element_text(size = 8),
       legend.box.margin = ggplot2::margin(b = -30),
       legend.position = "top",
@@ -6239,8 +6264,8 @@ generate_change_report_table_disaggregated_boxplot <- function(
   seed = 1,
   profit_units = "both",
   palette = list(
-    positive = list(color = "#D12BB4", alpha = 0.45),
-    negative = list(color = "#009B9F", alpha = 0.20)
+    positive = list(color = "#2166AC", alpha = 0.20),
+    negative = list(color = "#bb4949", alpha = 0.45)
   ),
   y_label = "Change (closure vs baseline)"
 ) {
@@ -7269,14 +7294,13 @@ generate_change_report_table_disaggregated_boxplot <- function(
     function(x) gsub("_", " ", x)
   }
 
-  box_caption <- if (grouping_by == "harbour") {
-    "\u2731 Significant differences\n\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area\nShaded: ports with at least one significant metric"
-  } else {
-    "\u2731 Significant differences"
-  }
+  box_caption <- "\u2731 Significant differences"
+  # Ports: the notes go in a second legend column, to the right of the keys
+  box_notes <- "\u00b9 Closest port to Humboldt area\n\u00b2 Closest port to Morro Bay area\nShaded: ports with at least one significant metric"
 
   box_legend_guide <- if (grouping_by == "harbour") {
-    ggplot2::guide_legend(title.position = "right", ncol = 1)
+    # "Significant differences" above the keys, in the same column
+    ggplot2::guide_legend(title.position = "top", ncol = 1, order = 1)
   } else {
     ggplot2::guide_legend(nrow = 1)
   }
@@ -7390,10 +7414,42 @@ generate_change_report_table_disaggregated_boxplot <- function(
       legend.key.width = grid::unit(0.5, "cm"),
       legend.key.height = grid::unit(0.4, "cm"),
       legend.key.spacing.y = grid::unit(0.1, "cm"),
-      legend.text = ggplot2::element_text(size = 9),
-      # space between the keys and a title placed to their right (ports)
-      legend.title = ggplot2::element_text(size = 9, margin = ggplot2::margin(l = 12))
+      legend.text = ggplot2::element_text(size = 11),
+      # space between the keys and the title to their left
+      legend.title = ggplot2::element_text(size = 11, margin = ggplot2::margin(l = 12, r = 12))
     )
+
+  # Ports: the notes as a second legend with no keys (a line layer with no
+  # line to draw, mapped to linetype; geom_blank() makes no legend), set well
+  # apart from the keys' column
+  if (grouping_by == "harbour") {
+    diff_plot <- diff_plot +
+      ggplot2::geom_hline(
+        data = data.frame(note = "note", yi = NA_real_),
+        ggplot2::aes(yintercept = .data$yi, linetype = .data$note),
+        na.rm = TRUE,
+        inherit.aes = FALSE
+      ) +
+      ggplot2::scale_linetype_manual(
+        name = box_notes,
+        values = c(note = "blank"),
+        # one empty label: with labels = NULL the legend is dropped
+        labels = c(note = " "),
+        guide = ggplot2::guide_legend(
+          order = 2,
+          title.position = "top",
+          theme = ggplot2::theme(
+            legend.key.height = grid::unit(0, "pt"),
+            legend.key.width = grid::unit(0, "pt")
+          )
+        )
+      ) +
+      ggplot2::theme(
+        legend.title = ggplot2::element_text(size = 11, margin = ggplot2::margin(b = 4)),
+        legend.box.just = "top",
+        legend.spacing.x = grid::unit(2.5, "cm")
+      )
+  }
 
   # Ports with at least one significant metric: a shaded column behind every
   # panel of each panel column, through the facet titles (port boxplots only)
@@ -7900,8 +7956,8 @@ generate_scenario_summary_comparison_boxplot <- function(
         legend.justification = "center",
         legend.key.width = grid::unit(0.5, "cm"),
         legend.key.height = grid::unit(0.4, "cm"),
-        legend.text = ggplot2::element_text(size = 9),
-        legend.title = ggplot2::element_text(size = 9),
+        legend.text = ggplot2::element_text(size = 11),
+        legend.title = ggplot2::element_text(size = 11, margin = ggplot2::margin(l = 12, r = 12)),
         plot.margin = ggplot2::margin(2, 2, 2, 2)
       )
     p
@@ -7987,8 +8043,8 @@ generate_scenario_summary_comparison_boxplot <- function(
       legend.justification = "center",
       legend.key.width = grid::unit(0.5, "cm"),
       legend.key.height = grid::unit(0.4, "cm"),
-      legend.text = ggplot2::element_text(size = 9),
-      legend.title = ggplot2::element_text(size = 9)
+      legend.text = ggplot2::element_text(size = 11),
+      legend.title = ggplot2::element_text(size = 11, margin = ggplot2::margin(l = 12, r = 12))
     )
   legend_grob <- cowplot::get_legend(legend_plot)
 
@@ -8037,8 +8093,8 @@ generate_scenario_summary_slope_plot <- function(
   paired = TRUE,
   test_method = "ttest",
   palette = list(
-    positive = list(color = "#D12BB4", alpha = 0.45),
-    negative = list(color = "#009B9F", alpha = 0.20)
+    positive = list(color = "#2166AC", alpha = 0.20),
+    negative = list(color = "#bb4949", alpha = 0.45)
   )
 ) {
   stopifnot(length(loglike_scenarios_outputs_list) == 2)
@@ -8362,8 +8418,8 @@ generate_port_slope_plot <- function(
   port = "EUREKA",
   run_labels = c("Closure with\nexchange", "Closure with\nno-exchange"),
   palette = list(
-    positive = list(color = "#D12BB4", alpha = 0.45),
-    negative = list(color = "#009B9F", alpha = 0.20)
+    positive = list(color = "#2166AC", alpha = 0.20),
+    negative = list(color = "#bb4949", alpha = 0.45)
   )
 ) {
   metric_order <- c(
@@ -9810,6 +9866,7 @@ generate_fe_significance_bia_maps <- function(
   bia_shapefile,
   mask_3rule,
   general_directories,
+  closure_areas_file,
   rule_3 = TRUE,
   grouping_by = "metier",
   bia_area_type = "Feeding",
@@ -9830,6 +9887,11 @@ generate_fe_significance_bia_maps <- function(
     bia <- bia |> dplyr::filter(ImportScor %in% bia_import_score)
   }
   bia <- bia |> sf::st_transform(4326)
+  # OWF lease areas, read and drawn as in the other effort-difference maps
+  closure_areas_sf <- sf::st_read(closure_areas_file, quiet = TRUE) |>
+    sf::st_zm() |>
+    sf::st_transform(4326) |>
+    sf::st_union()
   # Clip to the DISPLACE modelled-area bbox (derived from the graph mesh
   # GRAPH/coord2.dat under general_directories$main.path.param.gis). This is
   # the actual modelled extent, so BIAs lying outside are guaranteed to have
@@ -9957,7 +10019,9 @@ generate_fe_significance_bia_maps <- function(
   coord_layer <- ggplot2::coord_sf(
     xlim = c(states_bbox$xmin, states_bbox$xmax),
     ylim = c(states_bbox$ymin, states_bbox$ymax),
-    crs = 4326
+    crs = 4326,
+    # no padding around the frame, so the maps fill their panels
+    expand = FALSE
   )
 
   # ---- Shared Δ-effort colour bar (matches scenario-diff style) -----------
@@ -9966,7 +10030,8 @@ generate_fe_significance_bia_maps <- function(
   mid <- round(mid_raw / mid_step) * mid_step
 
   shared_scale <- ggplot2::scale_fill_gradientn(
-    colours = diff_map_colours(),
+    colours = diff_map_scale_colours(q)$colours,
+    values = diff_map_scale_colours(q)$values,
     rescaler = ~ scales::rescale_mid(.x, mid = 0),
     name = "Δ Average annual DTS trap\nfishing effort (h) OWF - BAU",
     trans = "identity",
@@ -10002,6 +10067,7 @@ generate_fe_significance_bia_maps <- function(
       legend.title = ggplot2::element_text(size = 9),
       legend.text = ggplot2::element_text(size = 8),
       legend.box.margin = ggplot2::margin(b = -5),
+      legend.margin = ggplot2::margin(0, 0, 0, 0),
       legend.position = "top",
       legend.background = ggplot2::element_rect(
         fill = scales::alpha("white", 0.6),
@@ -10024,6 +10090,12 @@ generate_fe_significance_bia_maps <- function(
       ggplot2::aes(fill = CommonName),
       color = NA,
       alpha = 0.65
+    ) +
+    ggplot2::geom_sf(
+      data = closure_areas_sf,
+      fill = "white",
+      color = "blue",
+      alpha = 0.1
     ) +
     ggplot2::scale_fill_manual(
       values = whale_palette,
@@ -10067,6 +10139,12 @@ generate_fe_significance_bia_maps <- function(
       name = "Biologically Important Areas (BIAs) by whale species",
       drop = FALSE,
       guide = "none"
+    ) +
+    ggplot2::geom_sf(
+      data = closure_areas_sf,
+      fill = "white",
+      color = "blue",
+      alpha = 0.1
     ) +
     coord_layer +
     base_theme
@@ -10115,8 +10193,8 @@ generate_fe_significance_bia_boxplot <- function(
   B = 1e+05,
   seed = 1,
   palette = list(
-    positive = list(color = "#D12BB4", alpha = 0.45),
-    negative = list(color = "#009B9F", alpha = 0.20)
+    positive = list(color = "#2166AC", alpha = 0.20),
+    negative = list(color = "#bb4949", alpha = 0.45)
   )
 ) {
   test_method <- match.arg(test_method, c("auto", "ttest", "permutation"))
@@ -10569,7 +10647,7 @@ generate_fe_significance_bia_boxplot <- function(
     ) +
     ggplot2::labs(
       x = "Biologically Important Areas (BIAs) by species",
-      y = "DTS trap effort change\n(closure vs baseline, %)"
+      y = "DTS trap effort change\n(OWF vs BAU, %)"
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
@@ -10588,8 +10666,8 @@ generate_fe_significance_bia_boxplot <- function(
       panel.grid.minor.x = ggplot2::element_blank(),
       panel.grid.minor.y = ggplot2::element_blank(),
       legend.position = "top",
-      legend.text = ggplot2::element_text(size = 9),
-      legend.title = ggplot2::element_text(size = 9)
+      legend.text = ggplot2::element_text(size = 11),
+      legend.title = ggplot2::element_text(size = 11, margin = ggplot2::margin(l = 12, r = 12))
     )
 
   list(

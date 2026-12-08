@@ -172,8 +172,8 @@ list(
   tar_target(
     direction_palette,
     list(
-      positive = list(color = "#D12BB4", alpha = 0.45),
-      negative = list(color = "#009B9F", alpha = 0.20)
+      positive = list(color = "#2166AC", alpha = 0.20),
+      negative = list(color = "#bb4949", alpha = 0.45)
     )
   ),
 
@@ -1328,6 +1328,7 @@ list(
         bia_shapefile,
         readRDS(mask_3rule_file),
         general_directories_for_study_area,
+        closure_areas_file,
         rule_3 = TRUE,
         grouping_by = "metier",
         # Set bia_area_type / bia_import_score to NULL to drop that filter.
@@ -1349,13 +1350,20 @@ list(
         palette = direction_palette
       )
       save_figure(
-        # Maps given more height (was 1.4:1 at h = 12) so they print larger
-        patchwork::wrap_plots(maps, boxplot$plot, ncol = 1, heights = c(2.2, 1)) +
-          patchwork::plot_annotation(
-            tag_levels = "A",
-            theme = ggplot2::theme(
-              plot.tag = ggplot2::element_text(size = 14, face = "bold")
-            )
+        # One layout for the two maps (A, B) and the boxplot (C): nested in
+        # a patchwork of their own, the fixed-aspect maps did not fill their
+        # row. Maps given more height (was 1.4:1 at h = 12) so they print
+        # larger; tags drawn inside each panel's top-left corner, so they take
+        # no row of their own above the legends
+        patchwork::wrap_plots(
+          A = maps[[1]], B = maps[[2]], C = boxplot$plot,
+          design = "AB\nCC", heights = c(3.2, 1)
+        ) +
+          patchwork::plot_annotation(tag_levels = "A") &
+          ggplot2::theme(
+            plot.tag = ggplot2::element_text(size = 14, face = "bold"),
+            plot.tag.position = c(0, 1),
+            plot.tag.location = "plot"
           ),
         "figS10-fe_dts_trap_bia_significance_combined.png", w = 10, h = 13
       )
