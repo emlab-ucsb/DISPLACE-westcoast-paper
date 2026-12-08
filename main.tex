@@ -95,9 +95,14 @@
 \usepackage{adjustbox}
 
 % A pipeline figure, full text width, never taller than most of a page.
-\newcommand{\paperfig}[1]{%
+% [#1] link anchor (e.g. figS3), placed at the top of the figure, which the
+% in-text citations reach with \hyperlink{figS3}{...}.
+\newsavebox{\paperfigbox}
+\newcommand{\paperfig}[2][]{%
   \begin{center}
-  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{#1}%
+  \sbox{\paperfigbox}{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{#2}}%
+  \ifx\relax#1\relax\else\leavevmode\raisebox{\ht\paperfigbox}{\hypertarget{#1}{}}\fi
+  \usebox{\paperfigbox}%
   \end{center}}
 
 % A table read from a pipeline CSV.
@@ -106,15 +111,20 @@
 %   #5 the column headings, #6 keys of columns to leave out.
 % \DTLloadrawdb escapes the CSVs' LaTeX special characters (_ % & #), and
 % handles quoted cells that contain commas ("1,384,933 ± 7,594").
+% Tables are drawn with booktabs rules (top, below the header, bottom) and
+% single-spaced rows, also when the text is double-spaced.
+\renewcommand*{\dtldisplaystarttab}{\toprule}
+\renewcommand*{\dtldisplayafterhead}{\midrule}
+\renewcommand*{\dtldisplayendtab}{\\\bottomrule}
 \newcommand{\csvtable}[6][l]{%
   \DTLloadrawdb[keys={#4},headers={#5}]{#2}{tables/#3.csv}%
-  \begin{center}{\renewcommand*{\dtlstringalign}{#1}%
+  \begin{center}{\setstretch{1}\renewcommand*{\dtlstringalign}{#1}%
   \begin{adjustbox}{max width=\linewidth}\DTLdisplaydb[#6]{#2}\end{adjustbox}}%
   \end{center}}
 % Same, across pages, for long tables.
 \newcommand{\csvlongtable}[4]{%
   \DTLloadrawdb[keys={#3},headers={#4}]{#1}{tables/#2.csv}%
-  \DTLdisplaylongdb{#1}}
+  {\setstretch{1}\DTLdisplaylongdb{#1}}}
 % Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
 % put \csvdigits{2} before \csvtable inside braces, so it applies to that
 % table only. Off by default: the parameter tables hold values like 3.7e-06.
@@ -303,13 +313,13 @@ capture the implications of population responses to fisheries exclusion
 areas, which may mitigate impacts through stock recovery followed by
 spillover and larval subsidies
 \citep{ashleyPotentialOffshoreWindfarms2014}.
-Agent-based models - which model the behavior of individual agents, in
-this case, fishing vessels - are a promising tool for anticipating the
+Agent-based models, which model the behavior of individual agents (in
+this case, fishing vessels), are a promising tool for anticipating the
 complex emergent effects of fisheries displacement and adaptive vessel
-behaviour \citep{burgessOpportunitiesAgentbasedModelling2020}.
+behavior \citep{burgessOpportunitiesAgentbasedModelling2020}.
 
 The first U.S. West Coast offshore wind leases were issued for two areas
-off of California (\textbf{Figure 1}). The Morro Bay lease area
+off of California (\textbf{\hyperlink{fig1}{Figure 1}}). The Morro Bay lease area
 (comprising three lease parcels, 975 km\textsuperscript{2},
 approximately 64 km long and up to 28 km wide, oriented
 northwest-southeast) is over 30 km (\textgreater867 m deep) off the
@@ -409,7 +419,7 @@ latitudinally from the U.S.-Mexico border to the U.S.-Canada border
 (32.0°-48.8° N) and longitudinally from 126.7° W to 117.2° W, based on
 the historical fishing grounds of the West Coast DTS fleet. The fishing
 arena is defined as a network of nodes, equidistant and spaced 4 km
-apart (\textbf{Figure 1}). All data processing was done using R 4.6.1 \citep{rcoreteamLanguageEnvironmentStatistical2026}. DISPLACE simulations were run from R using the
+apart (\textbf{\hyperlink{fig1}{Figure 1}}). All data processing was done using R 4.6.1 \citep{rcoreteamLanguageEnvironmentStatistical2026}. DISPLACE simulations were run from R using the
 \emph{displaceR} package (version 0.1.0;
 \citealp{displaceR2026}).
 
@@ -434,7 +444,7 @@ Coast (hereafter ``DTS vessels''). A vessel was classified as a DTS
 vessel if ≥10\% of its trips were DTS trips, where a DTS trip was
 defined as one in which ≥50\% of landings were DTS species. This
 threshold captures approximately 90\% of the U.S. West Coast DTS
-landings (\textbf{Figure S1}). Using this approach, we identified 535
+landings (\textbf{\hyperlink{figS1}{Figure S1}}). Using this approach, we identified 535
 DTS vessels, of which 488 remained after removing vessels without
 corresponding VMS data, constituting the modeled DTS fleet. To account
 for total DTS fishing mortality, we considered three categories of DTS
@@ -442,7 +452,7 @@ fishing: (1) directed DTS fishing by DTS vessels (i.e., DTS vessels
 catch during DTS trips; 76\% of DTS catch on average from 2011-2023),
 (2) non-directed DTS fishing by DTS vessels (i.e., DTS vessels catch
 during non-DTS trips; 14\% of DTS catch on average), and (3) DTS catch
-by non-DTS vessels (10\% of DTS catch on average) (\textbf{Figure S2}).
+by non-DTS vessels (10\% of DTS catch on average) (\textbf{\hyperlink{figS2}{Figure S2}}).
 Directed and non-directed DTS catches by DTS vessels were both modeled
 using explicit catch rates (i.e., catch rates at each node are
 determined by underlying fish abundance and gear selectivity), while DTS
@@ -453,9 +463,9 @@ Fishing métiers were defined as combinations of target assemblage and
 gear type. We modeled three DTS métiers (i.e., DTS trawl, DTS longline,
 DTS trap) and two non-DTS métiers (non-DTS trawl and non-DTS other).
 Minor gears on non-DTS trips were grouped within a ``non-DTS other''
-métier due to their small contribution to total catch (\textbf{Figure S3
-and Figure S4}). Gear selectivity at length for each métier was derived
-from stock assessment outputs (\textbf{Figure S5}). Ports included in
+métier due to their small contribution to total catch (\textbf{\hyperlink{figS3}{Figure S3}
+and \hyperlink{figS4}{Figure S4}}). Gear selectivity at length for each métier was derived
+from stock assessment outputs (\textbf{\hyperlink{figS5}{Figure S5}}). Ports included in
 the DISPLACE framework were those accounting for 99\% of DTS landings by
 the DTS fleet, resulting in 21 primary ports along the coasts of
 Washington, Oregon, and California (\textbf{Table S1}). Trips associated
@@ -598,7 +608,7 @@ distorting the species distribution, which is assumed to reflect habitat
 suitability, diffusion fractions were estimated using an iterative
 process to ensure that node-level inflows and outflows were balanced
 such that the original species distribution was preserved with a Pearson
-correlation ≥ 0.99 (\textbf{Figure S6}). This approach yielded lower
+correlation ≥ 0.99 (\textbf{\hyperlink{figS6}{Figure S6}}). This approach yielded lower
 diffusion fractions in high-abundance nodes and higher rates in
 low-abundance nodes, reflecting the tendency of fish to remain in areas
 of suitable habitat. In this setup, the species distributions from
@@ -720,11 +730,11 @@ trips, time at sea and distance travelled across the 13-year validation
 period, with differences of about 5\% or less across all metrics
 (\textbf{Table S6}). Aggregated simulated landings closely match observed total
 landings over the 13-year validation period for both explicit and
-implicit species (\textbf{Figure 2C}). Average annual fishing effort and
+implicit species (\textbf{\hyperlink{fig2}{Figure 2C}}). Average annual fishing effort and
 landings at the vessel level are accurately reproduced by the model (R²
-= 0.86 and 0.93, respectively) (\textbf{Figures 2A} and \textbf{2B}). We
+= 0.86 and 0.93, respectively) (\textbf{\hyperlink{fig2}{Figures 2A}} and \textbf{\hyperlink{fig2}{2B}}). We
 also find good agreement in annual SSB variability across all explicit
-species (R² = 0.99) (\textbf{Figure S7}).
+species (R² = 0.99) (\textbf{\hyperlink{figS7}{Figure S7}}).
 
 In terms of spatial fit, the simulation captures the main patterns of
 fishing activity along the U.S. West Coast, with high-effort areas off
@@ -732,12 +742,12 @@ Washington, Oregon, and Northern California closely aligning with
 observed VMS-derived effort. While the spatial allocation of effort is
 generally well reproduced, some discrepancies remain, with generally
 higher simulated values off Oregon and lower values off Central and
-Southern California (\textbf{Figure 3} and \textbf{Figure S8}). Despite
+Southern California (\textbf{\hyperlink{fig3}{Figure 3}} and \textbf{\hyperlink{figS8}{Figure S8}}). Despite
 these differences and the presence of some outlier nodes, the simulation
 reflects the broad spatial structure of cumulative fishing effort over
 the 13-year validation period, with a cell-level fit of simulated versus
 observed fishing effort of R² = 0.94, supporting its use for spatially
-explicit scenario analysis (\textbf{Figure 3B}). Furthermore, the
+explicit scenario analysis (\textbf{\hyperlink{fig3}{Figure 3B}}). Furthermore, the
 spatial distribution of simulated effort within the lease areas is well
 aligned with observed values, with similar relative shares of fishing
 effort inside these areas compared with total effort (\textbf{Table
@@ -747,21 +757,21 @@ S7}).
 displacement}{ 3.2 Spatial displacement}}\label{spatial-displacement}
 
 In general, our model did not project strong spatial patterns of effort
-redistribution when comparing the OWF and BAU scenarios (\textbf{Figure
-S9}). The main exception is the Humboldt area, where effort was
+redistribution when comparing the OWF and BAU scenarios (\textbf{\hyperlink{figS9}{Figure
+S9}}). The main exception is the Humboldt area, where effort was
 projected to increase immediately shoreward of the OWF lease boundary
-(\textbf{Figure 4A)}. The BAG analysis for Humboldt shows a clear
+(\textbf{\hyperlink{fig4}{Figure 4A)}}. The BAG analysis for Humboldt shows a clear
 concentration of effort near the lease area boundary, reaching levels
 approximately 1.7 times as high as those further away and remaining
 statistically significantly elevated up to approximately 7 km from the
-OWF (\textbf{Figure 4B)}. In contrast, no clear patterns of effort
-shifts were projected around the Morro Bay lease area (\textbf{Figure
-4}).\\
+OWF (\textbf{\hyperlink{fig4}{Figure 4B)}}. In contrast, no clear patterns of effort
+shifts were projected around the Morro Bay lease area (\textbf{\hyperlink{fig4}{Figure
+4}}).\\
 \strut \\
 Regarding potential whale entanglement risk, DTS trap fishing effort
 decreased slightly within the high-importance BIAs of all whale species
 in our study area, although none of these differences were statistically
-significant (\textbf{Figure S10}).
+significant (\textbf{\hyperlink{figS10}{Figure S10}}).
 
 \subsubsection{3.3 Coastwide impacts}\label{coastwide-impacts}
 
@@ -777,7 +787,7 @@ None of these small shifts were statistically distinguishable from zero.
 When effects were disaggregated by métier, the percent change
 distributions for most métier-metric combinations were also centered
 around zero, indicating that the OWF scenario produced only modest
-shifts relative to BAU (\textbf{Figure 5}). The non-DTS trawl and
+shifts relative to BAU (\textbf{\hyperlink{fig5}{Figure 5}}). The non-DTS trawl and
 non-DTS ``other'' métiers stood out as the only métiers with consistent
 increases across all operational and extraction metrics, indicating a
 shift in participation from DTS to non-DTS métiers.
@@ -788,7 +798,7 @@ changes. The DTS trawl métier distributions for all operational and
 extraction metrics were shifted below zero, with statistically
 significant reductions in fishing effort, steaming effort, time at sea
 and distance traveled, along with declines in total catch, driven by a
-substantial reduction in DTS catch (\textbf{Figure 5}). The opposite
+substantial reduction in DTS catch (\textbf{\hyperlink{fig5}{Figure 5}}). The opposite
 effect was seen for the non-DTS ``other'' métier, with all metrics
 increasing and statistically significant changes in all operational
 metrics, as well as in total catch and revenue, driven by non-DTS
@@ -801,7 +811,7 @@ changes in operating costs and revenues largely offset each other. For
 DTS métiers, this pattern is consistent with reduced travel under the
 OWF scenario and reflects a reallocation of a segment of the fleet
 toward closer grounds, potentially driven by the redistribution of
-effort around the Humboldt OWF area shown in \textbf{Figure 4}.
+effort around the Humboldt OWF area shown in \textbf{\hyperlink{fig4}{Figure 4}}.
 
 \subsubsection{3.4 Port-specific impacts}\label{port-specific-impacts}
 
@@ -815,7 +825,7 @@ declined by about 2\%. Catch and revenues of DTS species fell by about
 10\% and 8\%, respectively, while non-DTS catch and revenue increased by
 approximately 1\%. This led to a reduction in total catch and revenue of
 about 5\% and 4\% and a decline in net profit of about 16\%
-(\textbf{Figure 6}). Displaced vessels landing in Eureka thus fished
+(\textbf{\hyperlink{fig6}{Figure 6}}). Displaced vessels landing in Eureka thus fished
 less, shifted toward non-DTS species, or relocated to other ports where
 they also operated. Brookings, one of the ports immediately north,
 showed the opposite pattern. Fishing effort, steaming effort, and
@@ -834,12 +844,12 @@ impacts}\label{vessel-specific-impacts}
 When grouping vessels that fished within the lease areas with those that
 did not and evaluating differences between scenario outcomes, we found
 statistically significant decreases in total and DTS catch and DTS revenue for vessels
-historically operating inside the leases (\textbf{Figure S11}). This
+historically operating inside the leases (\textbf{\hyperlink{figS11}{Figure S11}}). This
 change is largely driven by vessels historically associated with the
 Humboldt lease area, with statistically significant decreases of about
 6\% in DTS catch and 4\% in DTS revenue. This decrease was projected to
 occur alongside statistically significant increases in non-DTS
-extraction (2.1\%) (\textbf{Figure S12}). Projected profitability
+extraction (2.1\%) (\textbf{\hyperlink{figS12}{Figure S12}}). Projected profitability
 decreases were not significant for any groups, consistent with the
 spatial displacement toward closer grounds and increased fishing effort
 targeted towards non-DTS species in the closure scenario.
@@ -850,7 +860,7 @@ targeted towards non-DTS species in the closure scenario.
 Suppressing cross-boundary fish movement led to greater fish
 accumulation within both lease areas, particularly in Humboldt, where
 abundances reached up to 59.6\% above baseline compared to 25.4\% under
-the OWF closure projection with exchange (\textbf{Figure S13}). At the
+the OWF closure projection with exchange (\textbf{\hyperlink{figS13}{Figure S13}}). At the
 coast level, impacts were more pronounced in the no-exchange scenario
 than in the closure projection. Without exchange, the decrease in DTS
 catch doubled and DTS revenue, nearly unchanged with exchange, fell by
@@ -862,7 +872,7 @@ consistent with target-species substitution (\textbf{Table 1} and \textbf{Table}
 
 This pattern of amplified impacts when adult fish movement across the
 lease area boundaries was disabled was also apparent at disaggregated
-levels (\textbf{Figures S14--S16}). Among métiers, the DTS trawl métier
+levels (\textbf{\hyperlink{figS14}{Figures S14--S16}}). Among métiers, the DTS trawl métier
 showed larger reductions in DTS catch (−3.4\%) and revenue (−4.1\%),
 with the revenue losses becoming statistically significant, and
 the non-DTS ``other'' métier showed similar small increases in effort,
@@ -873,7 +883,7 @@ with DTS catch and revenue falling by 8.9\% and 10.7\% (compared to
 5.8\% and 4.3\% with exchange) and net profit decreasing significantly
 by 9\%, compared to a non-significant 1.5\% with exchange
 (\textbf{Table S10}). The amplification was strongest for vessels
-landing in Eureka (\textbf{Figure 7}). Without exchange, their losses in
+landing in Eureka (\textbf{\hyperlink{fig7}{Figure 7}}). Without exchange, their losses in
 DTS catch grew from -10.1\% to -15.8\% and in DTS revenue from -8.4\% to
 -20.1\%. Small gains in non-DTS catch and revenue (+2.0\%) did not
 offset these losses, so total revenue fell by -9.8\% (compared to -3.9\%
@@ -885,7 +895,7 @@ reductions of about 2\% with exchange. Furthermore, without
 cross-boundary exchange, the relationship between effort and distance
 from the lease boundary weakens, with a less pronounced accumulation
 near the boundary and a more diffuse distribution of effort across the
-surrounding area (\textbf{Figure S17}).
+surrounding area (\textbf{\hyperlink{figS17}{Figure S17}}).
 
 \subsection{4. Discussion}\label{discussion}
 
@@ -1181,7 +1191,7 @@ Significant differences are shown as follows: *** p ≤ 0.001, ** p ≤
 
 \csvtable[l]{scenariosummary}{tbl1-scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{base,clos,method}
 
-\paperfig{figures/fig1-lease_area_adjustments.png}
+\paperfig[fig1]{figures/fig1-lease_area_adjustments.png}
 \textbf{Figure
 1.} Study area and OWF lease area adjustments. The DISPLACE network
 detail shows nodes spaced 4 km apart. The 21 ports shown are the primary
@@ -1189,7 +1199,7 @@ ports included in the simulations. Final OWF areas are shaded in orange.
 Insets zoom into the Humboldt and Morro Bay OWFs, illustrating
 adjustments made to the lease areas during the 5-year planning process.
 
-\paperfig{figures/fig2-fit_plots.png}
+\paperfig[fig2]{figures/fig2-fit_plots.png}
 \textbf{Figure
 2.} Observed vs. simulated average annual effort and landings during the
 13-year validation period representing 2011-2023. (A) Vessel-specific
@@ -1207,7 +1217,7 @@ all panels. The dashed line shows the 1:1 relationship and the solid
 line shows the fitted linear regression with the R² printed in the
 top-left corner of each plot.
 
-\paperfig{figures/fig3-spatial_validation.png}
+\paperfig[fig3]{figures/fig3-spatial_validation.png}
 
 
 \textbf{Figure 3.} Spatial validation of DTS fleet fishing effort
@@ -1221,7 +1231,7 @@ Cell-level comparison of observed and simulated average annual fishing
 effort (h) over 2011-2023, showing the fitted linear regression (solid
 line) and the 1:1 line (dashed).
 
-\paperfig{figures/fig4-detail_spatial_diff_with_gradient.png}
+\paperfig[fig4]{figures/fig4-detail_spatial_diff_with_gradient.png}
 
 
 \textbf{Figure 4.} Localized changes in fishing effort near lease areas.
@@ -1241,7 +1251,7 @@ distances beyond which no significant influence is detected, defining
 the reference level. These distances define the reference level. Grey
 shading represents 95\% confidence intervals.
 
-\paperfig{figures/fig5-metier_change_report_table_boxplot.png}
+\paperfig[fig5]{figures/fig5-metier_change_report_table_boxplot.png}
 
 
 \textbf{Figure 5.} Differences in key metrics between the BAU and OWF
@@ -1254,7 +1264,7 @@ significant differences are marked with an asterisk. Significance is
 defined using an unpaired Student's t-test (α = 0.05). Outliers not
 shown.
 
-\paperfig{figures/fig6-harbour_change_report_table_boxplot.png}
+\paperfig[fig6]{figures/fig6-harbour_change_report_table_boxplot.png}
 
 
 \textbf{Figure 6.} Differences in key metrics between the BAU and OWF
@@ -1268,7 +1278,7 @@ asterisk. Significance is defined using an unpaired Student's t-test (α
 = 0.05). Outliers not shown. The ports closest to the Humboldt area
 (Eureka) and Morro Bay area (Morro Bay) are marked in bold.
 
-\paperfig{figures/movement_scenarios/fig7-eureka_comparison_slope_scenario_vs_nodiff_scenario.png}
+\paperfig[fig7]{figures/movement_scenarios/fig7-eureka_comparison_slope_scenario_vs_nodiff_scenario.png}
 
 
 \textbf{Figure 7.} Mean percent change in metrics relative to BAU for
@@ -1290,7 +1300,7 @@ sea in the no-exchange scenario.
 areas}\label{s1.-siting-of-the-california-offshore-wind-lease-areas}
 
 The first U.S. West Coast offshore wind leases were issued for two areas
-off of California (\textbf{Figure 1}). The Morro Bay lease area
+off of California (\textbf{\hyperlink{fig1}{Figure 1}}). The Morro Bay lease area
 (comprising three lease parcels, 975 km\textsuperscript{2},
 approximately 64 km long and up to 28 km wide, oriented
 northwest-southeast) is over 30 km (\textgreater867 m deep) off the
@@ -1461,15 +1471,15 @@ collectively account for less than 0.4\% of DTS catch. Nearly all Dover
 sole and longspine thornyhead catch by DTS vessels comes from the DTS
 trawl métier, while other métiers contribute substantially to shortspine
 thornyhead (longline) and sablefish (longline and trap) DTS catch
-(\textbf{Figure S3} and \textbf{Figure S4}).
+(\textbf{\hyperlink{figS3}{Figure S3}} and \textbf{\hyperlink{figS4}{Figure S4}}).
 
 DISPLACE requires fishing gear selectivity at length. We extracted
 selectivity-at-length, defined here as selectivity multiplied by
-retention, from stock assessment model outputs (\textbf{Figure S5},
+retention, from stock assessment model outputs (\textbf{\hyperlink{figS5}{Figure S5}},
 \textbf{Table S12}) and used the estimates from the most recent time
 block in our simulations. Selectivity-at-length was assigned to each
 métier based on outputs from the corresponding stock assessment models
-(\textbf{Figure S5}).
+(\textbf{\hyperlink{figS5}{Figure S5}}).
 
 To select ports to include in the DISPLACE framework, we focused on
 those that have historically accounted for the majority of DTS landings
@@ -1617,7 +1627,7 @@ the CV of length-at-age for old fish as a proxy for the CV of
 non-negative). In the few cases where this value was negative (i.e.,
 longspine thornyhead, Dover sole-males), we used the maximum CV of
 length-at-age. We provide both sets of parameters in \textbf{Table S13}.
-The growth relationships are visualized in \textbf{Figure S18}.
+The growth relationships are visualized in \textbf{\hyperlink{figS18}{Figure S18}}.
 
 For the length-weight relationship, we extracted the parameters for the
 following standard length-weight relationship from the stock assessment
@@ -1631,7 +1641,7 @@ provided in \textbf{Table S14}. These parameters convert length in
 centimeters to weight in kilograms. To convert length in centimeters to
 weight in grams, as required in DISPLACE, we multiply the \emph{a} value
 by 1000. The length-weight relationships are visualized in
-\textbf{Figure S19}.
+\textbf{\hyperlink{figS19}{Figure S19}}.
 
 DISPLACE use a logistic maturity ogive to specify maturity at length,
 which is specified as:
@@ -1644,7 +1654,7 @@ at which 50\% of individuals are mature, and \emph{B} is the slope of
 maturity ogive, which is negative following the Stock Synthesis
 convention. We extracted both parameters directly from the stock
 assessment output files. The parameters are provided in \textbf{Table
-S15}. The maturity ogives are visualized in \textbf{Figure S20}.
+S15}. The maturity ogives are visualized in \textbf{\hyperlink{figS20}{Figure S20}}.
 
 We used the natural mortality (\emph{M}) from the stock assessments,
 applied equally to all sizes (\textbf{Table S16}).
@@ -1809,7 +1819,7 @@ different fishery context by \citet{vastenhoudEconomicViabilityLarge2023}.
 Despite good agreement in annual SSB variability across all explicit
 species (R² = 0.992), the simulated SSB trajectories for each individual
 species slightly deviate from those reported in the stock assessments
-(\textbf{Figure S7}). While the model does not reproduce exactly the SSB
+(\textbf{\hyperlink{figS7}{Figure S7}}). While the model does not reproduce exactly the SSB
 trends observed in the assessments, we capture the near-static
 interannual SSB changes observed in the assessments, contained within
 acceptable ranges. This, combined with DISPLACE\textquotesingle s
@@ -1936,7 +1946,7 @@ variation around the stock-recruit relationship.}
 \clearpage
 \subsubsection{Supplemental figures}\label{supplemental-figures}
 
-\paperfig{figures/figS1-dts_fleet_metiers.png}
+\paperfig[figS1]{figures/figS1-dts_fleet_metiers.png}
 
 
 \emph{\textbf{Figure S1.} The (A) level of each vessel's DTS
@@ -1951,7 +1961,7 @@ constitute 23.4\% of all DTS landings, vessels whose trips are more than
 10\% DTS trips constitute 90.1\% of DTS landings. These reference values
 are marked by gray dotted lines in both panels.}
 
-\paperfig{figures/figS2-dts_catch_by_trip_type.png}
+\paperfig[figS2]{figures/figS2-dts_catch_by_trip_type.png}
 
 
 \emph{\textbf{Figure S2.} Annual DTS landings by species and trip type
@@ -1959,7 +1969,7 @@ and vessel category from 2011-2023 based on the full landings receipt
 data. Unspecified thornyheads are not shown, as their catch is
 minimal and is not considered DTS complex catch in the analysis.}
 
-\paperfig{figures/figS3-pct_catch_by_metier.png}
+\paperfig[figS3]{figures/figS3-pct_catch_by_metier.png}
 
 
 \emph{\textbf{Figure S3.} Proportion of annual landings by DTS vessels
@@ -1968,20 +1978,20 @@ proportion of total landings, including both DTS and non-DTS species,
 while panel (B) shows the proportion of landings composed of DTS species
 only.}
 
-\paperfig{figures/figS4-dts_landings_by_dts_metier.png}
+\paperfig[figS4]{figures/figS4-dts_landings_by_dts_metier.png}
 \emph{\textbf{Figure
 S4.} Annual DTS vessel landings by DTS métiers. Unspecified
 thornyheads are not shown, as their catch is minimal and is not
 considered DTS complex catch in the analysis.}
 
-\paperfig{figures/figS5-dts_fleet_selectivity_length.png}
+\paperfig[figS5]{figures/figS5-dts_fleet_selectivity_length.png}
 
 
 \emph{\textbf{Figure S5.} Selectivity in the most recent time block by
 species, fleet, and sex. Selectivity is defined here as selectivity
 times retention.}
 
-\paperfig{figures/figS6-movement_ratios_check_1980_2010.png}
+\paperfig[figS6]{figures/figS6-movement_ratios_check_1980_2010.png}
 
 
 \textbf{Figure S6}. Validation of equilibrium-preserving diffusion
@@ -1995,7 +2005,7 @@ correspondence between initial and final distributions confirms that the
 parameterized diffusion fractions maintain the ecological equilibrium
 embedded in the species distribution inputs.
 
-\paperfig{figures/figS7-ssb_fit_plot.png}
+\paperfig[figS7]{figures/figS7-ssb_fit_plot.png}
 
 
 \textbf{Figure S7.} The spawning stock biomass estimates reported in the
@@ -2003,7 +2013,7 @@ stock assessments from 2011-2023 compared to the spawning biomass
 estimates generated through the validation simulation. Both axes are
 plotted on a log scale.
 
-\paperfig{figures/figS8-spatial_diff_validation.png}
+\paperfig[figS8]{figures/figS8-spatial_diff_validation.png}
 
 
 \textbf{Figure S8.} Spatial pattern of effort residuals between
@@ -2018,7 +2028,7 @@ effort. Offshore wind development areas are outlined in blue. Primary
 ports are marked with black dots and labeled by name. Only cells with
 activity from at least three vessels are displayed.
 
-\paperfig{figures/figS9-scenario_diff_map.png}
+\paperfig[figS9]{figures/figS9-scenario_diff_map.png}
 
 
 \textbf{Figure S9}. Spatial pattern of effort residuals between BAU and
@@ -2030,7 +2040,7 @@ effort. Offshore wind development areas are outlined in blue. Primary
 ports are marked with black dots and labeled by name. Only cells with
 activity from at least three vessels are displayed.
 
-\paperfig{figures/figS10-fe_dts_trap_bia_significance_combined.png}
+\paperfig[figS10]{figures/figS10-fe_dts_trap_bia_significance_combined.png}
 
 
 \textbf{Figure S10.} Spatial redistribution of DTS trap fishing effort
@@ -2043,7 +2053,7 @@ extreme cells. (C) Percent change in DTS trap fishing effort within BIAs
 (OWF vs. baseline), by species and for all combined. Points show the
 mean. No differences were statistically significant (unpaired t-tests).
 
-\paperfig{figures/figS11-lease_vessel_change_report_table_boxplot.png}
+\paperfig[figS11]{figures/figS11-lease_vessel_change_report_table_boxplot.png}
 
 
 \textbf{Figure S11}. Differences in key metrics between the BAU and OWF
@@ -2056,7 +2066,7 @@ under OWF relative to BAU. Metrics with statistically significant
 differences are marked with an asterisk. Significance is defined using
 an unpaired Student's t-test (α = 0.05). Outliers not shown.
 
-\paperfig{figures/figS12-which_lease_change_report_table_boxplot.png}
+\paperfig[figS12]{figures/figS12-which_lease_change_report_table_boxplot.png}
 
 
 \textbf{Figure S12}. Differences in key metrics between the BAU and OWF
@@ -2069,7 +2079,7 @@ under OWF relative to BAU. Metrics with statistically significant
 differences are marked with an asterisk. Significance is defined using
 an unpaired Student's t-test (α = 0.05). Outliers not shown.
 
-\paperfig{figures/movement_scenarios/figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png}
+\paperfig[figS13]{figures/movement_scenarios/figS13-abundance_closure_effect_scenario_vs_nodiff_scenario.png}
 
 
 \textbf{Figure S13.} Change in total DTS abundances between the OWF
@@ -2082,7 +2092,7 @@ the replicates. Data are shown for simulation time step 70129,
 corresponding to the latest point at which species spatial results are
 available from DISPLACE outputs.
 
-\paperfig{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
+\paperfig[figS14]{figures/movement_scenarios/figS14-nodiff_metier_change_report_table_boxplot.png}
 
 
 \textbf{Figure S14.} Differences in key metrics between the BAU and
@@ -2095,7 +2105,7 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\paperfig{figures/movement_scenarios/figS15-nodiff_harbour_change_report_table_boxplot.png}
+\paperfig[figS15]{figures/movement_scenarios/figS15-nodiff_harbour_change_report_table_boxplot.png}
 
 
 \textbf{Figure S15.} Differences in key metrics between the BAU and
@@ -2108,7 +2118,7 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\paperfig{figures/movement_scenarios/figS16-nodiff_which_lease_change_report_table_boxplot.png}
+\paperfig[figS16]{figures/movement_scenarios/figS16-nodiff_which_lease_change_report_table_boxplot.png}
 
 
 \textbf{Figure S16.} Differences in key metrics between the BAU and
@@ -2122,7 +2132,7 @@ relative to BAU. Metrics with statistically significant differences are
 marked with an asterisk. Significance is defined using an unpaired
 Student's t-test (α = 0.05). Outliers not shown.
 
-\paperfig{figures/movement_scenarios/figS17-detail_nodiff_spatial_diff_with_gradient_humboldt.png}
+\paperfig[figS17]{figures/movement_scenarios/figS17-detail_nodiff_spatial_diff_with_gradient_humboldt.png}
 
 
 \textbf{Figure S17.} Localized changes in fishing effort near lease
@@ -2143,37 +2153,37 @@ shading represents 95\% confidence intervals. Black lines and grey
 shading correspond to the original OWF closure scenario, while the red
 curve indicates the no-exchange diagnostic scenario.
 
-\paperfig{figures/figS18-dts_growth_relationship.png}
+\paperfig[figS18]{figures/figS18-dts_growth_relationship.png}
 
 
 \textbf{Figure S18}. The von Bertalanffy growth relationship for each
 species.
 
-\paperfig{figures/figS19-dts_length_weight_relationship.png}
+\paperfig[figS19]{figures/figS19-dts_length_weight_relationship.png}
 
 
 \textbf{Figure S19}. The length-weight relationship for each species.
 
-\paperfig{figures/figS20-dts_maturity_ogives.png}
+\paperfig[figS20]{figures/figS20-dts_maturity_ogives.png}
 
 
 \textbf{Figure S20.} The maturity ogive for each species. The vertical
 dotted line indicates the length at which 50\% of individuals are mature
 (L\textsubscript{50}).
 
-\paperfig{figures/figS21-dts_ssb_time_series.png}
+\paperfig[figS21]{figures/figS21-dts_ssb_time_series.png}
 
 
 \textbf{Figure S21.} Estimated spawning stock biomass (SSB) since
 1960 by species. SSB in 2011 is marked as this is the initial value used
-in the modelling.
+in the modeling.
 
-\paperfig{figures/figS22-dts_number_at_length.png}
+\paperfig[figS22]{figures/figS22-dts_number_at_length.png}
 
 
 \textbf{Figure S22.} The coastwide number of fish at length in 2011 by species.
 
-\paperfig{figures/figS23-dts_stock_recruit_curves.png}
+\paperfig[figS23]{figures/figS23-dts_stock_recruit_curves.png}
 
 
 \textbf{Figure S23.} The stock-recruit relationship for each species. Note that
