@@ -558,38 +558,45 @@ three vessels, three fishers, and three dealers.}
 
 {\csvdigits{2}\csvtable[l]{topspecies}{tblS1-top_species_in_leases}{sp,t,pct,cum}{Species,Catch (mt),\% of catch,Cumulative \% of catch}{}}
 
+\clearpage
 \textbf{\hypertarget{tblS2}{}Table S2.} \emph{Total port-level DTS landings from DTS fleet
 using PacFIN landings receipts 2011-2023. Only ports accounting for 99\%
 of cumulative landings are shown.}
 
 {\csvdigits{2}\csvtable[l]{portsummary}{tblS2-dts_port_summary}{port,t,pct,cum}{Port name,Landings (mt),\% of total landings,Cumulative \% of total landings}{}}
 
+\clearpage
 \textbf{\hypertarget{tblS3}{}Table S3.} \emph{Primary and secondary port assignments based on
 geographic proximity.}
 
 \csvlongtable{portcrosswalk}{tblS3-port_crosswalk}{port,type,primary}{Port name,Type,Nearest primary port name}
 
+\clearpage
 \textbf{\hypertarget{tblS4}{}\emph{Table S4.}} Price values used in the DISPLACE simulations.
 
 \csvtable[l]{stockprices}{tblS4-stock_price_table}{stock,usd}{Stock,USD/kg}{}
 
+\clearpage
 \emph{\hypertarget{tblS5}{}\textbf{Table S5.}} Fleet-model calibration parameters. Summary of
 parameter adjustments and used to calibrate vessel behavior.
 
 \csvtablex{lX}{calibration}{tblS5-calibration_parameters}{param,adj}{Parameter,Adjustment}
 
+\clearpage
 \textbf{\hypertarget{tblS6}{}Table S6.} Comparison of simulated and observed metrics with
 95\% confidence intervals (75 replicates). Values indicate the total
 over the 13-year validation period.
 
 \csvtable[l]{validation}{tblS6-validation_summary_table}{metric,obs,sim,diff}{Metric,Observed,Simulated,Difference (\%)}{}
 
+\clearpage
 \textbf{\hypertarget{tblS7}{}Table S7.} Comparison of observed and simulated fishing effort
 (FE) within the OWF development areas (75 replicates). Percent of total
 effort occurring within each lease area is shown in parentheses.
 
 \csvtable[l]{leasefe}{tblS7-lease_fe_summary}{lease,obs,sim}{Lease area,Observed FE,Simulated FE}{}
 
+\clearpage
 \textbf{\hypertarget{tblS8}{}Table S8}. Differences in key metrics by métier between the BAU
 scenario and both the OWF scenario and the no-exchange diagnostic
 scenario, for the métiers with at least one statistically significant
@@ -603,6 +610,7 @@ shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤ 0.05.
 
 \csvtable[l]{metiersig}{movement_scenarios/tblS8-metier_significant_change_table}{metric,a1,a2,b1,b2}{Metric,\shortstack{Non-DTS other\\(OWF)},\shortstack{Non-DTS other\\(no-exchange)},\shortstack{DTS trawl\\(OWF)},\shortstack{DTS trawl\\(no-exchange)}}{}
 
+\clearpage
 \emph{\hypertarget{tblS9}{}\textbf{Table S9.} Simulated fishing effort within the Humboldt
 lease area by vessels operating from each port, averaged across
 simulations, and relative effort with respect to each port's total
@@ -611,6 +619,7 @@ are included. Sorted from north to south.}
 
 {\csvdigits{2}\csvtable[l]{leasecontrib}{tblS9-lease_contribution_table}{port,fe,share}{Port,Simulated fishing effort (h),Relative effort (\%)}{}}
 
+\clearpage
 \begin{landscape}
 \textbf{\hypertarget{tblS10}{}Table S10}. Differences in key metrics by port of landing between
 the BAU scenario and both the OWF scenario and the no-exchange
@@ -626,6 +635,7 @@ shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤ 0.05.
 \csvtable[l]{harboursig}{movement_scenarios/tblS10-harbour_significant_change_table}{metric,a1,a2,b1,b2,c1,c2,d1,d2}{Metric,\shortstack{Eureka\\(OWF)},\shortstack{Eureka\\(no-exchange)},\shortstack{Brookings\\(OWF)},\shortstack{Brookings\\(no-exchange)},\shortstack{Morro Bay\\(OWF)},\shortstack{Morro Bay\\(no-exchange)},\shortstack{Westport\\(OWF)},\shortstack{Westport\\(no-exchange)}}{}
 \end{landscape}
 
+\clearpage
 \textbf{\hypertarget{tblS11}{}Table S11}. Differences in key metrics for the vessels that fish
 within the Humboldt lease area, between the BAU scenario and both the
 OWF scenario and the no-exchange diagnostic scenario. Values are the
@@ -639,6 +649,7 @@ differences are shown as follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤
 
 \csvtable[l]{humboldtcombined}{movement_scenarios/tblS11-humboldt_combined_change_table}{metric,base,clos,closdiff,nd,nddiff}{Metric,Baseline,Closure,OWF difference (\%),No-exchange,No-exchange difference (\%)}{base,clos,nd}
 
+\clearpage
 \textbf{\hypertarget{tblS12}{}Table S12}. Differences in key metrics between the BAU scenario
 and the no-exchange diagnostic scenario. Values are the percent change
 from BAU to the no-exchange scenario in the mean across replicates (75
@@ -650,32 +661,39 @@ follows: *** p ≤ 0.001, ** p ≤ 0.01, * p ≤ 0.05.
 
 \csvtable[l]{nodiffsummary}{movement_scenarios/tblS12-nodiff_scenario_summary_table}{metric,base,clos,diff,method}{Metric,Baseline,Closure,Difference (\%),method}{base,clos,method}
 
+\clearpage
 \emph{\hypertarget{tblS13}{}\textbf{Table S13.} Classification of landing receipts into
 métiers based on the primary species and gear.}
 
 \csvtablex{llX}{metiergear}{tblS13-metier_gear_classification}{metier,sp,gear}{Métier,Primary species,Gear}
 
+\clearpage
 \emph{\hypertarget{tblS14}{}\textbf{Table S14.} Fleet selectivity used for each DTS métier.}
 
 \csvtable[p{0.18\linewidth}]{metiersel}{tblS14-metier_selectivity_fleets}{species,trawl,line,pot,other}{Species,Trawl,Longline,Pot,Other}{}
 
+\clearpage
 \emph{\hypertarget{tblS15}{}\textbf{Table S15.} Growth parameters for the study species.}
 
 \csvtable[l]{growthpars}{tblS15-dts_growth_parameters}{species,sex,a1,a2,l1,l2,t0,k,linf,cv}{Species,Sex,A1 (yr),A2 (yr),L1 (cm),L2 (cm),t0,k,Linf (cm),CV Linf}{}
 
+\clearpage
 \emph{\hypertarget{tblS16}{}\textbf{Table S16.} Length-weight parameters for each species.}
 
 \csvtable[l]{lwpars}{tblS16-dts_lw_parameters}{species,sex,a,b}{Species,Sex,a,b}{}
 
+\clearpage
 \emph{\hypertarget{tblS17}{}\textbf{Table S17}. Parameters for the maturity ogive for each
 species.}
 
 \csvtable[l]{matpars}{tblS17-dts_maturity_parameters}{species,l50,slope}{Species,L50 (cm),B}{}
 
+\clearpage
 \emph{\hypertarget{tblS18}{}\textbf{Table S18}. Natural mortality rate of each species.}
 
 \csvtable[l]{nmort}{tblS18-dts_natural_mortality}{species,sex,m,tmax}{Species,Sex,M,Tmax (yr)}{}
 
+\clearpage
 \emph{\hypertarget{tblS19}{}\textbf{Table S19}. Stock recruitment parameters for each species.
 Age = age at recruitment into the population and CV = coefficient of
 variation around the stock-recruit relationship.}
@@ -685,6 +703,7 @@ variation around the stock-recruit relationship.}
 \clearpage
 \subsection{Supplemental figures}\label{supplemental-figures}
 
+\paperfigsamepage
 \paperfig[figS1]{figures/figS1-dts_fleet_metiers.png}{%
 \emph{\textbf{Figure S1.} The (A) level of each vessel's DTS
 specialization (measured as a proportion of its fishing trips that are

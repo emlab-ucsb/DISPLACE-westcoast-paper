@@ -105,12 +105,18 @@
 \newsavebox{\paperfigbox}
 \newsavebox{\paperfigcapbox}
 \newlength{\paperfigmaxht}
+% \paperfigsamepage before a \paperfig keeps that figure on the current page,
+% under a section heading (e.g. Supplemental figures and Figure S1).
+\newif\ifpaperfignewpage \paperfignewpagetrue
+\newcommand{\paperfigsamepage}{\global\paperfignewpagefalse}
 \newcommand{\paperfig}[3][]{%
-  \clearpage
+  \ifpaperfignewpage\clearpage\else\par\penalty10000\fi
+  \global\paperfignewpagetrue
   % Measure the caption as typeset (same width and line spacing).
   \sbox{\paperfigcapbox}{\vbox{\hsize=\linewidth #3\par}}%
-  % Room left for the figure: 3 lines of slack for the space around it.
-  \setlength{\paperfigmaxht}{\dimexpr\textheight-\ht\paperfigcapbox-\dp\paperfigcapbox-3\baselineskip\relax}%
+  % Room left for the figure: what is already on the page (a heading), the
+  % caption, and 3 lines of slack for the space around it.
+  \setlength{\paperfigmaxht}{\dimexpr\textheight-\pagetotal-\ht\paperfigcapbox-\dp\paperfigcapbox-3\baselineskip\relax}%
   \ifdim\paperfigmaxht>0.8\textheight \setlength{\paperfigmaxht}{0.8\textheight}\fi
   \begin{center}
   \sbox{\paperfigbox}{\includegraphics[width=\linewidth,height=\paperfigmaxht,keepaspectratio]{#2}}%
