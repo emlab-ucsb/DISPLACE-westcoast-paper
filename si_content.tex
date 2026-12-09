@@ -60,7 +60,7 @@ behavior is influenced by historical fishing behavior and spatial
 resource availability. The model captures how vessels adjust their
 fishing activity (i.e., when, where, what, and how to fish) in response
 to spatial, temporal, management, and economic constraints. The spatial
-domain of the model is represented by a network of nodes (see Figure 1),
+domain of the model is represented by a network of nodes (see \textbf{\hyperlink{fig1}{Figure 1}}),
 where the extent is based on historical fishing locations. The model
 integrates three main modules (i.e., biological, fleet, and economic),
 which can be customized based on data availability. DISPLACE relies on
@@ -142,7 +142,7 @@ documents a unique trip. A vessel was classified as a DTS vessel if
 ≥10\% of its trips were labeled as DTS trips, where a DTS trip was
 defined as a trip where ≥50\% of the landings were DTS species. This
 threshold reflects substantial participation in the directed DTS fishery
-and captures approximately 90\% of all DTS landings (Figure S1B). Using
+and captures approximately 90\% of all DTS landings (\textbf{\hyperlink{figS1}{Figure S1B}}). Using
 this method, we identified 535 DTS vessels, 488 of which remained after
 the merging process and included DTS catch for merged trips. We defined
 the modeled DTS fleet as these 488 DTS vessels.
@@ -155,7 +155,7 @@ vessels. Both (1) and (2) are landings by DTS vessels, with (1)
 representing catch from DTS trips and (2) representing catch on non-DTS
 trips. The third category represents DTS landings by non-DTS vessels.
 The majority of DTS species landings are from the directed DTS fishery
-(Figure S2). We parameterized the DISPLACE framework so that directed
+(\textbf{\hyperlink{figS2}{Figure S2}}). We parameterized the DISPLACE framework so that directed
 and non-directed DTS landings are modeled using explicit catch rates,
 and non-directed DTS landings by non-DTS vessels are modeled as fixed
 removals.
@@ -371,7 +371,7 @@ We used the natural mortality (\emph{M}) from the stock assessments,
 applied equally to all sizes (\textbf{\hyperlink{tblS18}{Table S18}}).
 
 The model is started at the estimate of 2011 spawning stock biomass from
-the stock assessment models (Figure S21).
+the stock assessment models (\textbf{\hyperlink{figS21}{Figure S21}}).
 
 We derived SSB in metric tons from the stock assessment outputs using
 the estimated number at age, length at age, weight at length, and
@@ -381,7 +381,7 @@ maturity at length:
 
 DISPLACE requires estimates of number of fish at length for the initial
 populations. We accessed the stock assessments estimations of number at
-length from the ``natlen'' table in the SS3 model output (Figure S22).
+length from the ``natlen'' table in the SS3 model output (\textbf{\hyperlink{figS22}{Figure S22}}).
 
 DISPLACE expects the stock recruitment relationship to be specified
 using a Beverton-Holt parameterization by default. The stock assessments
@@ -421,7 +421,7 @@ recruitment as follows:
 
 The parameters for both stock recruit parameterizations are provided in
 \textbf{\hyperlink{tblS19}{Table S19}}. The stock recruitment relationships are visualized
-in Figure S23 below.
+in \textbf{\hyperlink{figS23}{Figure S23}} below.
 
 \subsubsection{S7. Economic
 parametrization}\label{s7.-economic-parametrization}
@@ -901,6 +901,6 @@ in the modeling.}
 
 \paperfig[figS23]{figures/figS23-dts_stock_recruit_curves.png}{%
 \textbf{Figure S23.} The stock-recruit relationship for each species. Note that
-the parameters in Table S19 and used in the analysis are for 1000s of
+the parameters in \hyperlink{tblS19}{Table S19} and used in the analysis are for 1000s of
 recruits and metric tons of biomass; axes are scaled to millions of
 recruits and 1000s of metric tons of spawners for visual ease.}
