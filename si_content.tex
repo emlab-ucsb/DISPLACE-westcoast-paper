@@ -580,7 +580,7 @@ geographic proximity.}
 
 \clearpage
 \emph{\hypertarget{tblS5}{}\textbf{Table S5.}} Fleet-model calibration parameters. Summary of
-parameter adjustments and used to calibrate vessel behavior.
+parameter adjustments used to calibrate vessel behavior.
 
 \csvtablex{lX}{calibration}{tblS5-calibration_parameters}{param,adj}{Parameter,Adjustment}
 
@@ -677,30 +677,30 @@ métiers based on the primary species and gear.}
 \clearpage
 \emph{\hypertarget{tblS15}{}\textbf{Table S15.} Growth parameters for the study species.}
 
-\csvtable[l]{growthpars}{tblS15-dts_growth_parameters}{species,sex,a1,a2,l1,l2,t0,k,linf,cv}{Species,Sex,A1 (yr),A2 (yr),L1 (cm),L2 (cm),t0,k,Linf (cm),CV Linf}{}
+{\csvdigits{3}\csvtable[l]{growthpars}{tblS15-dts_growth_parameters}{species,sex,a1,a2,l1,l2,t0,k,linf,cv}{Species,Sex,A1 (yr),A2 (yr),L1 (cm),L2 (cm),t0,k,Linf (cm),CV Linf}{}}
 
 \clearpage
 \emph{\hypertarget{tblS16}{}\textbf{Table S16.} Length-weight parameters for each species.}
 
-\csvtable[l]{lwpars}{tblS16-dts_lw_parameters}{species,sex,a,b}{Species,Sex,a,b}{}
+{\csvdigits{3}\csvtable[l]{lwpars}{tblS16-dts_lw_parameters}{species,sex,a,b}{Species,Sex,a,b}{}}
 
 \clearpage
 \emph{\hypertarget{tblS17}{}\textbf{Table S17}. Parameters for the maturity ogive for each
 species.}
 
-\csvtable[l]{matpars}{tblS17-dts_maturity_parameters}{species,l50,slope}{Species,L50 (cm),B}{}
+{\csvdigits{3}\csvtable[l]{matpars}{tblS17-dts_maturity_parameters}{species,l50,slope}{Species,L50 (cm),B}{}}
 
 \clearpage
 \emph{\hypertarget{tblS18}{}\textbf{Table S18}. Natural mortality rate of each species.}
 
-\csvtable[l]{nmort}{tblS18-dts_natural_mortality}{species,sex,m,tmax}{Species,Sex,M,Tmax (yr)}{}
+{\csvdigits{3}\csvtable[l]{nmort}{tblS18-dts_natural_mortality}{species,sex,m,tmax}{Species,Sex,M,Tmax (yr)}{}}
 
 \clearpage
 \emph{\hypertarget{tblS19}{}\textbf{Table S19}. Stock recruitment parameters for each species.
 Age = age at recruitment into the population and CV = coefficient of
 variation around the stock-recruit relationship.}
 
-\csvtable[l]{srpars}{tblS19-dts_stock_recruit_parameters}{species,scalar,ssb0,r0,ssb0s,r0s,h,bha,bhb,bhas,bhbs,cva,cve}{Species,Scalar,SSB0,R0,SSB0 scaled,R0 scaled,h,BH-a,BH-b,BH-a,BH-b,CV,CV estimated}{scalar,ssb0s,r0s,bha,bhb,cve}
+{\csvdigits{3}\csvtable[l]{srpars}{tblS19-dts_stock_recruit_parameters}{species,scalar,ssb0,r0,ssb0s,r0s,h,bha,bhb,bhas,bhbs,cva,cve}{Species,Scalar,SSB0,R0,SSB0 scaled,R0 scaled,h,BH-a,BH-b,BH-a,BH-b,CV,CV estimated}{scalar,ssb0s,r0s,bha,bhb,cve}}
 
 \clearpage
 \subsection{Supplemental figures}\label{supplemental-figures}

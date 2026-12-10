@@ -184,9 +184,14 @@
   {\setstretch{1}\setlength{\LTpre}{0.6em}\DTLdisplaylongdb{#1}}\vspace{1.5em}}
 % Round the decimals of a CSV table to #1 places (e.g. 36976.49621975273):
 % put \csvdigits{2} before \csvtable inside braces, so it applies to that
-% table only. Off by default: the parameter tables hold values like 3.7e-06.
+% table only. Values in scientific notation (e.g. 3.7e-06) are printed as
+% they are, since rounding them would give 0.
+\makeatletter
 \newcommand{\csvdigits}[1]{%
-  \renewcommand*{\dtlrealformat}[1]{\DTLround{\csvrounded}{##1}{#1}\csvrounded}}
+  \renewcommand*{\dtlrealformat}[1]{%
+    \edef\csv@tmp{\noexpand\in@{e}{##1}}\csv@tmp
+    \ifin@ ##1\else\DTLround{\csvrounded}{##1}{#1}\csvrounded\fi}}
+\makeatother
 
 % Placeholder for a figure with no file yet.
 \newcommand{\fpath}[1]{\texttt{\detokenize{#1}}}
