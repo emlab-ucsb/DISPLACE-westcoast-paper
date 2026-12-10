@@ -88,3 +88,6 @@ data/*
 displace-wc-main-text.pdf
 # Local notes, not tracked
 SUBMISSION_ICES_JMS.md
+
+# ICES submission package
+ices_submission/
