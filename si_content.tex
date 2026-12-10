@@ -223,26 +223,26 @@ DISPLACE requires spatially explicit input maps of fishing effort to
 represent where vessels have historically operated and the relative
 intensity of effort in each location. These maps define the distribution
 of fishing activity across the model's spatial grid (nodes). We
-generated cumulative fishing-effort layers for each vessel-métier group
-combination (i.e., DTS trawl, DTS longline, DTS trap, non-DTS trawl, and
-non-DTS other), based on historical activity over the 13-year validation
-period. For each vessel, the number of effort maps corresponds to the
-number of métiers under which it is classified. These distribution maps
+generated cumulative fishing-effort layers for each vessel-métier-port
+combination based on historical activity over the 13-year
+validation period. For each vessel, the number of effort maps
+corresponds to the number of métier-port combinations under which it
+historically operated. These distribution maps
 were processed using the same methods and spatial grid resolution as in
 \citet{wangHighResolutionAssessment2024}, but were adapted to express effort as cumulative
 fishing time, the unit used in DISPLACE outputs, to allow direct
 comparison.
 
-Individual average catch rates were calculated per vessel and target
-species. Vessel-specific trip duration, fishing speed, and steaming
+Individual catch rates were calculated per vessel-métier-port
+combination and target species, using species-specific upper percentiles
+of the observed catch per fishing hour chosen during calibration. Vessel-specific trip duration, fishing speed, and steaming
 speed parameters were estimated from vessel-level distributions of these
 metrics using the merged dataset, following
 \citet{bastardieEffectsFishingEffort2010}. Fish storage capacity was
 estimated using the vessel-specific distributions of trip-level total
-landings \citep{bastardieEffectsFishingEffort2010}. For each vessel, we
-used the 90th percentile fishing and cruising speed, the 80th percentile
-storage value, and the median trip duration, with trip time capped at
-each vessel\textquotesingle s 70th percentile. Vessel range,
+landings \citep{bastardieEffectsFishingEffort2010}. Based on
+calibration, for each vessel we used the 90th percentile fishing and cruising speed, the 80th percentile
+storage value, and the 70th percentile trip duration. Vessel range,
 representing how far a vessel can travel from port, was defined as half
 of the maximum distance traveled across all trips for a given vessel, to
 account for round-trip travel. For each port-métier combination in which
@@ -268,8 +268,10 @@ length (cross-validated R² = 0.86). To estimate engine power, we used
 registered Oregon Department of Fish and Wildlife data
 \citep{odfwLengthHorsepowerVessel2024}
 for 1,448 vessels with plausible engine power and size values (out of
-2,043 registered vessels),and fitted a GAM relating engine power to
-tonnage and length (R² = 0.4).
+2,043 registered vessels), and fitted a GAM relating engine power to
+tonnage and length (R² = 0.4). Although this fit is modest, it was the
+best achievable with the limited data available. Better engine power records
+would improve this estimate.
 
 Vessel-specific fuel tank capacity, which together with fuel consumption
 rates, defines the navigational limits of each vessel during simulated
